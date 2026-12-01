@@ -59,6 +59,7 @@ class ClassNotFoundListenerSpec extends ObjectBehavior
 
     function it_prompts_for_class_generation_if_prophecy_classnotfoundexception_was_thrown_and_input_is_interactive($exampleEvent, $suiteEvent, $io, ProphecyClassException $prophecyException)
     {
+        $prophecyException->getClassname()->willReturn('SomeClass');
         $exampleEvent->getException()->willReturn($prophecyException);
         $io->isCodeGenerationEnabled()->willReturn(true);
 

@@ -78,3 +78,43 @@ Feature: Developer uses error control operator "@"
       """
     When I run phpspec
     Then the suite should pass
+
+  @isolated
+  Scenario: An unsuppressed error is reported by phpspec alone
+    Given the spec file "spec/Runner/ErrorSuppression3/ErrorControlSpec.php" contains:
+      """
+      <?php
+
+      namespace spec\Runner\ErrorSuppression3;
+
+      use PhpSpec\ObjectBehavior;
+
+      class ErrorControlSpec extends ObjectBehavior
+      {
+          function it_returns_string()
+          {
+              $this->notSuppressing()->shouldBe('it works!');
+          }
+      }
+
+      """
+    And the class file "src/Runner/ErrorSuppression3/ErrorControl.php" contains:
+      """
+      <?php
+
+      namespace Runner\ErrorSuppression3;
+
+      class ErrorControl
+      {
+          public function notSuppressing(): string
+          {
+              trigger_error('Nope!', E_USER_WARNING);
+
+              return 'it works!';
+          }
+      }
+
+      """
+    When I run phpspec
+    Then I should see "1 broken"
+    And I should not see "Deprecated"

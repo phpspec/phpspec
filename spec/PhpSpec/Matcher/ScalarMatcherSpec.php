@@ -139,22 +139,22 @@ class ScalarMatcherSpec extends ObjectBehavior
 
     function it_matches_double()
     {
-        $this->shouldNotThrow()->duringPositiveMatch('beDouble', doubleval(10.5), ['']);
+        $this->shouldNotThrow()->duringPositiveMatch('beDouble', 10.5, ['']);
     }
 
     function it_does_not_match_not_double()
     {
-        $this->shouldThrow(FailureException::class)->duringPositiveMatch('beDouble', Argument::not(doubleval(10.5)), ['']);
+        $this->shouldThrow(FailureException::class)->duringPositiveMatch('beDouble', Argument::not(10.5), ['']);
     }
 
     function it_mismatches_not_double()
     {
-        $this->shouldNotThrow()->duringNegativeMatch('beDouble', Argument::not(doubleval(10.5)), ['']);
+        $this->shouldNotThrow()->duringNegativeMatch('beDouble', Argument::not(10.5), ['']);
     }
 
     function it_does_not_mismatches_double()
     {
-        $this->shouldThrow(FailureException::class)->duringNegativeMatch('beDouble', doubleval(10.5), ['']);
+        $this->shouldThrow(FailureException::class)->duringNegativeMatch('beDouble', 10.5, ['']);
     }
 
     function it_responds_to_be_float()

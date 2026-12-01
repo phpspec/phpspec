@@ -19,6 +19,14 @@ use PhpSpec\Wrapper\DelayedCall;
 
 final class ScalarMatcher implements Matcher
 {
+    private const ALIASES = [
+        'boolean' => 'is_bool',
+        'real' => 'is_float',
+        'double' => 'is_float',
+        'integer' => 'is_int',
+        'long' => 'is_int',
+    ];
+
     public function __construct(
         private Presenter $presenter
     )
@@ -99,13 +107,7 @@ final class ScalarMatcher implements Matcher
         }
 
         $expected = lcfirst(substr($name, 2));
-        if ($expected == 'boolean') {
-            return 'is_bool';
-        }
-        if ($expected == 'real') {
-            return 'is_float';
-        }
 
-        return 'is_'.$expected;
+        return self::ALIASES[$expected] ?? 'is_'.$expected;
     }
 }

@@ -99,7 +99,7 @@ class IsolatedProcessContext implements Context, SnippetAcceptingContext
     {
         $process = $this->createPhpSpecProcess(['run']);
         $process->run();
-        $this->lastOutput = $process->getOutput();
+        $this->lastOutput = $process->getErrorOutput().$process->getOutput();
     }
 
     /**
@@ -123,6 +123,16 @@ class IsolatedProcessContext implements Context, SnippetAcceptingContext
     {
         if (strpos($this->lastOutput, $message) === false) {
             throw new \Exception("Missing message: $message\nActual: {$this->lastOutput}");
+        }
+    }
+
+    /**
+     * @Then I should not see :message
+     */
+    public function iShouldNotSee($message)
+    {
+        if (strpos($this->lastOutput, $message) !== false) {
+            throw new \Exception("Unexpected message: $message\nActual: {$this->lastOutput}");
         }
     }
 
