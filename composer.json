@@ -65,11 +65,6 @@
 
     "bin": ["bin/phpspec"],
 
-    "extra": {
-        "branch-alias": {
-            "dev-main": "8.3.x-dev"
-        }
-    },
     "config": {
         "allow-plugins": {
             "bamarni/composer-bin-plugin": true
