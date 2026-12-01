@@ -35,7 +35,3 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [8.0.0](https://github.com/phpspec/phpspec/compare/7.6.0...8.0.0)
 ### Added
 - PHP 8.4 compatibility [@jrfnl](https://github.com/jrfnl) [@andypost](https://github.com/andypost)
-
-[8.4.0]: https://github.com/phpspec/phpspec/compare/8.3.1...8.4.0
-[8.3.1]: https://github.com/phpspec/phpspec/compare/8.3.0...8.3.1
-[8.3.0]: https://github.com/phpspec/phpspec/compare/8.2.0...8.3.0

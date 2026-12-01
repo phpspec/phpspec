@@ -1,8 +1,12 @@
 # PhpSpec
 
-Specification-oriented BDD framework for PHP 8.3+, inspired by RSpec and Jasmine.
+[![Build status](https://github.com/phpspec/phpspec/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/phpspec/phpspec/actions/workflows/build.yml?query=branch%3Amain)
+[![Total downloads](https://poser.pugx.org/phpspec/phpspec/downloads)](https://packagist.org/packages/phpspec/phpspec)
+[![Latest stable version](https://poser.pugx.org/phpspec/phpspec/v/stable)](https://packagist.org/packages/phpspec/phpspec)
+[![Latest unstable version](https://poser.pugx.org/phpspec/phpspec/v/unstable)](https://packagist.org/packages/phpspec/phpspec)
+[![Software license](https://poser.pugx.org/phpspec/phpspec/license)](LICENSE)
 
-**License:** MIT | **PHP:** ^8.3
+Specification-oriented BDD framework for PHP 8.3+, inspired by RSpec and Jasmine.
 
 ## Installation
 
