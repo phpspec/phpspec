@@ -36,7 +36,7 @@ Installing Dependencies
 
 Dependencies are handled via `composer <https://getcomposer.org>`_::
 
-   wget -nc https://getcomposer.org/composer.phar
+   wget --compression=auto -nc https://getcomposer.org/composer.phar
    php composer.phar install
 
 Developer's mailing list
