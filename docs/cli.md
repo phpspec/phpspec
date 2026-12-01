@@ -568,7 +568,7 @@ printf 'y\n' | SHELL_INTERACTIVE=1 vendor/bin/phpspec run   # answer the first q
 | `--coverage` | Show text coverage report in terminal |
 | `--coverage-html=DIR` | Generate HTML coverage report in the specified directory |
 | `--coverage-clover=FILE` | Generate Clover XML coverage report |
-| `--coverage-json=FILE` | Generate JSON coverage report with per-example detail (experimental) |
+| `--coverage-json=FILE` | Generate JSON coverage report with per-example detail |
 | `--coverage-src=DIR` | Source directory to scope coverage reports to, instead of every directory the project's classes are in |
 | `--coverage-min=PCT` | Fail if coverage is below the threshold (0-100) |
 
@@ -677,12 +677,13 @@ if ($handle === false) { // @codeCoverageIgnore
 Files, directories and names can also be listed in the config, under
 [`coverage_exclude`](configuration.md#coverage_exclude).
 
-#### JSON Coverage Report (experimental)
+#### JSON Coverage Report
 
 The JSON report is designed for tools that need to know **which example covers
 which source line**, most notably mutation testing frameworks such as
-[Infection](https://infection.github.io/). Its schema is experimental and may
-change while the integration is being finalised.
+[Infection](https://infection.github.io/). The document says which `version` of
+the schema it follows. Version 1 only ever gains fields: a change to what is
+there comes with a new version number.
 
 ```json
 {
