@@ -28,7 +28,6 @@ final class Collaborator implements ObjectWrapper
         if (interface_exists($classOrInterface)) {
             $this->prophecy->willImplement($classOrInterface);
         } else {
-            /** @var class-string $classOrInterface */
             $this->prophecy->willExtend($classOrInterface);
         }
     }

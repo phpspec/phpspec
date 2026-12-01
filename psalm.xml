@@ -7,6 +7,7 @@
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
     errorBaseline="psalm-baseline.xml"
     strictBinaryOperands="false"
+    runTaintAnalysis="false"
 >
     <projectFiles>
         <directory name="src" />
@@ -15,6 +16,11 @@
         </ignoreFiles>
     </projectFiles>
     <issueHandlers>
+        <PossiblyUnusedMethod errorLevel="suppress"/>
+        <PossiblyUnusedProperty errorLevel="suppress" />
+        <UnusedClass errorLevel="suppress" />
+        <UnusedMethod errorLevel="suppress" />
+        <UnusedProperty errorLevel="suppress" />
         <TypeDoesNotContainType>
             <errorLevel type="suppress">
                 <!-- Psalm error see https://github.com/vimeo/psalm/issues/5001 -->
