@@ -2,7 +2,7 @@
 
 use PapiAI\Core\StopReason;
 use PhpSpec\Ai\Message;
-use PhpSpec\Ai\ModelFailedException;
+use PhpSpec\Ai\UnansweredException;
 use PhpSpec\Ai\Papi\PapiProvider;
 use PhpSpec\Ai\Tool;
 
@@ -109,9 +109,9 @@ describe(PapiProvider::class, function () {
         $this->papi->stoppedBecause = StopReason::MaxTokens;
 
         expect(fn() => $this->provider->chat([Message::user('hi')], ['maxTokens' => 64]))
-            ->toThrow(new ModelFailedException('The answer was cut off at 64 tokens.'));
+            ->toThrow(new UnansweredException('The answer was cut off at 64 tokens.'));
         expect(fn() => $this->provider->chat([Message::user('hi')]))
-            ->toThrow(new ModelFailedException('The answer was cut off at the token ceiling.'));
+            ->toThrow(new UnansweredException('The answer was cut off at the token ceiling.'));
     });
 
     it('takes an answer that ended any other way', function () {

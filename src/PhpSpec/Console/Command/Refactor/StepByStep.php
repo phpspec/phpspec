@@ -17,8 +17,8 @@ namespace PhpSpec\Console\Command\Refactor;
 use Closure;
 use PhpSpec\Ai\Agent\Proposal;
 use PhpSpec\Ai\Agent\Writer;
-use PhpSpec\Ai\ModelFailedException;
 use PhpSpec\Ai\RefactorJournal;
+use PhpSpec\Ai\UnansweredException;
 use PhpSpec\Console\Consent;
 use RuntimeException;
 use Symfony\Component\Console\Formatter\OutputFormatter;
@@ -118,7 +118,7 @@ final readonly class StepByStep
 
         try {
             $step = $this->progress->during($plan->steps[$index]->doing, fn(): RefactorStep => $this->model->step($plan, $index));
-        } catch (RefusedStepException|ModelFailedException $e) {
+        } catch (RefusedStepException|UnansweredException $e) {
             $this->output->writeln('  <fg=red>' . OutputFormatter::escape($e->getMessage()) . '</>');
 
             return $this->stopped(1, sprintf('at step %d', $number), $kept, $e->getMessage());
@@ -305,7 +305,7 @@ final readonly class StepByStep
 
             try {
                 $step = $this->progress->during('Fixing it', fn(): RefactorStep => $this->model->fix($step, $wrong));
-            } catch (RefusedStepException|ModelFailedException $e) {
+            } catch (RefusedStepException|UnansweredException $e) {
                 $this->output->writeln('  <fg=red>' . OutputFormatter::escape($e->getMessage()) . '</>');
 
                 return $this->undone($applied, $e->getMessage());

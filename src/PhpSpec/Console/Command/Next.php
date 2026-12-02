@@ -23,8 +23,8 @@ use PhpSpec\Ai\Agent\ProjectPath;
 use PhpSpec\Ai\Agent\Request;
 use PhpSpec\Ai\Agent\Step;
 use PhpSpec\Ai\Contracts\ProviderInterface;
-use PhpSpec\Ai\ModelFailedException;
 use PhpSpec\Ai\RefactorJournal;
+use PhpSpec\Ai\UnansweredException;
 use PhpSpec\CodeGeneration\StepGenerator;
 use PhpSpec\CodeGeneration\StepsHome;
 use PhpSpec\CommandLine;
@@ -128,7 +128,7 @@ final class Next extends Command
 
         try {
             $suggestion = $this->getSuggestion($aiConfig);
-        } catch (ModelFailedException $e) {
+        } catch (UnansweredException $e) {
             return $this->refuse($output, $forAgent, $e->getMessage());
         }
 
@@ -256,7 +256,7 @@ final class Next extends Command
      * @param array{provider: string, model?: string} $aiConfig
      * @return array{type: string, target: string, reason: string}
      *
-     * @throws ModelFailedException
+     * @throws UnansweredException
      */
     private function getSuggestion(array $aiConfig): array
     {
@@ -281,7 +281,7 @@ final class Next extends Command
         $outcome = $agent->chat('next', '', $grounding);
 
         if ($outcome->failure !== null) {
-            throw new ModelFailedException($outcome->failure);
+            throw new UnansweredException($outcome->failure);
         }
 
         $reason = (string) ($outcome->data['reason'] ?? '');

@@ -18,11 +18,11 @@ use PhpSpec\Ai\Agent\CommandProfile;
 use PhpSpec\Ai\Agent\Proposal;
 use PhpSpec\Ai\Contracts\ProviderInterface;
 use PhpSpec\Ai\Message;
-use PhpSpec\Ai\ModelFailedException;
 use PhpSpec\Ai\PromptLibrary;
 use PhpSpec\Ai\Response;
 use PhpSpec\Ai\Tool;
 use PhpSpec\Ai\ToolCall;
+use PhpSpec\Ai\UnansweredException;
 use PhpSpec\Configuration;
 use PhpSpec\Filesystem;
 use PhpSpec\Source\Imports;
@@ -73,7 +73,7 @@ final class RefactorModel
      *
      * @param string $journal the recent refactorings, one per line
      *
-     * @throws ModelFailedException
+     * @throws UnansweredException
      */
     public function plan(RefactorTarget $target, string $journal): RefactorPlan|Declined
     {
@@ -99,7 +99,7 @@ final class RefactorModel
                 $steps = is_array($call->arguments['steps'] ?? null) ? $call->arguments['steps'] : [];
 
                 if ($steps === []) {
-                    throw new ModelFailedException('The model proposed a plan with no steps.');
+                    throw new UnansweredException('The model proposed a plan with no steps.');
                 }
 
                 return new RefactorPlan(
@@ -117,7 +117,7 @@ final class RefactorModel
         }
 
         if (trim($response->text) === '') {
-            throw new ModelFailedException('The model answered with neither a plan nor a reason to decline.');
+            throw new UnansweredException('The model answered with neither a plan nor a reason to decline.');
         }
 
         return new Declined((string) preg_replace('/\s+/', ' ', trim($response->text)), $response->outputTokens);
@@ -145,7 +145,7 @@ final class RefactorModel
      * touched as it now stands.
      *
      * @throws RefusedStepException
-     * @throws ModelFailedException
+     * @throws UnansweredException
      */
     public function step(RefactorPlan $plan, int $index): RefactorStep
     {
@@ -159,7 +159,7 @@ final class RefactorModel
      * Asks for the step again, told what the specs said after it.
      *
      * @throws RefusedStepException
-     * @throws ModelFailedException
+     * @throws UnansweredException
      */
     public function fix(RefactorStep $step, string $failures): RefactorStep
     {
@@ -234,7 +234,7 @@ final class RefactorModel
         } catch (InterruptedException $e) {
             throw $e;
         } catch (Throwable $e) {
-            throw new ModelFailedException(sprintf('The model did not answer: %s', $e->getMessage()), 0, $e);
+            throw new UnansweredException(sprintf('The model did not answer: %s', $e->getMessage()), 0, $e);
         }
 
         $this->messages[] = $response->toMessage();

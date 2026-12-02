@@ -21,10 +21,10 @@ use PapiAI\Core\ToolCall as PapiToolCall;
 use PhpSpec\Ai\Contracts\ProviderInterface;
 use PhpSpec\Ai\Contracts\ToolInterface;
 use PhpSpec\Ai\Message;
-use PhpSpec\Ai\ModelFailedException;
 use PhpSpec\Ai\Response;
 use PhpSpec\Ai\Role;
 use PhpSpec\Ai\ToolCall;
+use PhpSpec\Ai\UnansweredException;
 
 /**
  * @internal
@@ -56,7 +56,7 @@ final class PapiProvider implements ProviderInterface
         $papiResponse = $this->provider->chat($papiMessages, $options);
 
         if ($papiResponse->isTruncated()) {
-            throw new ModelFailedException(isset($options['maxTokens'])
+            throw new UnansweredException(isset($options['maxTokens'])
                 ? sprintf('The answer was cut off at %d tokens.', $options['maxTokens'])
                 : 'The answer was cut off at the token ceiling.');
         }
