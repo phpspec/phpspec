@@ -759,6 +759,38 @@ describe(Next::class, function () {
             expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'next', 'error' => 'The model did not answer: Google API error (500): boom']);
         });
 
+        it('refuses with why the provider could not be built, the model never having been asked', function (Filesystem $fs) {
+            $yamlPath = './phpspec.yaml';
+            $featuresDir = getcwd() . '/features';
+            allow($fs->exists(any()))->toReturnUsing(fn(string $p): bool => $p === $yamlPath || $p === $featuresDir);
+            allow($fs->isDir(any()))->toReturnUsing(fn(string $p): bool => $p === $featuresDir);
+            allow($fs->scandir(any()))->toReturn([]);
+            allow($fs->read(any()))->toReturnUsing(fn(string $p): string => $p === $yamlPath ? "ai:\n  provider: google\n  api_key: test-key\n" : '');
+            allow($fs->mkdir(any()));
+            allow($fs->write(cetera()));
+            $runner = new NextFakeRunner();
+            $runner->outcome = new RunOutcome(null, new SuiteSummary(
+                'green',
+                ['examples' => 3, 'passes' => 3, 'failures' => 0, 'errors' => 0, 'pending' => 0],
+                [],
+                [],
+                ['features' => 1, 'scenarios' => 1, 'steps' => 3, 'stepFailures' => 0, 'undefined' => 0],
+                [['path' => 'features/adding.feature', 'status' => 'green', 'undefined' => 0]],
+            ));
+            $notInstalled = fn(): Next => new Next(Configuration::load('.', $fs), $fs, null, $runner);
+
+            $pretty = new CommandTester($notInstalled());
+            $pretty->execute([], ['interactive' => false]);
+            $agent = new CommandTester($notInstalled());
+            $agent->execute(['--format' => 'agent'], ['interactive' => false]);
+
+            expect($pretty->getStatusCode())->toBe(1);
+            expect($pretty->getDisplay())->toContain('Provider "google" is not installed, and no papi provider package is.');
+            expect($pretty->getDisplay())->not()->toContain('The model did not answer');
+            expect($agent->getStatusCode())->toBe(1);
+            expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'next', 'error' => 'Provider "google" is not installed, and no papi provider package is.']);
+        });
+
         it('shows the model the working story files when a feature is red', function (Filesystem $fs) {
             $yamlPath = './phpspec.yaml';
             $cwd = getcwd();

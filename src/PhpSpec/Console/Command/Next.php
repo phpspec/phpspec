@@ -281,7 +281,7 @@ final class Next extends Command
         $outcome = $agent->chat('next', '', $grounding);
 
         if ($outcome->failure !== null) {
-            throw new ModelFailedException(sprintf('The model did not answer: %s', $outcome->failure));
+            throw new ModelFailedException($outcome->failure);
         }
 
         $reason = (string) ($outcome->data['reason'] ?? '');

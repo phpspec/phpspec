@@ -36,6 +36,25 @@ Feature: AI-powered next suggestion
     When I run phpspec next
     Then the exit code should not be 0
     And the output should contain "is not installed, and no papi provider package is."
+    And the output should not contain "The model did not answer"
+
+  Scenario: A setting the provider does not take is told as it is, the model never having been asked
+    Given no phpspec.json config
+    And a phpspec.yaml config:
+      """
+      ai:
+        provider: google
+        api_key: bogus-key
+        timeot: 5
+      """
+    And a fake AI provider
+    When I run phpspec next
+    Then the exit code should not be 0
+    And the output should contain:
+      """
+      Provider "google" has no setting "timeot". It takes: api_key, model, max_tokens, effort.
+      """
+    And the output should not contain "The model did not answer"
     And the output should not contain "AI configuration required"
 
   Scenario: Forgetting the provider, with no papi provider package installed

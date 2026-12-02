@@ -20,7 +20,8 @@ use PhpSpec\Ai\Contracts\ProviderInterface;
 
 /**
  * The providers a scenario has installed when it says "Given a fake AI
- * provider": google alone, built as the fake provider whatever its settings.
+ * provider": google alone, built as the fake provider, and refusing a setting
+ * it does not take, as papi's providers do.
  */
 final class FakeProviderCatalogue implements ProviderCatalogueInterface
 {
@@ -38,6 +39,12 @@ final class FakeProviderCatalogue implements ProviderCatalogueInterface
     {
         if ($provider !== 'google') {
             throw new InvalidArgumentException(sprintf('Provider "%s" is not installed.', $provider));
+        }
+
+        foreach (array_keys($settings) as $setting) {
+            if (!in_array($setting, $this->settings($provider), true)) {
+                throw new InvalidArgumentException(sprintf('Provider "%s" has no setting "%s". It takes: %s.', $provider, $setting, implode(', ', $this->settings($provider))));
+            }
         }
 
         return new FakeProvider();

@@ -5,6 +5,7 @@ use PhpSpec\Ai\Agent\CommandProfile;
 use PhpSpec\Ai\Agent\Grounding;
 use PhpSpec\Ai\Agent\Phase;
 use PhpSpec\Ai\Agent\Transcript;
+use PhpSpec\Ai\Contracts\ProviderCatalogueInterface;
 use PhpSpec\Ai\Response;
 use PhpSpec\Ai\Role;
 use PhpSpec\Ai\ToolCall;
@@ -284,6 +285,33 @@ describe(Agent::class, function () {
 
         expect($outcome->proposals)->toBe([]);
         expect($outcome->prose)->toContain('API key not valid');
+    });
+
+    it('says the model did not answer, in the provider\'s words, when asking it fails', function (Filesystem $fs) {
+        $agent = new Agent($this->config, $fs, new AgentSpecThrowingProvider());
+
+        $outcome = $agent->chat('generate', 'a spec for a Coupon');
+
+        expect($outcome->failure)->toBe('The model did not answer: Google API error (400): API key not valid.');
+    });
+
+    it('says the model did not answer when asking it fails in a live session', function (Filesystem $fs) {
+        $agent = new Agent($this->config, $fs, new AgentSpecThrowingProvider(), transcript: new Transcript(), executor: new AgentSpecScriptedExecutor());
+
+        $outcome = $agent->chat('generate', 'a spec for a Coupon');
+
+        expect($outcome->failure)->toBe('The model did not answer: Google API error (400): API key not valid.');
+    });
+
+    it('says why the provider could not be built, the model never having been asked', function (Filesystem $fs, ProviderCatalogueInterface $providers) {
+        allow($providers->settings('google'))->toReturn(['api_key']);
+        allow($providers->create('google', ['api_key' => 'k', 'timeot' => 5]))->toThrow(new InvalidArgumentException('Provider "google" has no setting "timeot". It takes: api_key.'));
+        $agent = new Agent(new Configuration(['ai' => ['provider' => 'google', 'api_key' => 'k', 'timeot' => 5]], providers: $providers), $fs);
+
+        $outcome = $agent->chat('generate', 'a spec for a Coupon');
+
+        expect($outcome->proposals)->toBe([]);
+        expect($outcome->failure)->toBe('Provider "google" has no setting "timeot". It takes: api_key.');
     });
 
     it('stands in with the feature skeleton when the provider fails on a write-feature ask', function (Filesystem $fs) {

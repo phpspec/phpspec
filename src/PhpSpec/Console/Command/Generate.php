@@ -104,7 +104,7 @@ final class Generate extends Command
         $outcome = $agent->chat('generate', $instruction);
 
         if ($outcome->failure !== null && $outcome->proposals === []) {
-            return $this->refuse(sprintf('The model did not answer: %s', $outcome->failure), $forAgent, $output);
+            return $this->refuse($outcome->failure, $forAgent, $output);
         }
 
         if ($forAgent) {

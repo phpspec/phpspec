@@ -1,5 +1,6 @@
 <?php
 
+use PhpSpec\Ai\Contracts\ProviderCatalogueInterface;
 use PhpSpec\Ai\Response;
 use PhpSpec\Ai\ToolCall;
 use PhpSpec\Configuration;
@@ -150,6 +151,24 @@ describe(Generate::class, function () {
         expect($pretty->getDisplay())->toContain('The model did not answer: Google API error (500): boom');
         expect($agent->getStatusCode())->toBe(1);
         expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'generate', 'error' => 'The model did not answer: Google API error (500): boom']);
+    });
+
+    it('refuses with why the provider could not be built, the model never having been asked', function (Filesystem $fs, ProviderCatalogueInterface $providers) {
+        allow($fs->write(cetera()));
+        allow($providers->settings('google'))->toReturn(['api_key']);
+        allow($providers->create('google', ['api_key' => 'k', 'timeot' => 5]))->toThrow(new InvalidArgumentException('Provider "google" has no setting "timeot". It takes: api_key.'));
+        $misconfigured = fn(): Configuration => new Configuration(['ai' => ['provider' => 'google', 'api_key' => 'k', 'timeot' => 5]], providers: $providers);
+        $pretty = new CommandTester(new Generate($misconfigured(), $fs));
+        $agent = new CommandTester(new Generate($misconfigured(), $fs));
+
+        $pretty->execute(['instruction' => ['a', 'Calc', 'class']], ['interactive' => false]);
+        $agent->execute(['instruction' => ['a', 'Calc', 'class'], '--format' => 'agent'], ['interactive' => false]);
+
+        expect($pretty->getStatusCode())->toBe(1);
+        expect($pretty->getDisplay())->toContain('Provider "google" has no setting "timeot". It takes: api_key.');
+        expect($pretty->getDisplay())->not()->toContain('The model did not answer');
+        expect($agent->getStatusCode())->toBe(1);
+        expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'generate', 'error' => 'Provider "google" has no setting "timeot". It takes: api_key.']);
     });
 
     it('reports when nothing could be generated', function (Filesystem $fs) use ($withAi) {
