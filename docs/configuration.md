@@ -379,7 +379,7 @@ ai:
 | `model` | No | Model identifier; without it the provider package uses its own default. Required for `ollama`. |
 | `max_tokens` | No | Output-token ceiling per call, for every command; beats the shipped 16384. An answer the ceiling cuts off is reported as a failure. |
 | `effort` | No | Reasoning effort passed to the provider (e.g. `low`, `medium`, `high`), applied once the provider supports it |
-| any other key | As the provider needs | A setting of the chosen provider, such as `api_key`, `base_url`, or Azure's `endpoint` and `deployment` |
+| any other key | As the provider needs | A setting of the chosen provider, such as `api_key`, `base_url`, `timeout`, or Azure's `endpoint` and `deployment` |
 
 Key names are snake_case; hyphenated spellings (`api-key`) are accepted. phpspec checks the four keys it reads; the provider's package checks its own settings, refusing a missing, unknown or wrong-typed one, and either names the key at fault. See [Pair Programming & AI](pair.md) for the providers and their packages.
 
