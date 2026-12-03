@@ -6,6 +6,19 @@
  */
 
 if (!function_exists('_phpspec_exec')) {
+    /**
+     * The environment a scenario's phpspec runs in: this run's, less what
+     * makes a phpspec this run's own: its interactive shell, the mode it gave
+     * Xdebug, and the mark of a run that started itself again.
+     *
+     * @param array<string, string> $over what to set over it
+     * @return array<string, string>
+     */
+    function _phpspec_environment(array $over = []): array
+    {
+        return [...array_diff_key(getenv(), ['SHELL_INTERACTIVE' => true, 'XDEBUG_MODE' => true, \PhpSpec\Coverage\CoverageEngines::RESTARTED => true]), ...$over];
+    }
+
     function _phpspec_exec(object $world, string $args, bool $interactive = false): void
     {
         if ($world->fakeProvider ?? false) {
@@ -45,7 +58,8 @@ if (!function_exists('_phpspec_exec')) {
         $switches = match ($engine) {
             'xdebug' => ['-d', 'xdebug.mode=coverage', '-d', 'pcov.enabled=0'],
             'pcov' => ['-d', 'pcov.enabled=1', '-d', 'xdebug.mode=off'],
-            default => ['-d', 'pcov.enabled=0', '-d', 'xdebug.mode=off'],
+            'turbocov' => [],
+            default => ['-d', 'pcov.enabled=0', '-d', 'xdebug.mode=off', '-d', 'turbocov.enabled=0'],
         };
         $cmd = [$world->phpBin, ...$switches, ...$php, $bin ?? $world->phpspecBin, ...(is_array($args) ? $args : \PhpSpec\InProcessRunner::argv($args))];
 
@@ -59,7 +73,7 @@ if (!function_exists('_phpspec_exec')) {
             2 => ['file', $errorFile, 'w'],
         ];
 
-        $process = proc_open($cmd, $descriptors, $pipes, $world->projectDir, [...array_diff_key(getenv(), ['SHELL_INTERACTIVE' => true]), ...$env]);
+        $process = proc_open($cmd, $descriptors, $pipes, $world->projectDir, _phpspec_environment($env));
 
         if ($answers !== null) {
             fwrite($pipes[0], implode("\n", array_map('trim', explode(',', $answers))) . "\n");
@@ -108,7 +122,7 @@ if (!function_exists('_phpspec_exec')) {
         $outputFile = (string) tempnam(sys_get_temp_dir(), 'phpspec_stdout_');
         $errorFile = (string) tempnam(sys_get_temp_dir(), 'phpspec_stderr_');
         $cmd = [$world->phpBin, '-d', 'pcov.enabled=0', '-d', 'xdebug.mode=off', $world->phpspecBin, ...\PhpSpec\InProcessRunner::argv($args)];
-        $process = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $outputFile, 'w'], 2 => ['file', $errorFile, 'w']], $pipes, $world->projectDir, array_diff_key(getenv(), ['SHELL_INTERACTIVE' => true]));
+        $process = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $outputFile, 'w'], 2 => ['file', $errorFile, 'w']], $pipes, $world->projectDir, _phpspec_environment());
 
         $deadline = microtime(true) + $patience;
         while (($status = proc_get_status($process))['running'] && microtime(true) < $deadline) {
@@ -296,6 +310,20 @@ when('I run phpspec run under PCOV with coverage options {string}', function (st
         skip('PCOV is not available');
     }
     _phpspec_exec_subprocess($this, 'run ' . $options, engine: 'pcov');
+});
+
+when('I run phpspec run under turbocov with coverage options {string}', function (string $options) {
+    if (!extension_loaded('turbocov')) {
+        skip('turbocov is not available');
+    }
+    _phpspec_exec_subprocess($this, 'run ' . $options, engine: 'turbocov');
+});
+
+when('I run phpspec run under php {string} with turbocov and coverage options {string}', function (string $php, string $options) {
+    if (!extension_loaded('turbocov')) {
+        skip('turbocov is not available');
+    }
+    _phpspec_exec_subprocess($this, 'run ' . $options, engine: 'turbocov', php: \PhpSpec\InProcessRunner::argv($php));
 });
 
 // -- Describe command --------------------------------------------------

@@ -14,6 +14,8 @@
 
 namespace PhpSpec\Coverage;
 
+use function turbocov\get_status;
+
 /**
  * @internal
  * The coverage engines of the process phpspec runs in.
@@ -34,6 +36,9 @@ final class LivePhpRuntime implements PhpRuntime
         return match ($adapter) {
             CoverageAdapter::Pcov => filter_var($this->ini('pcov.enabled'), FILTER_VALIDATE_BOOL),
             CoverageAdapter::Xdebug => in_array('coverage', xdebug_info('mode'), true),
+            CoverageAdapter::Turbocov => $this->turbocovSwitchedOn()
+                && !$this->loaded(CoverageAdapter::Pcov)
+                && !$this->loaded(CoverageAdapter::Xdebug),
         };
     }
 
@@ -67,10 +72,34 @@ final class LivePhpRuntime implements PhpRuntime
             return true;
         }
 
-        $traced = rtrim(str_replace('\\', '/', $traced), '/');
-        $asked = str_replace('\\', '/', $asked);
+        return $this->holds($traced, $asked);
+    }
 
-        return $asked === $traced || str_starts_with($asked, $traced . '/');
+    public function turbocovTakes(string $path): bool
+    {
+        return realpath($path) !== false;
+    }
+
+    public function turbocovCollects(string $directory): bool
+    {
+        $asked = realpath($directory);
+
+        if ($asked === false) {
+            return false;
+        }
+
+        foreach ($this->pathsTurbocovWasStartedToCollect() as $path) {
+            if ($this->holds($path, $asked)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function turbocovProblem(): ?string
+    {
+        return $this->turbocovSwitchedOn() ? get_status()['disabled_reason'] : null;
     }
 
     public function ini(string $name): string
@@ -78,5 +107,52 @@ final class LivePhpRuntime implements PhpRuntime
         $value = ini_get($name);
 
         return is_string($value) ? $value : '';
+    }
+
+    private function turbocovSwitchedOn(): bool
+    {
+        return $this->loaded(CoverageAdapter::Turbocov) && filter_var($this->ini('turbocov.enabled'), FILTER_VALIDATE_BOOL);
+    }
+
+    /**
+     * @return list<string> the paths that are there, resolved
+     */
+    private function pathsTurbocovWasStartedToCollect(): array
+    {
+        $paths = [];
+
+        foreach (array_map(trim(...), $this->entriesOfTurbocovCollectPaths()) as $entry) {
+            $path = $entry === '' ? false : realpath($entry);
+
+            if ($path !== false) {
+                $paths[] = $path;
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * @return list<string> the paths the setting lists, or the lines of the file it names with an "@"
+     */
+    private function entriesOfTurbocovCollectPaths(): array
+    {
+        $setting = $this->ini('turbocov.collect_paths');
+
+        if (!str_starts_with($setting, '@')) {
+            return explode(PATH_SEPARATOR, $setting);
+        }
+
+        $list = substr($setting, 1);
+
+        return is_readable($list) ? (file($list) ?: []) : [];
+    }
+
+    private function holds(string $outer, string $inner): bool
+    {
+        $outer = rtrim(str_replace('\\', '/', $outer), '/');
+        $inner = str_replace('\\', '/', $inner);
+
+        return $inner === $outer || str_starts_with($inner, $outer . '/');
     }
 }

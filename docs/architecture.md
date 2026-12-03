@@ -192,7 +192,7 @@ Console `OutputInterface`:
 
 ## Code Coverage
 
-When coverage is enabled (via `--coverage` flags), `CoverageEngines` picks the engine, PCOV or Xdebug, and the `PerExampleCollector` collects line-level coverage through its driver around each example and scenario; `CoverageData` counts it and scopes it to the source path. Four report formats are available:
+When coverage is enabled (via `--coverage` flags), `CoverageEngines` picks the engine, PCOV, Xdebug or turbocov, and the `PerExampleCollector` collects line-level coverage through its driver around each example and scenario; `CoverageData` counts it and scopes it to the source path. Four report formats are available:
 
 - `TextReport`: renders coverage percentages to the terminal
 - `HtmlReport`: generates an HTML report with color-coded source views

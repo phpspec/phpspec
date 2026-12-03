@@ -581,15 +581,18 @@ vendor/bin/phpspec run --coverage-min 90                # Fail below 90%
 vendor/bin/phpspec run --coverage --coverage-src lib    # Scope the report to lib/
 ```
 
-Coverage needs an engine: PCOV enabled (`pcov.enabled=1`), or Xdebug in
-coverage mode (`xdebug.mode=coverage`). With nothing named in the config, the
-run takes PCOV when it is enabled, else Xdebug;
+Coverage needs an engine: PCOV enabled (`pcov.enabled=1`), Xdebug in
+coverage mode (`xdebug.mode=coverage`), or
+[turbocov](https://github.com/shipmonk-rnd/turbocov). With nothing named in
+the config, the run takes PCOV when it is enabled, else Xdebug, else turbocov;
 [`coverage_adapter`](configuration.md#coverage_adapter) names one. A run that
 cannot collect says which engine it needs and the command that switches it on.
 Xdebug records only the source directories and the directories guard reads,
 from the moment the run starts collecting; PCOV records its `pcov.directory`,
 and a run reporting on a directory outside it runs itself again with a
-`pcov.directory` that holds them all.
+`pcov.directory` that holds them all. turbocov records the paths in
+`turbocov.collect_paths`, and a run reporting on a directory outside them runs
+itself again with the directories it reports on.
 
 A line counts as covered when an example or a scenario runs it. That includes
 an example's `this` bindings and `beforeEach`/`afterEach` hooks, a scenario's
@@ -619,8 +622,9 @@ No coverage was recorded for src/Untested.php during an example or scenario.
 
 The text, Clover and HTML reports cover only the files the run loaded.
 
-The engines do not report a property hook that never runs: such a hook counts
-neither as covered nor as uncovered, and PCOV reports none at all.
+Xdebug does not report a property hook that never runs: such a hook counts
+neither as covered nor as uncovered. PCOV reports no property hook at all, and
+turbocov reports every one.
 
 A percentage is cut, never rounded up: 2502 of 2503 lines is 99.9%, not
 100.0%. Beside `--coverage-min` it is cut to the places the threshold is

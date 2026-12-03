@@ -243,8 +243,8 @@ base_url: http://localhost:8080
 
 ### `coverage_adapter`
 
-The engine that collects coverage: `pcov` or `xdebug`. Default: whichever is
-on, PCOV first.
+The engine that collects coverage: `pcov`, `xdebug` or `turbocov`. Default:
+whichever is on, in that order.
 
 ```yaml
 coverage_adapter: pcov
@@ -255,6 +255,13 @@ is not set: `src`, `lib` or `app` under the working directory, else all of it.
 A coverage run reporting on a directory outside it runs itself again in a php
 whose `pcov.directory` holds every directory it reports on; setting that in
 `php.ini` saves the second start. Xdebug needs `xdebug.mode=coverage`.
+
+[turbocov](https://github.com/shipmonk-rnd/turbocov) collects the paths in
+`turbocov.collect_paths`, which php reads as it starts. A coverage run
+reporting on a directory outside them runs itself again in a php whose
+`turbocov.collect_paths` names the directories it reports on; setting that in
+`php.ini` saves the second start. turbocov needs PHP 8.4 or newer, does not
+run on Windows, and collects only in a php that loads neither PCOV nor Xdebug.
 
 ### `coverage_exclude`
 

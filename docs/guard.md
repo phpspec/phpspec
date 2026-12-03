@@ -29,10 +29,10 @@ snapshot of your source files without one. That is the point in time everything
 is judged against, so add `.phpspec/` to your `.gitignore`.
 
 Guard reads coverage, so **a coverage engine has to be on**: PCOV enabled
-(`pcov.enabled=1`), or Xdebug in coverage mode (`xdebug.mode=coverage` in your
-`php.ini`, or `XDEBUG_MODE=coverage vendor/bin/phpspec run`). Xdebug's default
-mode is `develop`, which collects nothing; with neither engine on, guard tells
-you it cannot judge and names the command that would let it.
+(`pcov.enabled=1`), Xdebug in coverage mode (`xdebug.mode=coverage` in your
+`php.ini`, or `XDEBUG_MODE=coverage vendor/bin/phpspec run`), or turbocov.
+Xdebug's default mode is `develop`, which collects nothing; with no engine on,
+guard tells you it cannot judge and names the command that would let it.
 
 Running `vendor/bin/phpspec guard` again re-records the baseline. In `mtime` mode that
 moves it to your files as they now stand, which forgives everything you have not
@@ -195,7 +195,7 @@ Whether that stops you depends on which command asked and why:
 | the `guard:` section cannot be read | refuses, exit `1` | refuses, exit `1` |
 | no baseline is recorded in this checkout | says so, exit `0` | refuses, exit `1` |
 | the baseline is unreadable, or its commit is not in this checkout | says so, exit `0` | refuses, exit `1` |
-| no coverage engine is on: PCOV is not enabled and Xdebug is not in coverage mode | refuses, exit `1` | refuses, exit `1` |
+| no coverage engine is on: PCOV is not enabled, Xdebug is not in coverage mode and turbocov cannot collect | refuses, exit `1` | refuses, exit `1` |
 
 A misread config is the same in every checkout and one edit away from fixed, so
 refusing costs a moment and can never flap. The rest depend on where the code is

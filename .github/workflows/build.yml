@@ -117,6 +117,36 @@ jobs:
             - name: Check coverage
               run: php -d pcov.enabled=1 bin/phpspec run --coverage-min=90 -f dot
 
+    coverage-turbocov:
+        name: Coverage with turbocov (PHP 8.5, ubuntu-latest)
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v5
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.5'
+                  extensions: mbstring, sockets
+                  coverage: none
+                  tools: pie
+
+            - name: Install turbocov
+              run: pie install shipmonk/turbocov:^0.1
+
+            - name: Install dependencies
+              run: composer update --no-progress
+
+            - name: Run features
+              run: php bin/phpspec run features/
+
+            - name: Run the driver's spec against the extension
+              run: php -d turbocov.collect_paths=src bin/phpspec run spec/PhpSpec/Coverage/Driver/TurbocovDriver.spec.php
+
+            - name: Check coverage
+              run: php bin/phpspec run --coverage-min=90 -f dot
+
     publish-phar:
         runs-on: ubuntu-latest
         name: Publish the PHAR

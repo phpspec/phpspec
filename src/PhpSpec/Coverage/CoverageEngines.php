@@ -20,20 +20,20 @@ use PhpSpec\Configuration;
 /**
  * @internal
  * Which engine a run collects coverage with. The config may name one; with
- * none named, PCOV when it is enabled, else Xdebug in coverage mode. A
- * phpspec this one starts is told the same way, by php options.
+ * none named, PCOV when it is enabled, else Xdebug in coverage mode, else
+ * turbocov. A phpspec this one starts is told the same way, by php options.
  */
 final readonly class CoverageEngines
 {
-    private const array OFF = ['pcov.enabled=0', 'xdebug.mode=off'];
+    private const array OFF = ['pcov.enabled=0', 'xdebug.mode=off', 'turbocov.enabled=0'];
 
-    /** Set in the environment of a phpspec run again to trace what PCOV did not, so that one runs no other */
-    public const string RESTARTED = 'PHPSPEC_PCOV_RESTARTED';
+    /** Set in the environment of a phpspec run again for its engine to collect what the run reports on, so that one runs no other */
+    public const string RESTARTED = 'PHPSPEC_COVERAGE_RESTARTED';
 
     /**
      * @param CoverageAdapter|null $named the engine the config names, or null for whichever is enabled
      * @param string $invocation the command line this process was started by, which the remedies repeat
-     * @param list<string> $command that command line, word by word, to run again under PCOV; empty when it must not be
+     * @param list<string> $command that command line, word by word, to run again under other php options; empty when it must not be
      */
     public function __construct(
         private ?CoverageAdapter $named,
@@ -66,13 +66,17 @@ final readonly class CoverageEngines
 
         if ($adapter === null) {
             return new CoverageRefusal(
-                'Code coverage requires PCOV or Xdebug in coverage mode',
+                'Code coverage requires PCOV, Xdebug in coverage mode, or turbocov',
                 $this->firstAdapterThat($this->php->loaded(...))?->remedy($this->invocation),
             );
         }
 
+        if ($adapter === CoverageAdapter::Turbocov) {
+            return $this->turbocovRefusal($traced) ?? $adapter;
+        }
+
         if (!$this->php->enabled($adapter)) {
-            return new CoverageRefusal($adapter->refusal(), $this->php->loaded($adapter) ? $adapter->remedy($this->invocation) : null);
+            return $this->switchedOff($adapter);
         }
 
         if ($adapter === CoverageAdapter::Pcov) {
@@ -101,11 +105,9 @@ final readonly class CoverageEngines
     {
         $settings = $adapter?->ini() ?? self::OFF;
 
-        if ($adapter === CoverageAdapter::Pcov) {
-            foreach (['pcov.directory', 'pcov.exclude'] as $name) {
-                if ($this->php->ini($name) !== '') {
-                    $settings[] = $name . '=' . $this->php->ini($name);
-                }
+        foreach ($adapter?->inherited() ?? [] as $name) {
+            if ($this->php->ini($name) !== '') {
+                $settings[] = $name . '=' . $this->php->ini($name);
             }
         }
 
@@ -124,6 +126,49 @@ final readonly class CoverageEngines
         }
 
         return null;
+    }
+
+    /**
+     * Why turbocov cannot collect this run, or null when it can. It collects
+     * the paths php started it with, each of which has to be there: the
+     * directories the run reports on that are, else the working directory.
+     *
+     * @param list<string> $traced
+     */
+    private function turbocovRefusal(array $traced): ?CoverageRefusal
+    {
+        $problem = $this->php->turbocovProblem();
+
+        if (!$this->php->enabled(CoverageAdapter::Turbocov)) {
+            return $problem === null ? $this->switchedOff(CoverageAdapter::Turbocov) : $this->inTheWordsOfTurbocov($problem);
+        }
+
+        $toCollect = array_values(array_filter($traced, $this->php->turbocovTakes(...))) ?: ['.'];
+        $missed = array_values(array_filter($toCollect, fn(string $directory): bool => !$this->php->turbocovCollects($directory)));
+
+        if ($missed === []) {
+            return $problem === null ? null : $this->inTheWordsOfTurbocov($problem);
+        }
+
+        $told = $this->php->ini('turbocov.collect_paths');
+        $paths = implode(PATH_SEPARATOR, $toCollect);
+
+        return new CoverageRefusal(
+            $told === '' ? 'turbocov.collect_paths is not set' : sprintf('turbocov collects %s, not %s', $told, implode(' or ', array_map($this->name(...), $missed))),
+            sprintf('php -d turbocov.collect_paths=%s %s', $paths, $this->invocation),
+            [sprintf('Set turbocov.collect_paths=%s in php.ini to collect it in every run.', $paths)],
+            $this->command === [] ? [] : ['-d', 'turbocov.collect_paths=' . $paths, ...$this->command],
+        );
+    }
+
+    private function inTheWordsOfTurbocov(string $problem): CoverageRefusal
+    {
+        return new CoverageRefusal('turbocov cannot collect coverage: ' . $problem);
+    }
+
+    private function switchedOff(CoverageAdapter $adapter): CoverageRefusal
+    {
+        return new CoverageRefusal($adapter->refusal(), $this->php->loaded($adapter) ? $adapter->remedy($this->invocation) : null);
     }
 
     /**

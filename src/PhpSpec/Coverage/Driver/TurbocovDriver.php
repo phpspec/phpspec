@@ -1,0 +1,90 @@
+<?php
+
+/*
+ * This file is part of PhpSpec, A php toolset to drive emergent
+ * design by specification.
+ *
+ * (c) Marcello Duarte <marcello.duarte@gmail.com>
+ * (c) Konstantin Kudryashov <ever.zet@gmail.com>
+ * (c) Ciaran McNulty <ciaran@ciaranmcnulty.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace PhpSpec\Coverage\Driver;
+
+use PhpSpec\Coverage\CoverageDriver;
+
+use function turbocov\get_executable_lines;
+use function turbocov\start;
+use function turbocov\stop;
+
+/**
+ * @internal
+ * turbocov-backed coverage driver. Each stop() reports the lines executed
+ * since the last one as 1. The executable lines a file did not reach are
+ * reported as -1 once, by the first stop() to find the file loaded; a line
+ * that cannot execute is never listed. turbocov hands over what it recorded
+ * each time it stops, so what a pause recorded is kept here.
+ * Requires turbocov started with the paths it collects.
+ */
+final class TurbocovDriver implements CoverageDriver
+{
+    /** @var array<string, array<int, int>> */
+    private array $paused = [];
+
+    private int $filesReported = 0;
+
+    public function start(): void
+    {
+        start();
+    }
+
+    public function pause(): void
+    {
+        $this->paused = $this->pausedWithWhatRanSince();
+    }
+
+    /**
+     * @return array<string, array<int, int>> file paths mapped to line-level hit values
+     */
+    public function stop(): array
+    {
+        $lines = $this->executableLinesOfFilesLoadedSinceTheLastStop();
+
+        foreach ($this->pausedWithWhatRanSince() as $file => $ran) {
+            $lines[$file] = $ran + ($lines[$file] ?? []);
+        }
+
+        $this->paused = [];
+
+        return $lines;
+    }
+
+    /**
+     * @return array<string, array<int, int>>
+     */
+    private function pausedWithWhatRanSince(): array
+    {
+        $ran = $this->paused;
+
+        foreach (stop() as $file => $lines) {
+            $ran[$file] = $lines + ($ran[$file] ?? []);
+        }
+
+        return $ran;
+    }
+
+    /**
+     * @return array<string, array<int, int>>
+     */
+    private function executableLinesOfFilesLoadedSinceTheLastStop(): array
+    {
+        $loaded = get_included_files();
+        $lines = get_executable_lines(array_slice($loaded, $this->filesReported));
+        $this->filesReported = count($loaded);
+
+        return $lines;
+    }
+}

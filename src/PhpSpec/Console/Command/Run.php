@@ -184,7 +184,7 @@ final class Run extends Command implements InternalOptions
      *    classes under test can be resolved without Composer.
      *
      * 3. Starts code coverage collection if any --coverage* option was given.
-     *    Returns early with code 1 if Xdebug/PCOV is not available.
+     *    Returns early with code 1 if no coverage engine can collect.
      *
      * 4. Loads and runs the suite: discovers spec/feature files via the Loader,
      *    applies --filter, --stop-on-failure, --order=random/--seed, then delegates
