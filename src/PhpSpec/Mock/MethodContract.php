@@ -594,9 +594,6 @@ final readonly class MethodContract
         if ($type instanceof ReflectionIntersectionType) {
             $parts = [];
             foreach ($type->getTypes() as $t) {
-                if (!$t instanceof ReflectionNamedType) {
-                    continue;
-                }
                 $name = $t->getName();
                 if (!$t->isBuiltin()) {
                     $name = '\\' . $name;

@@ -223,7 +223,7 @@ final readonly class DeclaredType
         }
 
         if ($type instanceof ReflectionIntersectionType) {
-            return [array_values(array_map(static fn(ReflectionType $member): string => self::canonical($member instanceof ReflectionNamedType ? $member->getName() : (string) $member), $type->getTypes()))];
+            return [array_values(array_map(static fn(ReflectionNamedType $member): string => self::canonical($member->getName()), $type->getTypes()))];
         }
 
         if (!$type instanceof ReflectionNamedType) {

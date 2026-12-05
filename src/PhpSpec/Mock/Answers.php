@@ -357,7 +357,7 @@ final class Answers
             }
 
             foreach ($member instanceof ReflectionIntersectionType ? $member->getTypes() : [$member] as $named) {
-                if (!$named instanceof ReflectionNamedType || $named->isBuiltin() || self::builtIn($named->getName())) {
+                if ($named->isBuiltin() || self::builtIn($named->getName())) {
                     return [];
                 }
             }
