@@ -1,0 +1,38 @@
+<?php
+
+/*
+ * What static analysis needs to know of the turbocov extension, which it has
+ * no stubs for: https://github.com/shipmonk-rnd/turbocov
+ */
+
+namespace turbocov;
+
+use RuntimeException;
+
+final class CannotCollectException extends RuntimeException {}
+
+/**
+ * @throws CannotCollectException
+ */
+function ensure_can_collect(): void {}
+
+/**
+ * @throws CannotCollectException
+ */
+function start(): void {}
+
+/**
+ * @return array<string, array<int, int>> file => line => 1, for each line that ran since start()
+ */
+function stop(): array {}
+
+/**
+ * @param list<string> $files
+ * @return array<string, array<int, int>> file => line => -1, for each line of the files there is to run
+ */
+function get_executable_lines(array $files): array {}
+
+/**
+ * @return array{disabled_reason: string|null, collecting: bool}
+ */
+function get_status(): array {}

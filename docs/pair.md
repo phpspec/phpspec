@@ -155,20 +155,20 @@ configured next to the provider.
 ### Providers
 
 phpspec works with whichever papi provider packages the project has installed,
-alongside `papi-ai/papi-core` ^0.15.6; `provider` picks one by name.
+alongside `papi-ai/papi-core` ^0.15.12; `provider` picks one by name.
 
 | Provider | Package |
 |---|---|
-| `google` | `papi-ai/google` ^0.17.2 |
-| `anthropic` | `papi-ai/anthropic` ^0.18.0 |
-| `openai` | `papi-ai/openai` ^0.17.2 |
-| `azure-openai` | `papi-ai/azure-openai` ^0.16.2 |
-| `grok` | `papi-ai/grok` ^0.17.2 |
-| `deepseek` | `papi-ai/deepseek` ^0.17.2 |
-| `mistral` | `papi-ai/mistral` ^0.16.3 |
-| `groq` | `papi-ai/groq` ^0.16.3 |
-| `cohere` | `papi-ai/cohere` ^0.16.3 |
-| `ollama` | `papi-ai/ollama` ^0.16.2 |
+| `google` | `papi-ai/google` ^0.17.8 |
+| `anthropic` | `papi-ai/anthropic` ^0.19.3 |
+| `openai` | `papi-ai/openai` ^0.17.6 |
+| `azure-openai` | `papi-ai/azure-openai` ^0.16.5 |
+| `grok` | `papi-ai/grok` ^0.17.5 |
+| `deepseek` | `papi-ai/deepseek` ^0.17.6 |
+| `mistral` | `papi-ai/mistral` ^0.16.7 |
+| `groq` | `papi-ai/groq` ^0.16.6 |
+| `cohere` | `papi-ai/cohere` ^0.16.7 |
+| `ollama` | `papi-ai/ollama` ^0.16.6 |
 
 ```bash
 composer require papi-ai/papi-core papi-ai/google      # for Gemini
@@ -182,6 +182,10 @@ unknown or wrong-typed one before any request: the hosted providers take an
 Each package also keeps its provider's current model as its default, so a
 project without a `model` follows the provider as it moves on; `ollama` has no
 default, so `model` names a local one.
+
+Every provider also takes `connect_timeout` and `timeout`, in seconds: a call
+gives up after 10 seconds without a connection, or after 600 seconds in all,
+unless the ai section says otherwise.
 
 A pair session's conversation only grows, so phpspec asks a provider that takes
 the settings to send the model's thinking back with each answer

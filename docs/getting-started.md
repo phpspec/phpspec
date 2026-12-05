@@ -103,7 +103,8 @@ Or an HTML report:
 vendor/bin/phpspec run --coverage-html coverage/
 ```
 
-Requires PCOV enabled, or Xdebug in coverage mode (`xdebug.mode=coverage`).
+Requires PCOV enabled, Xdebug in coverage mode (`xdebug.mode=coverage`), or
+turbocov.
 
 ## Next Steps
 

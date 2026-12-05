@@ -41,12 +41,12 @@ describe(Configuration::class, function () {
             );
         });
 
-        it('refuses a coverage adapter it does not have, naming the two it has', function (Filesystem $fs) use ($yaml) {
+        it('refuses a coverage adapter it does not have, naming the ones it has', function (Filesystem $fs) use ($yaml) {
             $yaml($fs, "coverage_adapter: pcv\n");
 
             expect(fn() => Configuration::load('/app', $fs))->toThrow(
                 ConfigurationException::class,
-                '/app/phpspec.yaml: coverage_adapter expects pcov or xdebug, "pcv" given.',
+                '/app/phpspec.yaml: coverage_adapter expects pcov, xdebug or turbocov, "pcv" given.',
             );
         });
 
@@ -927,6 +927,7 @@ describe(Configuration::class, function () {
         it('names the adapter the config states', function () {
             expect((new Configuration(['coverage_adapter' => 'pcov']))->coverageAdapter())->toBe(CoverageAdapter::Pcov);
             expect((new Configuration(['coverage_adapter' => 'xdebug']))->coverageAdapter())->toBe(CoverageAdapter::Xdebug);
+            expect((new Configuration(['coverage_adapter' => 'turbocov']))->coverageAdapter())->toBe(CoverageAdapter::Turbocov);
         });
     });
 

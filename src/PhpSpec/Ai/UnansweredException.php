@@ -18,6 +18,6 @@ use RuntimeException;
 
 /**
  * @internal
- * A question the model could not answer, in the provider's words.
+ * A question that got no answer to work with, and why.
  */
-final class ModelFailedException extends RuntimeException {}
+final class UnansweredException extends RuntimeException {}

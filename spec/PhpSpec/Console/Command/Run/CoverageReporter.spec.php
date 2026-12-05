@@ -42,7 +42,7 @@ describe(CoverageReporter::class, function () {
             $refusal = $reporter->start(['src']);
 
             expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class);
-            expect($refusal->reason)->toBe('Code coverage requires PCOV or Xdebug in coverage mode');
+            expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov');
             expect($reporter->adapter())->toBeNull();
         });
 

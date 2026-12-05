@@ -1,6 +1,6 @@
 <?php
 
-use PhpSpec\Ai\ModelFailedException;
+use PhpSpec\Ai\UnansweredException;
 use PhpSpec\Ai\PromptLibrary;
 use PhpSpec\Ai\Response;
 use PhpSpec\Ai\ToolCall;
@@ -71,14 +71,14 @@ describe(RefactorModel::class, function () {
         $empty = ($this->model)(new Response('', [new ToolCall('p', 'propose_plan', ['technique' => 'Extract Class', 'rationale' => 'x', 'steps' => []])]));
         $silent = ($this->model)(new Response(''), new Response(''));
 
-        expect(fn() => $empty->plan($this->target, ''))->toThrow(new ModelFailedException('The model proposed a plan with no steps.'));
-        expect(fn() => $silent->plan($this->target, ''))->toThrow(new ModelFailedException('The model answered with neither a plan nor a reason to decline.'));
+        expect(fn() => $empty->plan($this->target, ''))->toThrow(new UnansweredException('The model proposed a plan with no steps.'));
+        expect(fn() => $silent->plan($this->target, ''))->toThrow(new UnansweredException('The model answered with neither a plan nor a reason to decline.'));
     });
 
     it('says the model did not answer, in the provider\'s words, when asking it fails', function () {
         $model = ($this->model)(new RuntimeException('Google API error (400): API key not valid.'));
 
-        expect(fn() => $model->plan($this->target, ''))->toThrow(new ModelFailedException('The model did not answer: Google API error (400): API key not valid.'));
+        expect(fn() => $model->plan($this->target, ''))->toThrow(new UnansweredException('The model did not answer: Google API error (400): API key not valid.'));
     });
 
     it('asks with room for every file a step writes in full, unless the configuration sets the limit', function () {

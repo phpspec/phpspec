@@ -135,7 +135,7 @@ final class Agent
 
             return $aiConfig === null
                 ? new Outcome($step, [], $e->getMessage())
-                : $this->failureOutcome($step, $e->getMessage());
+                : $this->failureOutcome($step, $e->getMessage(), $e->getMessage());
         }
 
         $transcript = $this->seatTranscript($profile, $request, $step, $grounding);
@@ -180,7 +180,7 @@ final class Agent
         } catch (Throwable $e) {
             $this->captureTurn($profile, $instruction, $step, $request, $aiConfig, null, []);
 
-            return $this->failureOutcome($step, $e->getMessage());
+            return $this->unanswered($step, $e);
         }
 
         return $this->proposalsOutcome($response, $profile, $step, $instruction, $request, $aiConfig);
@@ -265,7 +265,7 @@ final class Agent
         } catch (Throwable $e) {
             $this->captureTurn($profile, $instruction, $step, $request, $aiConfig, null, $rounds);
 
-            return $this->failureOutcome($step, $e->getMessage());
+            return $this->unanswered($step, $e);
         }
 
         $ended = $response !== null && !$response->hasToolCalls();
@@ -409,14 +409,26 @@ final class Agent
         return implode("\n", $lines);
     }
 
-    private function failureOutcome(?Step $step, string $error): Outcome
+    private function unanswered(?Step $step, Throwable $e): Outcome
+    {
+        return $this->failureOutcome($step, $e->getMessage(), sprintf('The model did not answer: %s', $e->getMessage()));
+    }
+
+    /**
+     * A turn the model gave no answer to, beside the feature skeleton that
+     * stands in for one when the step asks for a feature.
+     *
+     * @param string $error what went wrong, in the words of what reported it
+     * @param string $failure why there is no answer, as the human reads it
+     */
+    private function failureOutcome(?Step $step, string $error, string $failure): Outcome
     {
         $fallback = $this->registry->featureFallback($step);
         if ($fallback !== null) {
-            return new Outcome($step, [$fallback], $error, failure: $error);
+            return new Outcome($step, [$fallback], $error, failure: $failure);
         }
 
-        return new Outcome($step, [], $error, failure: $error);
+        return new Outcome($step, [], $error, failure: $failure);
     }
 
     private function providerFor(): ProviderInterface

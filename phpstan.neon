@@ -2,5 +2,7 @@ parameters:
     level: 8
     paths:
         - src
+    scanFiles:
+        - stubs/turbocov.php
     ignoreErrors:
         - identifier: trait.unused

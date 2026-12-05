@@ -14,8 +14,8 @@
 
 namespace PhpSpec\Ai\Contracts;
 
-use PhpSpec\Ai\ModelFailedException;
 use PhpSpec\Ai\Response;
+use PhpSpec\Ai\UnansweredException;
 
 /**
  * PhpSpec's AI provider interface.
@@ -33,7 +33,7 @@ interface ProviderInterface
      *
      * @return Response
      *
-     * @throws ModelFailedException when the token ceiling cut the answer off
+     * @throws UnansweredException when the token ceiling cut the answer off
      */
     public function chat(array $messages, array $options = []): Response;
 }

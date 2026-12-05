@@ -36,6 +36,35 @@ Feature: Generate code from a natural-language instruction
     When I run phpspec command "generate a Calculator that adds two numbers"
     Then the output should contain "Generating"
 
+  Scenario: A provider no package provides is told as it is, the model never having been asked
+    Given a phpspec.yaml config:
+      """
+      ai:
+        provider: google
+        api_key: test-key
+      """
+    When I run phpspec command "generate a Calculator that adds two numbers"
+    Then the exit code should be 1
+    And the output should contain "is not installed, and no papi provider package is."
+    And the output should not contain "The model did not answer"
+
+  Scenario: A setting the provider does not take is told as it is, the model never having been asked
+    Given a phpspec.yaml config:
+      """
+      ai:
+        provider: google
+        api_key: test-key
+        timeot: 5
+      """
+    And a fake AI provider
+    When I run phpspec command "generate a Calculator that adds two numbers"
+    Then the exit code should be 1
+    And the output should contain:
+      """
+      Provider "google" has no setting "timeot". It takes: api_key, model, max_tokens, effort.
+      """
+    And the output should not contain "The model did not answer"
+
   Scenario: asking for the step bodies when all steps exist is not answered by the scaffolder
     Given a phpspec.yaml config:
       """

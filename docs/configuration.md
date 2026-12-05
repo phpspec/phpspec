@@ -243,8 +243,8 @@ base_url: http://localhost:8080
 
 ### `coverage_adapter`
 
-The engine that collects coverage: `pcov` or `xdebug`. Default: whichever is
-on, PCOV first.
+The engine that collects coverage: `pcov`, `xdebug` or `turbocov`. Default:
+whichever is on, in that order.
 
 ```yaml
 coverage_adapter: pcov
@@ -255,6 +255,13 @@ is not set: `src`, `lib` or `app` under the working directory, else all of it.
 A coverage run reporting on a directory outside it runs itself again in a php
 whose `pcov.directory` holds every directory it reports on; setting that in
 `php.ini` saves the second start. Xdebug needs `xdebug.mode=coverage`.
+
+[turbocov](https://github.com/shipmonk-rnd/turbocov) collects the paths in
+`turbocov.collect_paths`, which php reads as it starts. A coverage run
+reporting on a directory outside them runs itself again in a php whose
+`turbocov.collect_paths` names the directories it reports on; setting that in
+`php.ini` saves the second start. turbocov needs PHP 8.4 or newer, does not
+run on Windows, and collects only in a php that loads neither PCOV nor Xdebug.
 
 ### `coverage_exclude`
 
@@ -379,7 +386,7 @@ ai:
 | `model` | No | Model identifier; without it the provider package uses its own default. Required for `ollama`. |
 | `max_tokens` | No | Output-token ceiling per call, for every command; beats the shipped 16384. An answer the ceiling cuts off is reported as a failure. |
 | `effort` | No | Reasoning effort passed to the provider (e.g. `low`, `medium`, `high`), applied once the provider supports it |
-| any other key | As the provider needs | A setting of the chosen provider, such as `api_key`, `base_url`, or Azure's `endpoint` and `deployment` |
+| any other key | As the provider needs | A setting of the chosen provider, such as `api_key`, `base_url`, `timeout`, or Azure's `endpoint` and `deployment` |
 
 Key names are snake_case; hyphenated spellings (`api-key`) are accepted. phpspec checks the four keys it reads; the provider's package checks its own settings, refusing a missing, unknown or wrong-typed one, and either names the key at fault. See [Pair Programming & AI](pair.md) for the providers and their packages.
 

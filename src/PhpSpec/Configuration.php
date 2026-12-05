@@ -249,10 +249,20 @@ final class Configuration
                 'string' => 'a string',
                 'array' => 'a map',
                 'list' => 'a list of paths and names',
-                default => implode(' or ', array_map(static fn(BackedEnum $case): string => (string) $case->value, $expected::cases())),
+                default => self::oneOf(array_map(static fn(BackedEnum $case): string => (string) $case->value, $expected::cases())),
             },
             is_scalar($value) ? '"' . $value . '"' : get_debug_type($value),
         ));
+    }
+
+    /**
+     * @param list<string> $names
+     */
+    private static function oneOf(array $names): string
+    {
+        $last = array_pop($names);
+
+        return $names === [] ? (string) $last : implode(', ', $names) . ' or ' . $last;
     }
 
     /**

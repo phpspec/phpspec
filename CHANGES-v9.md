@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
  - New syntax
  - Story BDD: given/when/then + browser testing
  - Parallel runner
- - Support for pcov
+ - Support code coverage for xdebug, pcov and turbocov
  - More code generation: interfaces from mocks, spec new methods, --fake
  - Built in mocking system
  - Improved code generation and diffs

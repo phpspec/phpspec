@@ -22,7 +22,7 @@ use RuntimeException;
  * Renders a machine-readable JSON code coverage report designed for mutation
  * testing tools such as Infection. The document maps each source line to the
  * examples that cover it, and records per-example timing, memory usage and
- * source/spec file checksums. The schema is experimental (version 1).
+ * source/spec file checksums, in version 1 of the schema.
  */
 final class JsonReport
 {
