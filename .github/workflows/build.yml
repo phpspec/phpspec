@@ -133,7 +133,7 @@ jobs:
                   tools: pie
 
             - name: Install turbocov
-              run: pie install shipmonk/turbocov:^0.1
+              run: sudo pie install shipmonk/turbocov:^0.1
 
             - name: Install dependencies
               run: composer update --no-progress
