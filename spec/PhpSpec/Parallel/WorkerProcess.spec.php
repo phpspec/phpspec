@@ -66,10 +66,17 @@ describe(WorkerProcess::class, function () {
 
         it('is kept when the worker is stopped with the run', function () {
             $script = tempnam(sys_get_temp_dir(), 'phpspec_worker_spec_');
-            file_put_contents($script, '<?php fwrite(STDERR, "last words"); fgets(STDIN);');
+            file_put_contents($script, '<?php fgets(STDIN); fwrite(STDERR, "last words"); echo "{\\"wire\\":1,\\"ran\\":true}\\n"; fgets(STDIN);');
             $worker = new WorkerProcess($script);
             $worker->start();
-            usleep(200000);
+            $worker->give('spec/A.spec.php', ['spec/A.spec.php']);
+
+            $deadline = microtime(true) + 5;
+            while (!$worker->wantsWork() && microtime(true) < $deadline) {
+                $worker->read();
+                $worker->takeResults();
+                usleep(1000);
+            }
 
             $worker->terminate();
             unlink($script);
