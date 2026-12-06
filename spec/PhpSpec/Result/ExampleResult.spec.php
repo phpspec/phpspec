@@ -4,6 +4,8 @@ use PhpSpec\ProjectRoot;
 use PhpSpec\Result\ExampleResult;
 use PhpSpec\Result\Kind;
 use PhpSpec\Result\MatchResult;
+use PhpSpec\Result\Note;
+use PhpSpec\Result\NoteKind;
 use PhpSpec\Result\State;
 use PhpSpec\Specification\ExampleError;
 
@@ -92,6 +94,27 @@ describe(ExampleResult::class, function() {
         expect([(string) $outcome->failedAt, (string) $outcome->writtenAt])->toBe(['spec/Calc.spec.php:8', 'spec/Calc.spec.php:7']);
         expect([(new ExampleResult("waits", [], isPending: true, reason: "not yet"))->outcome(['waits'], $root)->reason, $risky->outcome(['checks nothing'], $root)->reason])->toBe(["not yet", "no expectation"]);
         expect((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->message)->toBeNull();
+    });
+
+    it("tells in its outcome each warning, deprecation and notice it raised, by kind, its place named from the project root", function() {
+        $root = ProjectRoot::at('/project');
+        $noisy = new ExampleResult("shouts", [MatchResult::passed()]);
+        $noisy->raised([
+            ['severity' => E_USER_NOTICE, 'message' => 'fyi', 'file' => '/project/src/Noisy.php', 'line' => 9],
+            ['severity' => E_USER_DEPRECATED, 'message' => 'going away', 'file' => '/project/src/Noisy.php', 'line' => 7],
+            ['severity' => E_WARNING, 'message' => 'careful', 'file' => '', 'line' => 0],
+        ]);
+        $told = array_map(
+            static fn(Note $note): array => [$note->kind, $note->message, $note->at === null ? null : (string) $note->at, $note->step],
+            $noisy->outcome(['shouts'], $root)->notes,
+        );
+
+        expect($told)->toBe([
+            [NoteKind::Warning, 'careful', null, null],
+            [NoteKind::Deprecation, 'going away', 'src/Noisy.php:7', null],
+            [NoteKind::Notice, 'fyi', 'src/Noisy.php:9', null],
+        ]);
+        expect((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->notes)->toBe([]);
     });
 
     it("names in its outcome the class of what it threw, when it errored", function() {

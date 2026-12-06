@@ -14,6 +14,7 @@
 
 namespace PhpSpec\Result;
 
+use PhpSpec\ProjectRoot;
 use PhpSpec\Results;
 use PhpSpec\StoryBDD\StepError;
 
@@ -67,6 +68,16 @@ final class StepResult implements Results
     public function getTitle(): string
     {
         return $this->title;
+    }
+
+    /**
+     * What PHP raised while the step ran, each note naming the step.
+     *
+     * @return list<Note>
+     */
+    public function notes(ProjectRoot $root): array
+    {
+        return $this->notesRaised($root, $this->title);
     }
 
     /**

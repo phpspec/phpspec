@@ -47,6 +47,32 @@ describe(Junit::class, function() {
         expect($output->fetch())->toContain("<failure message=\"Expected a to be b\">Expected a to be b\n\nspec/PhpSpec/Report/Formatter/Junit.spec.php:42</failure>");
     });
 
+    it("writes what a testcase raised as its error output, a line a note, after its verdict, and none for a quiet one", function() {
+        $output = new BufferedOutput();
+        $outcomes = new Outcomes(ProjectRoot::at('/project'));
+        $noisy = new ExampleResult("shouts", [MatchResult::passed()]);
+        $noisy->raised([
+            ['severity' => E_USER_WARNING, 'message' => 'careful <now>', 'file' => '/project/src/Noisy.php', 'line' => 17],
+            ['severity' => E_USER_DEPRECATED, 'message' => 'going away', 'file' => '/project/src/Noisy.php', 'line' => 9],
+            ['severity' => E_USER_NOTICE, 'message' => 'fyi', 'file' => '', 'line' => 0],
+        ]);
+        $failing = new ExampleResult("fails loudly", [MatchResult::failed(1, 2, "Expected 1 to be 2", '/project/spec/Noisy.spec.php', 8)]);
+        $failing->raised([['severity' => E_USER_WARNING, 'message' => 'careful', 'file' => '/project/src/Noisy.php', 'line' => 17]]);
+        $step = new StepResult('When it shouts', 'passed');
+        $step->raised([['severity' => E_USER_WARNING, 'message' => 'careful', 'file' => '/project/features/steps/noisy.php', 'line' => 5]]);
+
+        (new Junit($output, $outcomes))->format(new SuiteResult([
+            new SpecificationResult("Noisy", [$noisy, new ExampleResult("is quiet", [MatchResult::passed()]), $failing]),
+            new FeatureResult('Shop', [new ScenarioResult('Shouts', [$step])]),
+        ]));
+        $text = str_replace(PHP_EOL, "\n", $output->fetch());
+
+        expect($text)->toContain("<system-err>Warning: careful &lt;now&gt; at src/Noisy.php:17\nDeprecation: going away at src/Noisy.php:9\nNotice: fyi</system-err>");
+        expect($text)->toContain("spec/Noisy.spec.php:8</failure>\n      <system-err>Warning: careful at src/Noisy.php:17</system-err>");
+        expect($text)->toContain("<system-err>Warning: careful at features/steps/noisy.php:5</system-err>");
+        expect(substr_count($text, '<system-err>'))->toBe(3);
+    });
+
     it("formats failing results with failure element", function() {
         $output = new BufferedOutput();
         $formatter = new Junit($output, $this->outcomes);

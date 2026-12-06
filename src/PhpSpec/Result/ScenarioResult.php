@@ -139,6 +139,7 @@ final readonly class ScenarioResult implements Results
             $this->getDuration(),
             $deciding?->getTitle(),
             $deciding?->errorType(),
+            array_merge(...array_map(static fn(StepResult $step): array => $step->notes($root), $this->stepResults)),
         );
     }
 

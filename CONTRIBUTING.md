@@ -9,8 +9,8 @@ Branching strategy
 
 At any given point there are three active branches:
 
-* Bug fixes that apply to old versions should target the current bugfix branch, which will be named after the last minor
-version supported (e.g. `5.3`, `6.2`)
+* Bug fixes, dependency upgrades and security fixes for PhpSpec 8 should target the `8.x` branch, maintained until
+November 2027
 * New features, refactoring and general cleanup should target the `main` branch and maintain backward compatibility
 * Any changes or refactoring that would introduce a backward incompatibility should target the `next` branch
 

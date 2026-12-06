@@ -15,18 +15,22 @@
 namespace PhpSpec\Report\Formatter;
 
 use PhpSpec\Report\AbstractFormatter;
+use PhpSpec\Result\Note;
+use PhpSpec\Result\NoteKind;
 use PhpSpec\Result\Outcome;
 use PhpSpec\Result\Outcomes;
 use PhpSpec\Result\State;
 use PhpSpec\Result\SuiteResult;
 use PhpSpec\Results;
+use Stringable;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * @internal
  * Renders results in TAP (Test Anything Protocol) version 13 format: one test
  * point per example and per scenario, ok or not ok as the run judges it, with
- * YAML diagnostics for one that fails the run.
+ * YAML diagnostics for one that fails the run or raised a PHP warning,
+ * deprecation or notice.
  */
 final class Tap extends AbstractFormatter
 {
@@ -86,35 +90,88 @@ final class Tap extends AbstractFormatter
 
     /**
      * One test point: ok, ok with a SKIP directive and its reason for work
-     * left pending or skipped, or not ok with what went wrong, the step that
-     * decided a scenario and where it went wrong.
+     * left pending or skipped, or not ok. Under it, in a YAML block, what
+     * went wrong for one that fails the run, with the step that decided a
+     * scenario and where, then what PHP raised while it ran.
      */
     private function testPoint(int $number, Outcome $outcome): void
     {
         $name = $outcome->name();
 
-        if ($outcome->state === State::Pending || $outcome->state === State::Skipped) {
-            $this->output->writeln("ok {$number} - {$name} # SKIP " . ($outcome->reason ?? $outcome->state->value));
+        $this->output->writeln(match (true) {
+            $outcome->state === State::Pending, $outcome->state === State::Skipped => "ok {$number} - {$name} # SKIP " . ($outcome->reason ?? $outcome->state->value),
+            $outcome->state->failsTheRun() => "not ok {$number} - {$name}",
+            default => "ok {$number} - {$name}",
+        });
 
-            return;
+        $diagnostics = [...$this->whatWentWrong($outcome), ...$this->whatPhpRaised($outcome)];
+
+        if ($diagnostics !== []) {
+            $this->output->writeln(['  ---', ...$diagnostics, '  ...']);
         }
+    }
 
+    /**
+     * @return list<string>
+     */
+    private function whatWentWrong(Outcome $outcome): array
+    {
         if (!$outcome->state->failsTheRun()) {
-            $this->output->writeln("ok {$number} - {$name}");
-
-            return;
+            return [];
         }
 
-        $this->output->writeln("not ok {$number} - {$name}");
-        $this->output->writeln('  ---');
-        $this->output->writeln('  message: ' . $this->yamlEscape($outcome->message ?? ''));
-        if ($outcome->step !== null) {
-            $this->output->writeln('  step: ' . $this->yamlEscape($outcome->step));
+        return $this->yamlMap('  ', ['message' => $outcome->message ?? '', 'step' => $outcome->step, 'at' => $outcome->failedAt]);
+    }
+
+    /**
+     * The notes under a key for each kind raised: warnings, deprecations,
+     * notices.
+     *
+     * @return list<string>
+     */
+    private function whatPhpRaised(Outcome $outcome): array
+    {
+        $lines = [];
+
+        foreach (NoteKind::cases() as $kind) {
+            $raised = array_filter($outcome->notes, static fn(Note $note): bool => $note->kind === $kind);
+
+            if ($raised !== []) {
+                $lines = [...$lines, '  ' . $kind->value . 's:', ...array_merge(...array_map($this->noteEntry(...), array_values($raised)))];
+            }
         }
-        if ($outcome->failedAt !== null) {
-            $this->output->writeln('  at: ' . $this->yamlEscape((string) $outcome->failedAt));
+
+        return $lines;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function noteEntry(Note $note): array
+    {
+        $entry = $this->yamlMap('      ', ['message' => $note->message, 'step' => $note->step, 'at' => $note->at]);
+        $entry[0] = '    - ' . ltrim($entry[0]);
+
+        return $entry;
+    }
+
+    /**
+     * A line for each key that has a value.
+     *
+     * @param array<string, string|Stringable|null> $values
+     * @return list<string>
+     */
+    private function yamlMap(string $indent, array $values): array
+    {
+        $lines = [];
+
+        foreach ($values as $key => $value) {
+            if ($value !== null) {
+                $lines[] = $indent . $key . ': ' . $this->yamlEscape((string) $value);
+            }
         }
-        $this->output->writeln('  ...');
+
+        return $lines;
     }
 
     /**
