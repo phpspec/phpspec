@@ -626,10 +626,12 @@ commands: skip any that don't fit the design.
 
 ## Exit codes
 
-Unchanged from every other formatter: `1` when an example or scenario fails or
-errors, when a coverage gate is missed, or when guard finds untested logic;
-`0` otherwise, pending examples included. `--accept-offers` exits `0` once
-every offer is applied, and `1` when one could not be.
+As [every other formatter](cli.md#exit-codes): `1` when an example or scenario
+fails or errors, when a coverage gate is missed, when guard finds untested
+logic, or when the run could not start or selected nothing; `0` otherwise,
+pending examples included. A focus left in does not make it `1` here: the
+summary's `focused` says so. `--accept-offers` exits `0` once every offer is
+applied, and `1` when one could not be.
 
 ## See also
 

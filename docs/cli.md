@@ -747,8 +747,23 @@ there comes with a new version number.
 
 ## Exit Codes
 
-- `0`: All examples passed
-- `1`: One or more examples failed or errored
+`run` exits `0` when nothing failed the run and `1` when something did. It
+exits `1` when:
+
+- an example or a step fails or errors;
+- a step has no definition;
+- a spec, steps or support file fails to load, or the bootstrap file is missing;
+- a path does not exist, or a narrowed run selects nothing: a `--filter`,
+  `--tags`, path or `file:LINE` that reaches no example;
+- an option, or the value given to one, is not one it takes;
+- coverage was asked for and cannot be collected, or is below `--coverage-min`;
+- [guard](guard.md) finds untested logic, or is on and cannot judge the run;
+- `--accept-offers` could not apply an offer;
+- a focus (`fit`, `fdescribe`, `fcontext`) left examples out of a run with no
+  terminal, unless the format is `agent`, whose summary counts them instead.
+
+It stays `0` for pending, skipped and risky examples, pending steps, PHP
+warnings, deprecations and notices, and a project with nothing to run yet.
 
 ## Dependencies
 
