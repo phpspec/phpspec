@@ -167,6 +167,38 @@ then('I should see {string}', function (string $expected) {
 
 Run features: `vendor/bin/phpspec run features/`
 
+## Coming from phpspec 8.x
+
+PhpSpec 9 is a rewrite with a new way of writing specs. A spec is a file of
+`describe` and `it` closures, not an `ObjectBehavior` class, and the doubles
+are PhpSpec's own, not Prophecy's. Specs written for 8.x do not run on 9, and
+nothing converts them: they are rewritten, a spec at a time.
+
+| phpspec 8 | phpspec 9 |
+|---|---|
+| `class CalculatorSpec extends ObjectBehavior` in `spec/App/CalculatorSpec.php` | `describe(Calculator::class, function () { ... })` in `spec/App/Calculator.spec.php` |
+| `function it_adds_two_numbers()` | `it('adds two numbers', function () { ... })` |
+| `function let()`, `$this->beConstructedWith(...)` | `this('calculator', fn () => new Calculator(...))`, `beforeEach()` |
+| `$this->add(2, 3)->shouldReturn(5)` | `expect($this->calculator->add(2, 3))->toBe(5)` |
+| `$this->shouldThrow(DivisionByZero::class)->during('divide', [1, 0])` | `expect(fn () => $this->calculator->divide(1, 0))->toThrow(DivisionByZero::class)` |
+| `$repo->find(1)->willReturn($user)` | `allow($repo->find(1))->toReturn($user)` |
+| `$logger->log('hello')->shouldBeCalled()` | `expect($logger->log('hello'))->toBeCalled()` |
+
+The `api` command prints everything a spec can use, read off the code that
+runs: every function and matcher with its signature, the mock and story
+functions, and when each expectation is judged.
+
+```bash
+vendor/bin/phpspec api                   # as prose
+vendor/bin/phpspec api --format=agent    # as JSON, for a coding agent doing the rewrite
+```
+
+To stay on 8.x, which runs on its own branch until November 2027:
+
+```bash
+composer require phpspec/phpspec:^8.4 --dev
+```
+
 ## Documentation
 
 See the [docs/](docs/) directory for detailed documentation:
@@ -183,6 +215,15 @@ See the [docs/](docs/) directory for detailed documentation:
 9. [Configuration](docs/configuration.md): config file reference
 10. [Architecture](docs/architecture.md): Internal design
 11. [Roadmap](docs/roadmap.md): Status and planned features
+
+## Contributing
+
+Contributions are welcome, and PhpSpec 9 is where they count most: new
+features, fixes and documentation all go to the `main` branch. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for how.
+
+PhpSpec 8.x is maintained on the `8.x` branch until November 2027: bug fixes,
+dependency upgrades and security fixes.
 
 ## License
 
