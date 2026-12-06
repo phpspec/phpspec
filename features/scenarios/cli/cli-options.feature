@@ -1555,3 +1555,122 @@ Feature: CLI options
     Then the output should contain "<skipped" exactly 2 times
     And the output should contain "Needs the rates API"
     And the output should contain "No network on this machine"
+
+  Scenario: TAP lists the warnings, deprecations and notices an example raised under its test point
+    Given a spec file "spec/App/Noisy.spec.php":
+      """
+      <?php
+      describe('Noisy', function () {
+          it('shouts', function () {
+              trigger_error('careful', E_USER_WARNING);
+              trigger_error('shout is going away', E_USER_DEPRECATED);
+              trigger_error('fyi', E_USER_NOTICE);
+              expect(true)->toBeTrue();
+          });
+          it('is quiet', function () {
+              expect(true)->toBeTrue();
+          });
+          it('fails loudly', function () {
+              trigger_error('careful', E_USER_WARNING);
+              expect(1)->toBe(2);
+          });
+      });
+      """
+    When I run phpspec run with option "--format tap"
+    Then the output should contain:
+      """
+      ok 1 - Noisy > shouts
+        ---
+        warnings:
+          - message: careful
+            at: spec/App/Noisy.spec.php:4
+        deprecations:
+          - message: shout is going away
+            at: spec/App/Noisy.spec.php:5
+        notices:
+          - message: fyi
+            at: spec/App/Noisy.spec.php:6
+        ...
+      ok 2 - Noisy > is quiet
+      not ok 3 - Noisy > fails loudly
+        ---
+        message: Expected 1 to be 2
+        at: spec/App/Noisy.spec.php:14
+        warnings:
+          - message: careful
+            at: spec/App/Noisy.spec.php:13
+        ...
+      """
+
+  Scenario: TAP names the step that raised a note in a scenario
+    Given a feature file "features/shop.feature":
+      """
+      Feature: Shop
+        Scenario: Paying
+          Given a quiet step
+          When a noisy step
+      """
+    And a step file "features/steps/steps.php":
+      """
+      <?php
+      given('a quiet step', fn () => expect(1)->toBe(1));
+      when('a noisy step', function () {
+          trigger_error('careful', E_USER_WARNING);
+      });
+      """
+    When I run phpspec run with option "--story --format tap"
+    Then the output should contain:
+      """
+      ok 1 - Shop > Paying
+        ---
+        warnings:
+          - message: careful
+            step: When a noisy step
+            at: features/steps/steps.php:4
+        ...
+      """
+
+  Scenario: JUnit carries the warnings, deprecations and notices an example raised as its error output
+    Given a spec file "spec/App/Noisy.spec.php":
+      """
+      <?php
+      describe('Noisy', function () {
+          it('shouts', function () {
+              trigger_error('careful', E_USER_WARNING);
+              trigger_error('shout is going away', E_USER_DEPRECATED);
+              trigger_error('fyi', E_USER_NOTICE);
+              expect(true)->toBeTrue();
+          });
+          it('is quiet', function () {
+              expect(true)->toBeTrue();
+          });
+      });
+      """
+    When I run phpspec run with option "--format junit"
+    Then the output should contain:
+      """
+      <system-err>Warning: careful at spec/App/Noisy.spec.php:4
+      Deprecation: shout is going away at spec/App/Noisy.spec.php:5
+      Notice: fyi at spec/App/Noisy.spec.php:6</system-err>
+      """
+    And the output should contain "<system-err>" exactly 1 times
+
+  Scenario: JUnit carries what the steps of a scenario raised on its testcase
+    Given a feature file "features/shop.feature":
+      """
+      Feature: Shop
+        Scenario: Paying
+          When a noisy step
+      """
+    And a step file "features/steps/steps.php":
+      """
+      <?php
+      when('a noisy step', function () {
+          trigger_error('careful', E_USER_WARNING);
+      });
+      """
+    When I run phpspec run with option "--story --format junit"
+    Then the output should contain:
+      """
+      <system-err>Warning: careful at features/steps/steps.php:3</system-err>
+      """

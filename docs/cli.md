@@ -237,7 +237,9 @@ Compact one-character-per-example output:
 Test Anything Protocol output, one test point per example and per scenario,
 named as `--filter` matches it. Work left pending or skipped is `ok` with a
 `SKIP` directive and its reason; whatever fails the run is `not ok`, with what
-went wrong, the step that decided a scenario, and where it went wrong:
+went wrong, the step that decided a scenario, and where it went wrong. The PHP
+warnings, deprecations and notices a test point raised are listed under it by
+kind, each with the step that raised it in a scenario and where:
 
 ```
 TAP version 13
@@ -249,6 +251,12 @@ not ok 3 - Calculator > divides by zero
   at: spec/Calculator.spec.php:21
   ...
 ok 4 - Checkout > Paying
+  ---
+  deprecations:
+    - message: Checkout::total() is deprecated
+      step: When I pay
+      at: src/Checkout.php:14
+  ...
 1..4
 ```
 
@@ -269,9 +277,9 @@ else its first step left pending or skipped. Every case carries the `file` and
 `line` it is written at. A failure or error carries what went wrong and, under
 it, where; an error also the class it threw as `type`. A pending or skipped
 case carries the reason as the `skipped` element's `message`. Every case and
-suite carries `time`, in seconds. PHP warnings,
-deprecations and notices are left out, as PHPUnit's JUnit log leaves them out:
-the console, the HTML report and `--format=agent` carry them.
+suite carries `time`, in seconds. The PHP warnings, deprecations and notices a
+case raised are its `system-err`, a line each:
+`Deprecation: Checkout::total() is deprecated at src/Checkout.php:14`.
 
 #### HTML Formatter
 

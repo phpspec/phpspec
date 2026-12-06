@@ -14,6 +14,8 @@
 
 namespace PhpSpec\Result;
 
+use PhpSpec\ProjectRoot;
+
 /**
  * @internal
  * The PHP warnings, deprecations and notices an example or a step raised while
@@ -121,6 +123,26 @@ trait RaisedNotesTrait
     public function hasNotices(): bool
     {
         return $this->notices !== [];
+    }
+
+    /**
+     * Every note raised, warnings first, then deprecations, then notices,
+     * each placed from the project root.
+     *
+     * @param string|null $step the step that raised them, in a scenario
+     * @return list<Note>
+     */
+    private function notesRaised(ProjectRoot $root, ?string $step = null): array
+    {
+        $notes = [];
+
+        foreach ([[NoteKind::Warning, $this->warnings], [NoteKind::Deprecation, $this->deprecations], [NoteKind::Notice, $this->notices]] as [$kind, $raised]) {
+            foreach ($raised as $note) {
+                $notes[] = new Note($kind, $note['message'], Location::at($note['file'], $note['line'])?->relativeTo($root), $step);
+            }
+        }
+
+        return $notes;
     }
 
     /**

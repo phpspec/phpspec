@@ -19,6 +19,7 @@ use DOMElement;
 use DOMException;
 use PhpSpec\Report\AbstractFormatter;
 use PhpSpec\Result\FeatureResult;
+use PhpSpec\Result\Note;
 use PhpSpec\Result\Outcome;
 use PhpSpec\Result\Outcomes;
 use PhpSpec\Result\State;
@@ -30,7 +31,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @internal
  * Renders results as JUnit XML, compatible with CI tools that consume JUnit
  * reports: a testsuite for each spec file and each feature, a testcase for
- * each example and each scenario, judged as the run judges it.
+ * each example and each scenario, judged as the run judges it, with the PHP
+ * warnings, deprecations and notices it raised as its error output.
  */
 final class Junit extends AbstractFormatter
 {
@@ -159,7 +161,29 @@ final class Junit extends AbstractFormatter
             $testcase->appendChild($this->verdict($xml, $element, $outcome));
         }
 
+        if ($outcome->notes !== []) {
+            $testcase->appendChild($this->errorOutput($xml, $outcome));
+        }
+
         return $testcase;
+    }
+
+    /**
+     * What PHP raised while the case ran, a line a note: its kind, what it
+     * said and where.
+     *
+     * @throws DOMException
+     */
+    private function errorOutput(DOMDocument $xml, Outcome $outcome): DOMElement
+    {
+        $lines = array_map(
+            static fn(Note $note): string => ucfirst($note->kind->value) . ': ' . $note->message . ($note->at === null ? '' : ' at ' . $note->at),
+            $outcome->notes,
+        );
+        $output = $xml->createElement('system-err');
+        $output->appendChild($xml->createTextNode(implode("\n", $lines)));
+
+        return $output;
     }
 
     /**

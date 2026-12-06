@@ -180,6 +180,7 @@ final class ExampleResult implements Results
             $this->writtenAt()?->relativeTo($root),
             $this->duration,
             errorType: $state === State::Errored ? $this->error?->getType() : null,
+            notes: $this->notesRaised($root),
         );
     }
 

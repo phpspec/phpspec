@@ -17,8 +17,8 @@ namespace PhpSpec\Result;
 /**
  * How one example or one scenario ended, said once for every report: its
  * name, its state, what went wrong or why it was left out, where it is written
- * and where it went wrong, both named from the project root, and how long it
- * took.
+ * and where it went wrong, both named from the project root, how long it
+ * took, and what PHP raised while it ran.
  */
 final readonly class Outcome
 {
@@ -28,6 +28,7 @@ final readonly class Outcome
      * @param string|null $reason why it was left pending or skipped, when it said, or that it checked nothing
      * @param string|null $step the step that decided a scenario, when one did
      * @param string|null $errorType the class of what an errored one threw
+     * @param list<Note> $notes the warnings, deprecations and notices PHP raised while it ran
      */
     public function __construct(
         public Kind $kind,
@@ -40,6 +41,7 @@ final readonly class Outcome
         public float $duration,
         public ?string $step = null,
         public ?string $errorType = null,
+        public array $notes = [],
     ) {}
 
     /**

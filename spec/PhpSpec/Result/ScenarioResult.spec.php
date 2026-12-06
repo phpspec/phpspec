@@ -3,6 +3,8 @@
 use PhpSpec\ProjectRoot;
 use PhpSpec\Result\Kind;
 use PhpSpec\Result\MatchResult;
+use PhpSpec\Result\Note;
+use PhpSpec\Result\NoteKind;
 use PhpSpec\Result\ScenarioResult;
 use PhpSpec\Result\State;
 use PhpSpec\Result\StepResult;
@@ -45,6 +47,24 @@ describe(ScenarioResult::class, function () {
 
         expect([$outcome->kind, $outcome->titles, $outcome->state, $outcome->reason, $outcome->step, (string) $outcome->writtenAt])->toBe([Kind::Scenario, ['Calc', 'Rounds'], State::Pending, 'not yet', 'When it rounds', 'features/calc.feature:12']);
         expect((new ScenarioResult('Rebuilt', [], 0))->outcome(['Rebuilt'], '/project/features/calc.feature', $root)->writtenAt)->toBeNull();
+    });
+
+    it('tells in its outcome what each of its steps raised, in step order, naming the step', function () {
+        $root = ProjectRoot::at('/project');
+        $quiet = new StepResult('Given a', 'passed');
+        $noisy = new StepResult('When it shouts', 'passed');
+        $noisy->raised([['severity' => E_USER_DEPRECATED, 'message' => 'going away', 'file' => '/project/features/steps/calc.php', 'line' => 4]]);
+        $last = new StepResult('Then it warns', 'passed');
+        $last->raised([['severity' => E_USER_WARNING, 'message' => 'careful', 'file' => '/project/features/steps/calc.php', 'line' => 8]]);
+        $told = array_map(
+            static fn(Note $note): array => [$note->kind, $note->message, (string) $note->at, $note->step],
+            (new ScenarioResult('Shouts', [$quiet, $noisy, $last]))->outcome(['Calc', 'Shouts'], '', $root)->notes,
+        );
+
+        expect($told)->toBe([
+            [NoteKind::Deprecation, 'going away', 'features/steps/calc.php:4', 'When it shouts'],
+            [NoteKind::Warning, 'careful', 'features/steps/calc.php:8', 'Then it warns'],
+        ]);
     });
 
     it('names in its outcome the class of what its deciding step threw, when it errored', function () {

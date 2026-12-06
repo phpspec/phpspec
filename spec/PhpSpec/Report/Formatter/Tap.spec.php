@@ -45,6 +45,81 @@ describe(Tap::class, function() {
         expect($text)->toContain("not ok 6 - Shop > Waits, then lacks a step\n");
     });
 
+    it("lists what a test point raised under it, a key for each kind whichever step raised it, after what went wrong when it failed, and nothing under a quiet one", function() {
+        $output = new BufferedOutput();
+        $noisy = new ExampleResult("shouts", [MatchResult::passed()]);
+        $noisy->raised([
+            ['severity' => E_USER_WARNING, 'message' => 'careful: really', 'file' => '/project/src/Noisy.php', 'line' => 17],
+            ['severity' => E_USER_WARNING, 'message' => 'again', 'file' => '', 'line' => 0],
+            ['severity' => E_USER_DEPRECATED, 'message' => 'going away', 'file' => '/project/src/Noisy.php', 'line' => 9],
+            ['severity' => E_USER_NOTICE, 'message' => 'fyi', 'file' => '/project/src/Noisy.php', 'line' => 3],
+        ]);
+        $failing = new ExampleResult("fails loudly", [MatchResult::failed(1, 2, "Expected 1 to be 2", '/project/spec/Noisy.spec.php', 8)]);
+        $failing->raised([['severity' => E_USER_WARNING, 'message' => 'careful', 'file' => '/project/src/Noisy.php', 'line' => 17]]);
+        $waiting = new ExampleResult("waits", [], isPending: true, reason: "not yet");
+        $waiting->raised([['severity' => E_USER_NOTICE, 'message' => 'fyi', 'file' => '/project/src/Noisy.php', 'line' => 3]]);
+        $ages = new StepResult('Given it ages', 'passed');
+        $ages->raised([['severity' => E_USER_DEPRECATED, 'message' => 'going away', 'file' => '/project/features/steps/noisy.php', 'line' => 3]]);
+        $step = new StepResult('When it shouts', 'passed');
+        $step->raised([['severity' => E_USER_WARNING, 'message' => 'careful', 'file' => '/project/features/steps/noisy.php', 'line' => 5]]);
+        $again = new StepResult('Then it shouts again', 'passed');
+        $again->raised([['severity' => E_USER_WARNING, 'message' => 'careful again', 'file' => '/project/features/steps/noisy.php', 'line' => 7]]);
+        $quiet = new ExampleResult("is quiet", [MatchResult::passed()]);
+
+        (new Tap($output, $this->outcomes))->format(new SuiteResult([
+            new SpecificationResult("Noisy", [$noisy, $quiet, $failing, $waiting]),
+            new FeatureResult('Shop', [new ScenarioResult('Shouts', [$ages, $step, $again])]),
+        ]));
+
+        expect(str_replace(PHP_EOL, "\n", $output->fetch()))->toBe(implode("\n", [
+            'TAP version 13',
+            '1..5',
+            'ok 1 - shouts',
+            '  ---',
+            '  warnings:',
+            '    - message: "careful: really"',
+            '      at: src/Noisy.php:17',
+            '    - message: again',
+            '  deprecations:',
+            '    - message: going away',
+            '      at: src/Noisy.php:9',
+            '  notices:',
+            '    - message: fyi',
+            '      at: src/Noisy.php:3',
+            '  ...',
+            'ok 2 - is quiet',
+            'not ok 3 - fails loudly',
+            '  ---',
+            '  message: Expected 1 to be 2',
+            '  at: spec/Noisy.spec.php:8',
+            '  warnings:',
+            '    - message: careful',
+            '      at: src/Noisy.php:17',
+            '  ...',
+            'ok 4 - waits # SKIP not yet',
+            '  ---',
+            '  notices:',
+            '    - message: fyi',
+            '      at: src/Noisy.php:3',
+            '  ...',
+            'ok 5 - Shop > Shouts',
+            '  ---',
+            '  warnings:',
+            '    - message: careful',
+            '      step: When it shouts',
+            '      at: features/steps/noisy.php:5',
+            '    - message: careful again',
+            '      step: Then it shouts again',
+            '      at: features/steps/noisy.php:7',
+            '  deprecations:',
+            '    - message: going away',
+            '      step: Given it ages',
+            '      at: features/steps/noisy.php:3',
+            '  ...',
+            '',
+        ]));
+    });
+
     it("formats passing results", function() {
         $output = new BufferedOutput();
         $formatter = new Tap($output, $this->outcomes);
