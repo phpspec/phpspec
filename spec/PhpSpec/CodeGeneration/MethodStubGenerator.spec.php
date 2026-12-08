@@ -72,7 +72,7 @@ describe(MethodStubGenerator::class, function () {
         $loadedFrom = realpath(__DIR__ . '/../../../src/PhpSpec/CodeGeneration/ClassGenerator.php');
         expect($fs->write($loadedFrom, any()))->toBeCalled();
 
-        (new MethodStubGenerator(SourceLayout::under('lib', 'Acme'), $fs))->generate('PhpSpec\\CodeGeneration\\ClassGenerator', 'spin', 0);
+        (new MethodStubGenerator(SourceLayout::under('lib', 'Acme'), $fs))->generate('PhpSpec\\CodeGeneration\\ClassGenerator', 'turn', 0);
     });
 
     it("puts the first method right under the opening brace, and a later one a line apart", function (Filesystem $fs) {

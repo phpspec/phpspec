@@ -139,7 +139,7 @@ final class WorkerProcess
         ];
 
         $cwd = getcwd();
-        $environment = [...getenv(), 'PHPSPEC_WORKER' => (string) $this->number, 'TEST_TOKEN' => (string) $this->number];
+        $environment = EmptyEnvironment::handedOver([...getenv(), 'PHPSPEC_WORKER' => (string) $this->number, 'TEST_TOKEN' => (string) $this->number]);
         $process = proc_open($command, $descriptors, $this->pipes, $cwd !== false ? $cwd : null, $environment);
 
         if (!is_resource($process)) {

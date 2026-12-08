@@ -21,6 +21,8 @@ use PhpSpec\CapturedNotes;
 use PhpSpec\CapturedOutput;
 use PhpSpec\Coverage\CoverageRegistry;
 use PhpSpec\EventDispatcher\DispatcherRegistry;
+use PhpSpec\Extensions\ExampleHooks;
+use PhpSpec\Extensions\ExtensionPoints;
 use PhpSpec\FilterRegistry;
 use PhpSpec\LineTargetRegistry;
 use PhpSpec\Mock\HeldCalls;
@@ -319,12 +321,23 @@ class Context implements ExampleRegistry, Rebindable, Titled
         DoubleLabels::start();
         HeldCalls::forget();
         $arguments = new ExampleArguments($this->world, $this->boundNames());
+        // The extensions' example hooks: each one whose beforeExample() ran is
+        // told afterExample() however the example ends.
+        $hooks = ExtensionPoints::hooks();
+        $opened = [];
 
         DispatcherRegistry::dispatcher()->addSubscriber($attachments);
 
         try {
             try {
-                $setup->around(function () use ($arguments): void {
+                $setup->around(function () use ($arguments, $example, $hooks, &$opened): void {
+                    if ($hooks !== []) {
+                        $running = $example->running();
+                        foreach ($hooks as $hook) {
+                            $hook->beforeExample($running);
+                            $opened[] = $hook;
+                        }
+                    }
                     $this->reapplyBindings($arguments);
                     foreach ($this->beforeEachHooks as $hook) {
                         $hook(...$arguments->for($hook));
@@ -350,6 +363,11 @@ class Context implements ExampleRegistry, Rebindable, Titled
                 $result = $example->failedInHook(new ExampleError($e->getMessage(), $e));
             }
 
+            $closing = self::close($opened, $example);
+            if ($closing !== null && !$result->isError()) {
+                $result = $example->failedInHook(new ExampleError($closing->getMessage(), $closing));
+            }
+
             // A call the afterEach hooks made that nothing declared.
             $refused = HeldCalls::take();
 
@@ -359,6 +377,8 @@ class Context implements ExampleRegistry, Rebindable, Titled
 
             self::attach($result, $attachedBefore, $attachments);
         } catch (Throwable $e) {
+            // Already failing: what closing the hooks raises would only hide why.
+            self::close($opened, $example);
             $coverage?->endExample($example->getTitle());
             $failed = $example->failedInHook(new ExampleError($e->getMessage(), $e));
             self::attach($failed, [], $attachments);
@@ -374,6 +394,34 @@ class Context implements ExampleRegistry, Rebindable, Titled
         $coverage?->endExample($result->getTitle());
 
         return $this->printed($result, $setup->text() . $body, $teardown->text());
+    }
+
+    /**
+     * Tells each example hook that was opened, the last first, that the
+     * example is over, every one of them even when one throws.
+     *
+     * @param list<ExampleHooks> $opened emptied, so no hook is told twice
+     * @return Throwable|null the first a hook threw
+     */
+    private static function close(array &$opened, Example $example): ?Throwable
+    {
+        if ($opened === []) {
+            return null;
+        }
+
+        $running = $example->running();
+        $first = null;
+
+        foreach (array_reverse($opened) as $hook) {
+            try {
+                $hook->afterExample($running);
+            } catch (Throwable $e) {
+                $first ??= $e;
+            }
+        }
+        $opened = [];
+
+        return $first;
     }
 
     /**

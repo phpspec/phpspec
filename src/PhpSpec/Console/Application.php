@@ -39,6 +39,7 @@ use PhpSpec\Console\Command\Refactor;
 use PhpSpec\Console\Command\Run;
 use PhpSpec\Coverage\CoverageEngines;
 use PhpSpec\Extensions\ExtensionLoader;
+use PhpSpec\Extensions\ExtensionPoints;
 use PhpSpec\Loader;
 use PhpSpec\Report\Formatter\Agent;
 use PhpSpec\Report\Formatter\Agent\Schema;
@@ -181,6 +182,7 @@ final class Application extends BaseApplication
         $extensionLoader = new ExtensionLoader($config);
         $extensionLoader->load();
         $this->wireBrowser($config, $extensionLoader->getBrowser());
+        ExtensionPoints::use($extensionLoader->getResolvers(), $extensionLoader->getHooks());
 
         $defaultCommands = array_values(array_filter(
             parent::getDefaultCommands(),

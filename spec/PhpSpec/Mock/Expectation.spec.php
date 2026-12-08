@@ -141,7 +141,7 @@ describe(Expectation::class, function() {
     });
 
     // Arguments written in the expect call are a promise, not decoration:
-    // deposit(101) must not be satisfied by a deposit(100).
+    // save(101) must not be satisfied by a save(100).
     it("holds toBeCalled to the arguments it was written with", function(ExpectationSpecService $service) {
         expect($service->processWith("expected"))->not()->toBeCalled();
 

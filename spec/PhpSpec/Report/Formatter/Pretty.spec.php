@@ -862,12 +862,12 @@ describe(Pretty::class, function() {
         $output = new BufferedOutput(BufferedOutput::VERBOSITY_NORMAL, true);
         $formatter = new Pretty($output);
 
-        $spec = new SpecificationResult("Wallet", [new ExampleResult("passes", [MatchResult::passed()])]);
+        $spec = new SpecificationResult("Basket", [new ExampleResult("passes", [MatchResult::passed()])]);
         $feature = new FeatureResult("Greeting", [new ScenarioResult("Say hello", [new StepResult("Given a step", "passed")])]);
 
         $formatter->format(new SuiteResult([$spec, $feature]));
         $text = $output->fetch();
-        expect($text)->toContain("\e[37;1mSpec: Wallet\e[39;22m");
+        expect($text)->toContain("\e[37;1mSpec: Basket\e[39;22m");
         expect($text)->toContain("\e[37;1mFeature: Greeting\e[39;22m");
     });
 
@@ -875,7 +875,7 @@ describe(Pretty::class, function() {
         $output = new BufferedOutput(BufferedOutput::VERBOSITY_NORMAL, true);
         $formatter = new Pretty($output);
 
-        $spec = new SpecificationResult("Wallet", [
+        $spec = new SpecificationResult("Basket", [
             new ExampleResult("passes", [MatchResult::passed()]),
             new ExampleResult("fails", [MatchResult::failed("a", "b", "Expected a to be b", __FILE__, __LINE__)]),
             new ExampleResult("breaks", [], true),
@@ -923,12 +923,12 @@ describe(Pretty::class, function() {
 
         $example = new ExampleResult("warns", [MatchResult::passed()]);
         $example->setWarnings([
-            ['severity' => E_WARNING, 'message' => 'old warning', 'file' => '/project/spec/Wallet.spec.php', 'line' => 7],
+            ['severity' => E_WARNING, 'message' => 'old warning', 'file' => '/project/spec/Basket.spec.php', 'line' => 7],
         ]);
 
-        $formatter->format(new SuiteResult([new SpecificationResult("Wallet", [$example])]));
+        $formatter->format(new SuiteResult([new SpecificationResult("Basket", [$example])]));
         $text = $output->fetch();
-        expect($text)->toContain("⚠ old warning (Wallet.spec.php:7)");
+        expect($text)->toContain("⚠ old warning (Basket.spec.php:7)");
         expect($text)->not()->toContain("⚠\u{FE0F}");
     });
 

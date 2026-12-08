@@ -17,6 +17,21 @@ final class ExampleArgumentsSpecFixedClock implements ExampleArgumentsSpecClock
     }
 }
 
+#[Attribute(Attribute::TARGET_PARAMETER)]
+final class ExampleArgumentsSpecReal {}
+
+final class ExampleArgumentsSpecResolver implements PhpSpec\Extensions\ParameterResolver
+{
+    public int $asked = 0;
+
+    public function resolve(ReflectionParameter $parameter): ?object
+    {
+        $this->asked++;
+
+        return $parameter->getAttributes(ExampleArgumentsSpecReal::class) === [] ? null : new ExampleArgumentsSpecFixedClock();
+    }
+}
+
 describe(ExampleArguments::class, function () {
     it('hands a closure a double of each parameter typed with a class or interface', function () {
         $arguments = new ExampleArguments();
@@ -100,5 +115,65 @@ describe(ExampleArguments::class, function () {
 
         expect(isset($world->spare))->toBeFalse();
         expect($world->timer)->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
+    });
+
+    context('with parameter resolvers', function () {
+        beforeEach(function () {
+            $this->saved = PhpSpec\Extensions\ExtensionPoints::save();
+            $this->resolver = new ExampleArgumentsSpecResolver();
+            PhpSpec\Extensions\ExtensionPoints::use([$this->resolver], []);
+        });
+        afterEach(fn () => PhpSpec\Extensions\ExtensionPoints::restore($this->saved));
+
+        it('hands a parameter what a resolver answers, before doubling it', function () {
+            [$clock] = (new ExampleArguments())->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+
+            expect($clock)->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
+        });
+
+        it('doubles a parameter every resolver leaves', function () {
+            [$clock] = (new ExampleArguments())->for(fn (ExampleArgumentsSpecClock $clock) => null);
+
+            expect($clock)->not()->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
+        });
+
+        it('asks about a parameter with no type too', function () {
+            expect((new ExampleArguments())->for(fn (#[ExampleArgumentsSpecReal] $clock) => null)[0])
+                ->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
+        });
+
+        it('asks once per name in an example, handing every closure the same value', function () {
+            $arguments = new ExampleArguments();
+
+            [$first] = $arguments->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+            [$second] = $arguments->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+
+            expect($second)->toBe($first);
+            expect($this->resolver->asked)->toBe(1);
+        });
+
+        it('asks again in the next example', function () {
+            [$first] = (new ExampleArguments())->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+            [$second] = (new ExampleArguments())->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+
+            expect($second)->not()->toBe($first);
+        });
+
+        it('takes the first resolver that answers', function () {
+            $last = new ExampleArgumentsSpecResolver();
+            PhpSpec\Extensions\ExtensionPoints::use([$this->resolver, $last], []);
+
+            (new ExampleArguments())->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+
+            expect($last->asked)->toBe(0);
+        });
+
+        it('puts what a this() is handed on $this under its name', function () {
+            $world = new Subject();
+
+            [$clock] = (new ExampleArguments($world))->forThis(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
+
+            expect($world->clock)->toBe($clock);
+        });
     });
 });

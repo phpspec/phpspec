@@ -511,6 +511,9 @@ $database = 'app_test_' . (getenv('PHPSPEC_WORKER') ?: '0');
 beforeEach(fn () => $this->db->beginTransaction());
 afterEach(fn () => $this->db->rollBack());
 ```
+
+A worker gets the whole environment of the run that started it, variables set
+to the empty string included (`proc_open()` alone would leave those out).
 `php -d memory_limit=1G -d extension=pcov vendor/bin/phpspec run --parallel`
 gives every worker a 1G ceiling and PCOV. Extensions go over by name, so one
 loaded from a path outside `extension_dir` reaches a worker only if

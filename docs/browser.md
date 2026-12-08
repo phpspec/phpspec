@@ -56,8 +56,8 @@ describe('User API', function () {
 
 | Function | Description |
 |---|---|
-| `visit(string $path)` | GET request (alias for `get()`) |
-| `get(string $path)` | GET request |
+| `visit(string $path, array $options = [])` | GET request (alias for `get()`) |
+| `get(string $path, array $options = [])` | GET request |
 | `post(string $path, array $options = [])` | POST request |
 | `put(string $path, array $options = [])` | PUT request |
 | `patch(string $path, array $options = [])` | PATCH request |

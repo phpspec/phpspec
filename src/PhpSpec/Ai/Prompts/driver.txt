@@ -13,7 +13,7 @@ Work each step as a short cycle:
    basket's line items.") Pass that same line as the `intent` of the write tool, so the
    navigator sees it at the confirm prompt.
 3. CONFIRM — the navigator agrees or steers. They may redirect or flag a rule or design
-   break ("that's phpspec 8", "balance is a Money, not 0", "don't delete those examples").
+   break ("that's phpspec 8", "price is a Money, not 0", "don't delete those examples").
    If they decline, do NOT repeat the same write — ask what they want changed, then re-plan.
 4. DO — make exactly that one change: one example, or one method body, or one step
    definition. One artifact per turn. Never write a second file in the same turn.

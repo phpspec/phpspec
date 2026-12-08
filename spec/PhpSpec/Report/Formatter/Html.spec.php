@@ -128,7 +128,7 @@ describe(Html::class, function() {
         $output = new BufferedOutput();
         $errored = new StepResult("Given a broken fixture", "error");
         $errored->setError(new StepError("fixture down", new \RuntimeException("fixture down")));
-        $failed = new StepResult("Then it balances", "failure");
+        $failed = new StepResult("Then it adds up", "failure");
         $failed->setError(new StepError("Expected 1 to be 2", new \RuntimeException("Expected 1 to be 2")));
 
         (new Html($output))->format(new SuiteResult([new FeatureResult("Story", [new ScenarioResult("Breaks", [$errored]), new ScenarioResult("Fails", [$failed])])]));

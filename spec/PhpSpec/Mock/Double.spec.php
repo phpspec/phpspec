@@ -67,7 +67,7 @@ if (!function_exists('double_spec_strict_outsider_reserves_with')) {
 }
 
 interface DoubleSpecLedger {
-    public function balance(): int;
+    public function total(): int;
     public function rate(): float;
     public function owner(): ?DoubleSpecContract;
     public function either(): int|string;
@@ -1535,8 +1535,8 @@ describe(Double::class, function() {
         it("is refused where the value is not of the type the method returns, held strictly", function () {
             $ledger = Double::getInstance(DoubleSpecLedger::class);
 
-            expect(fn() => allow($ledger->balance())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::balance() returns int, so it cannot return string "42".');
-            expect(fn() => expect($ledger->balance())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::balance() returns int, so it cannot return string "42".');
+            expect(fn() => allow($ledger->total())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so it cannot return string "42".');
+            expect(fn() => expect($ledger->total())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so it cannot return string "42".');
             expect(fn() => allow($ledger->owner())->toReturn(new stdClass()))->toThrow(LogicException::class, 'DoubleSpecLedger::owner() returns ?DoubleSpecContract, so it cannot return stdClass.');
             expect(fn() => allow($ledger->either())->toReturn(1.5))->toThrow(LogicException::class, 'DoubleSpecLedger::either() returns string|int, so it cannot return float 1.5.');
             expect(fn() => allow($ledger->same())->toReturn(new stdClass()))->toThrow(LogicException::class, 'DoubleSpecLedger::same() returns static, so it cannot return stdClass.');
@@ -1589,9 +1589,9 @@ describe(Double::class, function() {
 
         it("holds what a callback answers to the type the method returns", function () {
             $ledger = Double::getInstance(DoubleSpecLedger::class);
-            allow($ledger->balance())->toReturnUsing(fn() => 'lots');
+            allow($ledger->total())->toReturnUsing(fn() => 'lots');
 
-            expect(fn() => $ledger->balance())->toThrow(LogicException::class, 'DoubleSpecLedger::balance() returns int, so its toReturnUsing() callback cannot answer string "lots".');
+            expect(fn() => $ledger->total())->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so its toReturnUsing() callback cannot answer string "lots".');
         });
     });
 

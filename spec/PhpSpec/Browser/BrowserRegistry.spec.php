@@ -51,6 +51,26 @@ describe(BrowserRegistry::class, function () {
             ->toThrow(RuntimeException::class, 'No base URL configured: call BrowserRegistry::init() with one.');
     });
 
+    it('hands get() and visit() options to the browser, as post() does', function () {
+        $browser = new class implements Browser {
+            public array $options = [];
+
+            public function request(string $method, string $url, array $options = []): Response
+            {
+                $this->options[] = [$method, $options];
+
+                return new Response(200, 'ok', []);
+            }
+        };
+        BrowserRegistry::use($browser);
+        BrowserRegistry::init('http://localhost');
+
+        get('/a', ['headers' => ['X-A' => '1']]);
+        visit('/b', ['headers' => ['X-B' => '2']]);
+
+        expect($browser->options)->toBe([['GET', ['headers' => ['X-A' => '1']]], ['GET', ['headers' => ['X-B' => '2']]]]);
+    });
+
     it('drives whatever browser it was given', function () {
         BrowserRegistry::use($this->recorder);
         BrowserRegistry::init('http://localhost');

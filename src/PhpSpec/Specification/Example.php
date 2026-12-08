@@ -23,6 +23,7 @@ use PhpSpec\EventDispatcher\Event\ExampleErrored;
 use PhpSpec\EventDispatcher\Event\ExampleRunned;
 use PhpSpec\EventDispatcher\Subscriber\ExampleSubscriber;
 use PhpSpec\ExampleId;
+use PhpSpec\Extensions\RunningExample;
 use PhpSpec\Mock\HeldCalls;
 use PhpSpec\OwnCode;
 use PhpSpec\Result\ExampleResult;
@@ -187,6 +188,14 @@ class Example implements ExampleResultRegistry, Rebindable, Titled
         $line = $reflection->getStartLine();
 
         return $file !== false && $line !== false ? [$file, $line] : null;
+    }
+
+    /**
+     * The example as the extensions' example hooks are told it.
+     */
+    public function running(): RunningExample
+    {
+        return new RunningExample($this->declaration()[0] ?? '', [...$this->titles, $this->getTitle()]);
     }
 
     public function declaredAt(string $file, int $line): void

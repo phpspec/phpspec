@@ -656,7 +656,7 @@ Feature: CLI options
       """
       <?php
       describe('Ledger', function () {
-          it('balances', fn () => expect(1)->toBe(2));
+          it('adds up', fn () => expect(1)->toBe(2));
           it('opens', function () {
               throw new RuntimeException('disk full');
           });
@@ -665,7 +665,7 @@ Feature: CLI options
     And a feature file "features/a_ledger.feature":
       """
       Feature: Ledger
-        Scenario: Balances
+        Scenario: Adds up
           Given a failing step
         Scenario: Opens
           Given a breaking step

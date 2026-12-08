@@ -3085,12 +3085,12 @@ Feature: Mocking
           }
       }
       """
-    And a class "src/App/Wallet.php":
+    And a class "src/App/Basket.php":
       """
       <?php
       namespace App;
 
-      class Wallet {
+      class Basket {
           public function coin(): Coin
           {
               return new Coin(1);
@@ -3103,9 +3103,9 @@ Feature: Mocking
       namespace App;
 
       class Till {
-          public function take(Wallet $wallet): int
+          public function take(Basket $basket): int
           {
-              return $wallet->coin()->pence();
+              return $basket->coin()->pence();
           }
       }
       """
@@ -3114,13 +3114,13 @@ Feature: Mocking
       <?php
       use App\Coin;
       use App\Till;
-      use App\Wallet;
+      use App\Basket;
 
       describe('Till', function () {
-          it('takes the coin from the wallet', function (Wallet $wallet) {
-              allow($wallet->coin())->toReturn(new Coin(50));
+          it('takes the coin from the basket', function (Basket $basket) {
+              allow($basket->coin())->toReturn(new Coin(50));
 
-              expect((new Till())->take($wallet))->toBe(50);
+              expect((new Till())->take($basket))->toBe(50);
           });
       });
       """
