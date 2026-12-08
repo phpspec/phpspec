@@ -171,12 +171,12 @@ describe(StepGenerator::class, function () {
 
         (new StepGenerator($fs))->generate('/proj/features/steps/web.steps.php', [
             ['keyword' => 'Given', 'text' => 'a precondition'],
-            ['keyword' => 'When', 'text' => 'the user plays'],
-        ], ['the user plays']);
+            ['keyword' => 'When', 'text' => 'the user reads'],
+        ], ['the user reads']);
 
         expect($content)->toStartWith("<?php\n\ngiven(\"I visit {string}\"");
         expect($content)->toContain('given("a precondition"');
-        expect($content)->not()->toContain('the user plays');
+        expect($content)->not()->toContain('the user reads');
     });
 
     it('turns a decimal into a {float}, taken as a float, and a whole number into an {int}', function () {

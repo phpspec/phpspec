@@ -45,7 +45,7 @@ describe(Offers::class, function () {
         $candidates = [
             'undefinedSteps' => [
                 ['keyword' => 'Given', 'text' => 'a basket'],
-                ['keyword' => 'When', 'text' => 'the user plays'],
+                ['keyword' => 'When', 'text' => 'the user reads'],
             ],
             'stepsFile' => 'acceptance_steps/steps.php',
         ];

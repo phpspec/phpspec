@@ -362,7 +362,7 @@ describe(AiAssistant::class, function () {
     it('rejects phpspec 8 ObjectBehavior syntax written to a spec path via update_file', function (Filesystem $fs) {
         allow($fs->isDir(any()))->toReturn(false);
         allow($fs->exists(any()))->toReturn(true);
-        allow($fs->read(any()))->toReturn("<?php\ndescribe(Wallet::class, function () {});\n");
+        allow($fs->read(any()))->toReturn("<?php\ndescribe(Basket::class, function () {});\n");
 
         $captured = null;
         $turn = 0;
@@ -371,8 +371,8 @@ describe(AiAssistant::class, function () {
                 // The DSL guard applies to any write under the spec path, closing the
                 // write_file/update_file bypass of the describe/add_example surface.
                 return new Response('', [new ToolCall('t1', 'update_file', [
-                    'path' => 'spec/App/Wallet.spec.php',
-                    'content' => "<?php\n\nnamespace spec\\App;\n\nuse App\\Wallet;\nuse PhpSpec\\ObjectBehavior;\n\nclass WalletSpec extends ObjectBehavior\n{\n    function it_is_initializable()\n    {\n        \$this->shouldHaveType(Wallet::class);\n    }\n}\n",
+                    'path' => 'spec/App/Basket.spec.php',
+                    'content' => "<?php\n\nnamespace spec\\App;\n\nuse App\\Basket;\nuse PhpSpec\\ObjectBehavior;\n\nclass BasketSpec extends ObjectBehavior\n{\n    function it_is_initializable()\n    {\n        \$this->shouldHaveType(Basket::class);\n    }\n}\n",
                 ])]);
             }
             $captured = $messages;

@@ -66,12 +66,12 @@ describe(StepVocabulary::class, function () {
     context('across several steps roots', function () {
         this('vocabulary', function (Filesystem $fs) {
             $files = [
-                '/project/features/steps/steps.php' => "<?php\ngiven('a user named {string}', function (string \$name) {});\nwhen('the user plays', function () {});\n",
+                '/project/features/steps/steps.php' => "<?php\ngiven('a user named {string}', function (string \$name) {});\nwhen('the user reads', function () {});\n",
                 '/project/features/steps/web.steps.php' => "<?php\ngiven('I visit {string}', function (string \$url) {});\n",
-                '/project/acceptance_steps/steps.php' => "<?php\nthen('the player wins', function () {});\n",
+                '/project/acceptance_steps/steps.php' => "<?php\nthen('the reader smiles', function () {});\n",
             ];
             $dirs = [
-                '/project/features' => ['steps', 'game.feature'],
+                '/project/features' => ['steps', 'reading.feature'],
                 '/project/features/steps' => ['steps.php', 'web.steps.php'],
                 '/project/acceptance_steps' => ['steps.php'],
             ];
@@ -85,12 +85,12 @@ describe(StepVocabulary::class, function () {
 
         it('maps the titles of every root', function () {
             expect(array_keys($this->vocabulary->definedTitles('/project/features', '/project/acceptance_steps')))
-                ->toBe(['a user named {string}', 'the user plays', 'I visit {string}', 'the player wins']);
+                ->toBe(['a user named {string}', 'the user reads', 'I visit {string}', 'the reader smiles']);
         });
 
         it('tells two steps.php apart by path, rejecting a title the other one owns', function () {
             $message = $this->vocabulary->rejectionFor(
-                "<?php\ngiven('the user plays', function () {});\n",
+                "<?php\ngiven('the user reads', function () {});\n",
                 'acceptance_steps/steps.php',
                 '/project/features',
                 '/project/acceptance_steps',
@@ -110,7 +110,7 @@ describe(StepVocabulary::class, function () {
 
         it('names the files whose definitions serve the given steps, each once', function () {
             expect($this->vocabulary->filesServing(
-                ['a user named "Chuck Norris"', 'the user plays', 'the player wins', 'something nobody defines'],
+                ['a user named "Chuck Norris"', 'the user reads', 'the reader smiles', 'something nobody defines'],
                 '/project/features',
                 '/project/acceptance_steps',
             ))->toBe(['/project/features/steps/steps.php', '/project/acceptance_steps/steps.php']);

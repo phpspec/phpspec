@@ -15,7 +15,7 @@ describe(ClassLocation::class, function () {
     });
 
     it('reports existence via the filesystem at the resolved path', function (Filesystem $fs) {
-        $location = ClassLocation::for('App\\Wallet', SourceLayout::under('src', 'App'));
+        $location = ClassLocation::for('App\\Basket', SourceLayout::under('src', 'App'));
 
         allow($fs->exists($location->filePath()))->toReturn(true);
 

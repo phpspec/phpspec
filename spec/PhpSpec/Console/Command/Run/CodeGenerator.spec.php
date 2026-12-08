@@ -108,13 +108,13 @@ describe(CodeGenerator::class, function () {
             file_put_contents($classFile, "<?php\n\nnamespace CgTest;\n\nclass Widget\n{\n}\n");
 
             $specFile = $absDir . '/spec/CgTest/Widget.spec.php';
-            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->spin())->toBe(true));\n");
+            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->turn())->toBe(true));\n");
 
             $generator = new CodeGenerator(SourceLayout::under($relDir . '/src'), $relDir . '/spec', Generation::Accepts);
 
-            $original = eval("return new \\Error('Call to undefined method CgTest\\\\Widget::spin()');");
+            $original = eval("return new \\Error('Call to undefined method CgTest\\\\Widget::turn()');");
             $error = new \PhpSpec\Specification\ExampleError(
-                'Call to undefined method CgTest\Widget::spin()',
+                'Call to undefined method CgTest\Widget::turn()',
                 $original,
             );
             $ref = new \ReflectionProperty(\Exception::class, 'file');
@@ -130,9 +130,9 @@ describe(CodeGenerator::class, function () {
             $generator->generate($this->output, $suite, false);
             $out = $this->output->fetch();
 
-            expect($out)->toContain('spin()');
+            expect($out)->toContain('turn()');
             expect($out)->toContain('[MODIFIED]');
-            expect($out)->toContain('public function spin');
+            expect($out)->toContain('public function turn');
 
             // Cleanup
             array_map('unlink', glob($absDir . '/src/CgTest/*'));
@@ -329,13 +329,13 @@ describe(CodeGenerator::class, function () {
             $absDir = getcwd() . '/' . $relDir;
             mkdir($absDir . '/src/CgTest', 0777, true);
             mkdir($absDir . '/spec/CgTest', 0777, true);
-            file_put_contents($absDir . '/src/CgTest/Widget.php', "<?php\n\nnamespace CgTest;\n\nclass Widget\n{\n    public function spin() {}\n}\n");
+            file_put_contents($absDir . '/src/CgTest/Widget.php', "<?php\n\nnamespace CgTest;\n\nclass Widget\n{\n    public function turn() {}\n}\n");
             $specFile = $absDir . '/spec/CgTest/Widget.spec.php';
-            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->spin())->toBe(true));\n");
+            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->turn())->toBe(true));\n");
 
             $generator = new CodeGenerator(SourceLayout::under($relDir . '/src'), $relDir . '/spec', Generation::Accepts);
-            $original = eval("return new \\Error('Call to undefined method CgTest\\\\Widget::spin()');");
-            $error = new \PhpSpec\Specification\ExampleError('Call to undefined method CgTest\Widget::spin()', $original);
+            $original = eval("return new \\Error('Call to undefined method CgTest\\\\Widget::turn()');");
+            $error = new \PhpSpec\Specification\ExampleError('Call to undefined method CgTest\Widget::turn()', $original);
             foreach (['file' => $specFile, 'line' => 2] as $property => $value) {
                 (new \ReflectionProperty(\Exception::class, $property))->setValue($error, $value);
             }
@@ -354,7 +354,7 @@ describe(CodeGenerator::class, function () {
 
             expect($applied)->toHaveLength(1);
             expect($applied[0]['action'])->toBe('create_method');
-            expect($applied[0]['target'])->toBe('CgTest\Widget::spin');
+            expect($applied[0]['target'])->toBe('CgTest\Widget::turn');
             expect($applied[0]['applied'])->toBeFalse();
             expect($applied[0]['reason'])->toContain('already exists');
         });
@@ -429,14 +429,14 @@ describe(CodeGenerator::class, function () {
             file_put_contents($classFile, "<?php\n\nnamespace CgChooser;\n\nclass Widget\n{\n}\n");
 
             $specFile = $absDir . '/spec/CgChooser/Widget.spec.php';
-            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->spin())->toBe(true));\n");
+            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->turn())->toBe(true));\n");
 
             $chooser = new Chooser($this->pairOutput, true, fn() => '1');
             $generator = new CodeGenerator(SourceLayout::under($relDir . '/src'), $relDir . '/spec', chooser: $chooser);
 
-            $original = eval("return new \\Error('Call to undefined method CgChooser\\\\Widget::spin()');");
+            $original = eval("return new \\Error('Call to undefined method CgChooser\\\\Widget::turn()');");
             $error = new \PhpSpec\Specification\ExampleError(
-                'Call to undefined method CgChooser\Widget::spin()',
+                'Call to undefined method CgChooser\Widget::turn()',
                 $original,
             );
             $ref = new \ReflectionProperty(\Exception::class, 'file');
@@ -457,7 +457,7 @@ describe(CodeGenerator::class, function () {
             expect($out)->toContain("2. Yes, and don't ask again: always create methods");
             expect($out)->toContain('3. No');
             expect($out)->toContain('[MODIFIED]');
-            expect($out)->toContain('public function spin');
+            expect($out)->toContain('public function turn');
 
             // Cleanup
             array_map('unlink', glob($absDir . '/src/CgChooser/*'));
@@ -479,14 +479,14 @@ describe(CodeGenerator::class, function () {
             file_put_contents($classFile, "<?php\n\nnamespace CgChooserNo;\n\nclass Widget\n{\n}\n");
 
             $specFile = $absDir . '/spec/CgChooserNo/Widget.spec.php';
-            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->spin())->toBe(true));\n");
+            file_put_contents($specFile, "<?php\nit('works', fn() => expect(\$this->widget->turn())->toBe(true));\n");
 
             $chooser = new Chooser($this->pairOutput, true, fn() => '3');
             $generator = new CodeGenerator(SourceLayout::under($relDir . '/src'), $relDir . '/spec', chooser: $chooser);
 
-            $original = eval("return new \\Error('Call to undefined method CgChooserNo\\\\Widget::spin()');");
+            $original = eval("return new \\Error('Call to undefined method CgChooserNo\\\\Widget::turn()');");
             $error = new \PhpSpec\Specification\ExampleError(
-                'Call to undefined method CgChooserNo\Widget::spin()',
+                'Call to undefined method CgChooserNo\Widget::turn()',
                 $original,
             );
             $ref = new \ReflectionProperty(\Exception::class, 'file');
@@ -501,7 +501,7 @@ describe(CodeGenerator::class, function () {
 
             $generator->generate($this->output, $suite, false);
 
-            expect(file_get_contents($classFile))->not()->toContain('function spin');
+            expect(file_get_contents($classFile))->not()->toContain('function turn');
 
             // Cleanup
             array_map('unlink', glob($absDir . '/src/CgChooserNo/*'));
@@ -532,8 +532,8 @@ describe(CodeGenerator::class, function () {
         this('candidates', fn() => new GenerationCandidates(
             undefinedSteps: [
                 ['keyword' => 'Given', 'text' => 'a user named "Chuck Norris"'],
-                ['keyword' => 'When', 'text' => 'the user plays'],
-                ['keyword' => 'When', 'text' => 'the user plays'],
+                ['keyword' => 'When', 'text' => 'the user reads'],
+                ['keyword' => 'When', 'text' => 'the user reads'],
             ],
             stepsFile: 'features/steps/steps.php',
         ));
@@ -562,7 +562,7 @@ describe(CodeGenerator::class, function () {
             expect(substr_count($out, 'You have undefined steps. Would you like me to generate the steps for you? [Y/n]'))->toBe(1);
             $written = (string) file_get_contents($this->root . '/features/steps/steps.php');
             expect($written)->toContain('given("a user named {string}", function (string $arg1) {');
-            expect(substr_count($written, 'the user plays'))->toBe(1);
+            expect(substr_count($written, 'the user reads'))->toBe(1);
             expect($applied)->toBe([[
                 'id' => Offer::generate('create_steps', 'features/steps/steps.php', [])->id,
                 'action' => 'create_steps',
@@ -603,15 +603,15 @@ describe(CodeGenerator::class, function () {
 
         it('writes to a new steps file the person names, refusing a path for a name', function (Prompt $prompt) {
             $this->stepsFiles;
-            $generator = new CodeGenerator(SourceLayout::under('src'), 'spec', steps: $this->steps, prompt: ($this->answering)($prompt, '3', 'a/b', 'players'));
+            $generator = new CodeGenerator(SourceLayout::under('src'), 'spec', steps: $this->steps, prompt: ($this->answering)($prompt, '3', 'a/b', 'readers'));
 
             $applied = $generator->apply($this->output, $this->candidates, false);
 
             $out = $this->output->fetch();
             expect($out)->toContain('Name the new steps file');
             expect($out)->toContain('A steps file is named, not placed: for example web.');
-            expect((string) file_get_contents($this->root . '/features/steps/players.steps.php'))->toContain('a user named {string}');
-            expect($applied[0]['file'])->toBe('features/steps/players.steps.php');
+            expect((string) file_get_contents($this->root . '/features/steps/readers.steps.php'))->toContain('a user named {string}');
+            expect($applied[0]['file'])->toBe('features/steps/readers.steps.php');
         });
 
         it('writes nothing when the person skips', function (Prompt $prompt) {
@@ -624,13 +624,13 @@ describe(CodeGenerator::class, function () {
 
         it('never writes a step another steps file already defines', function (Prompt $prompt) {
             $files = $this->stepsFiles;
-            file_put_contents($files['assertions'], "<?php\n\nwhen(\"the user plays\", function () {\n    pending();\n});\n");
+            file_put_contents($files['assertions'], "<?php\n\nwhen(\"the user reads\", function () {\n    pending();\n});\n");
             $generator = new CodeGenerator(SourceLayout::under('src'), 'spec', steps: $this->steps, prompt: ($this->answering)($prompt, '2'));
 
             $generator->apply($this->output, $this->candidates, false);
 
             expect((string) file_get_contents($files['web']))->toContain('a user named {string}');
-            expect((string) file_get_contents($files['web']))->not()->toContain('the user plays');
+            expect((string) file_get_contents($files['web']))->not()->toContain('the user reads');
         });
 
         it('with nobody to answer, shows no options, writes nothing and names where the steps would go', function () {

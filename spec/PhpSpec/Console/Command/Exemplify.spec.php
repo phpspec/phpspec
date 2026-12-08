@@ -21,9 +21,9 @@ describe(Exemplify::class, function () {
         expect($fs->write(satisfy(fn(string $path): bool => str_ends_with($path, str_replace('/', DIRECTORY_SEPARATOR, 'spec/Brew/Acme/Thing.spec.php'))), any()))->toBeCalled();
 
         $output = new BufferedOutput();
-        (new Exemplify(new SpecGenerator('spec', $fs), $layout))->run(new ArrayInput(['class' => 'Thing', 'method' => 'spin']), $output);
+        (new Exemplify(new SpecGenerator('spec', $fs), $layout))->run(new ArrayInput(['class' => 'Thing', 'method' => 'turn']), $output);
 
-        expect($output->fetch())->toContain('Brew\Acme\Thing::spin');
+        expect($output->fetch())->toContain('Brew\Acme\Thing::turn');
     });
 
     it('generates spec and adds example', function (Filesystem $fs) {

@@ -1001,14 +1001,14 @@ Feature: Agent output format
       """
       <?php
       describe('Ledger', function () {
-          it('balances', fn () => expect(1)->toBe(2));
+          it('adds up', fn () => expect(1)->toBe(2));
       });
       """
     And a spec file "spec/App/Shipping/Ledger.spec.php":
       """
       <?php
       describe('Ledger', function () {
-          it('balances', fn () => expect(3)->toBe(4));
+          it('adds up', fn () => expect(3)->toBe(4));
       });
       """
     When I run phpspec run with option "--format=agent"
@@ -1382,18 +1382,18 @@ Feature: Agent output format
     And a class file "src/App/Coupon.php" should be generated
 
   Scenario: The undefined steps of every feature are one offer, for steps.php
-    Given a feature file "features/playing.feature":
+    Given a feature file "features/reading.feature":
       """
-      Feature: Playing
-        Scenario: A game
+      Feature: Reading
+        Scenario: A book
           Given a user named "Chuck Norris"
-          When the user plays
+          When the user reads
       """
     And a feature file "features/paying.feature":
       """
       Feature: Paying
         Scenario: A tea
-          When the user plays
+          When the user reads
           Then the tea is paid
       """
     When I run phpspec run with option "features/ --format=agent"
@@ -1403,7 +1403,7 @@ Feature: Agent output format
     And no file "features/steps/steps.php" should be generated
     When I accept the offers phpspec made
     Then the file "features/steps/steps.php" should contain "a user named {string}"
-    And the file "features/steps/steps.php" should contain "the user plays" exactly 1 times
+    And the file "features/steps/steps.php" should contain "the user reads" exactly 1 times
 
   Scenario: A missing class surfaces as an offer, and --accept-offers generates it
     Given a spec file "spec/App/Basket.spec.php":

@@ -4,21 +4,21 @@ Feature: Generating the undefined steps
   So that steps are grouped by what they do, never one file per feature
 
   Background:
-    Given a feature file "features/playing.feature":
+    Given a feature file "features/reading.feature":
       """
-      Feature: Playing
-        Scenario: A game
+      Feature: Reading
+        Scenario: A book
           Given some 42 stuff
           And a user named "Chuck Norris"
-          When the user plays
-          Then the player always win
+          When the user reads
+          Then the reader always smiles
       """
     And a feature file "features/paying.feature":
       """
       Feature: Paying
         Scenario: A tea
           Given a tea costing 4.5
-          When the user plays
+          When the user reads
       """
 
   Scenario: With no steps file yet, the steps of every feature go to steps.php
@@ -36,18 +36,18 @@ Feature: Generating the undefined steps
       """
     And the file "features/steps/steps.php" should contain:
       """
-      when("the user plays", function () {
+      when("the user reads", function () {
       """
     And the file "features/steps/steps.php" should contain:
       """
-      then("the player always win", function () {
+      then("the reader always smiles", function () {
       """
     And the file "features/steps/steps.php" should contain:
       """
       given("a tea costing {float}", function (float $arg1) {
       """
-    And the file "features/steps/steps.php" should contain "the user plays" exactly 1 times
-    And no file "features/steps/playing.steps.php" should be generated
+    And the file "features/steps/steps.php" should contain "the user reads" exactly 1 times
+    And no file "features/steps/reading.steps.php" should be generated
     And no file "features/steps/paying.steps.php" should be generated
 
   Scenario: A step two features share is defined once, so the next run loads cleanly
@@ -87,9 +87,9 @@ Feature: Generating the undefined steps
       <?php
       given("I visit {string}", function (string $url) {});
       """
-    When I run phpspec run "features/" answering "2, players"
+    When I run phpspec run "features/" answering "2, readers"
     Then the output should contain "Name the new steps file"
-    And the file "features/steps/players.steps.php" should contain "a user named {string}"
+    And the file "features/steps/readers.steps.php" should contain "a user named {string}"
     And the file "features/steps/web.steps.php" should not contain "a user named"
 
   Scenario: Skipping writes nothing

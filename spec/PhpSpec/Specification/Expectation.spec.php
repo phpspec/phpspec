@@ -151,14 +151,14 @@ describe(Expectation::class, function() {
         it("finds a public property, declared, still unset, or added later, and no other", function() {
             $account = new #[\AllowDynamicProperties] class {
                 public string $owner;
-                public int $balance = 0;
+                public int $total = 0;
                 protected string $branch = 'north';
                 private string $pin = '1234';
             };
             $account->{'note'} = 'added';
 
             expect($account)->toHaveProperty('owner');
-            expect($account)->toHaveProperty('balance');
+            expect($account)->toHaveProperty('total');
             expect($account)->toHaveProperty('note');
             expect($account)->not()->toHaveProperty('branch');
             expect($account)->not()->toHaveProperty('pin');

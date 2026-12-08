@@ -135,12 +135,12 @@ Feature: AI-assisted pair programming
     And the class "src/App/Calculator.php" should contain "function add"
 
   Scenario: Running features in pair mode offers the undefined steps for steps.php, with no picker
-    Given a feature file "features/playing.feature":
+    Given a feature file "features/reading.feature":
       """
-      Feature: Playing
-        Scenario: A game
+      Feature: Reading
+        Scenario: A book
           Given a user named "Chuck Norris"
-          When the user plays
+          When the user reads
       """
     And a step file "features/steps/web.steps.php":
       """
