@@ -18,7 +18,7 @@ Feature: Spec API reference
     And the output should contain "once(): PhpSpec\Mock\CallCountExpectation"
     And the output should contain "times(): PhpSpec\Mock\CallCountExpectation"
     And the output should contain "given(string $pattern, Closure $fn): void"
-    And the output should contain "visit(string $path): PhpSpec\Browser\Response"
+    And the output should contain "visit(string $path, array $options = []): PhpSpec\Browser\Response"
     And the output should contain "this() values are built the first time an example reads them"
 
   Scenario: The api command answers a coding agent as one JSON object

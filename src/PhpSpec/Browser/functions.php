@@ -19,24 +19,26 @@ use PhpSpec\Browser\Response;
  * Sends a GET request to the given path. Alias for get().
  *
  * @param string $path URL path
+ * @param array{json?: array<string, mixed>, body?: string, headers?: array<string, string>} $options request options
  *
  * @return Response
  */
-function visit(string $path): Response
+function visit(string $path, array $options = []): Response
 {
-    return BrowserRegistry::request('GET', $path);
+    return BrowserRegistry::request('GET', $path, $options);
 }
 
 /**
  * Sends a GET request to the given path.
  *
  * @param string $path URL path
+ * @param array{json?: array<string, mixed>, body?: string, headers?: array<string, string>} $options request options
  *
  * @return Response
  */
-function get(string $path): Response
+function get(string $path, array $options = []): Response
 {
-    return BrowserRegistry::request('GET', $path);
+    return BrowserRegistry::request('GET', $path, $options);
 }
 
 /**

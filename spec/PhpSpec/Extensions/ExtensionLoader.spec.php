@@ -341,6 +341,92 @@ describe(ExtensionLoader::class, function () {
 
         expect($loader->getBrowser())->toBeAnInstanceOf(OtherStubBrowser::class);
     });
+
+    context('extensions with settings', function () {
+        beforeEach(fn () => StubSettingsExtension::$given = null);
+
+        $loaded = function (Filesystem $fs, array $extensions, array $discovered = []): ExtensionLoader {
+            allow($fs->exists(any()))->toReturnUsing(fn(string $path) => $path === 'vendor/composer/installed.json' && $discovered !== []);
+            allow($fs->read(any()))->toReturn(json_encode(['packages' => [['name' => 'acme/db', 'extra' => ['phpspec' => $discovered]]]]));
+            $loader = new ExtensionLoader(new Configuration(['extensions' => $extensions], '/app'), $fs);
+            $loader->load();
+
+            return $loader;
+        };
+
+        it('hands an extension listed under load its settings, and takes the parts it registers', function (Filesystem $fs) use ($loaded) {
+            $loader = $loaded($fs, ['load' => [StubSettingsExtension::class], 'acme_db' => ['dsn' => 'mysql://db']]);
+
+            expect(StubSettingsExtension::$given)->toBe(['dsn' => 'mysql://db']);
+            expect($loader->getBrowser())->toBeAnInstanceOf(StubBrowser::class);
+            expect($loader->getResolvers())->toHaveCount(1);
+            expect($loader->getHooks())->toHaveCount(1);
+            expect(array_map(fn(ListenerExtension $listener) => $listener::class, $loader->getListeners()))->toBe([StubListener::class]);
+        });
+
+        it('hands an extension no settings when its key is absent', function (Filesystem $fs) use ($loaded) {
+            $loaded($fs, ['load' => [StubSettingsExtension::class]]);
+
+            expect(StubSettingsExtension::$given)->toBe([]);
+        });
+
+        it('auto-discovers an extension from extra.phpspec.extensions', function (Filesystem $fs) use ($loaded) {
+            $loaded($fs, ['acme_db' => ['dsn' => 'x']], ['extensions' => [StubSettingsExtension::class]]);
+
+            expect(StubSettingsExtension::$given)->toBe(['dsn' => 'x']);
+        });
+
+        it('lets a browser named in config beat the one an extension registers', function (Filesystem $fs) use ($loaded) {
+            $loader = $loaded($fs, ['load' => [StubSettingsExtension::class], 'browser' => OtherStubBrowser::class]);
+
+            expect($loader->getBrowser())->toBeAnInstanceOf(OtherStubBrowser::class);
+        });
+
+        it('refuses a key under extensions that no extension reads', function (Filesystem $fs) use ($loaded) {
+            expect(fn() => $loaded($fs, ['symfony' => ['kernel' => 'App\\Kernel']]))->toThrow(
+                RuntimeException::class,
+                'No extension reads "extensions: symfony" in phpspec.yml: install the package that provides it, or list its class under "extensions: load".',
+            );
+        });
+
+        it('refuses an extension claiming a key phpspec reads itself', function (Filesystem $fs) use ($loaded) {
+            expect(fn() => $loaded($fs, ['load' => [StubGreedyExtension::class]]))->toThrow(
+                RuntimeException::class,
+                'The extension "StubGreedyExtension" cannot claim "extensions: matchers": phpspec reads that key itself.',
+            );
+        });
+
+        it('refuses two extensions claiming the same key', function (Filesystem $fs) use ($loaded) {
+            expect(fn() => $loaded($fs, ['load' => [StubSettingsExtension::class, StubTwinExtension::class]]))->toThrow(
+                RuntimeException::class,
+                'Both "StubSettingsExtension" and "StubTwinExtension" claim "extensions: acme_db": disable one of their packages.',
+            );
+        });
+
+        it('refuses settings that are not a map', function (Filesystem $fs) use ($loaded) {
+            expect(fn() => $loaded($fs, ['load' => [StubSettingsExtension::class], 'acme_db' => 'yes']))->toThrow(
+                RuntimeException::class,
+                '"extensions: acme_db" in phpspec.yml must be a map of settings.',
+            );
+        });
+
+        it('refuses a listed class that is not an extension', function (Filesystem $fs) use ($loaded) {
+            expect(fn() => $loaded($fs, ['load' => [StubListener::class]]))->toThrow(
+                RuntimeException::class,
+                'The extension "StubListener" must implement PhpSpec\\Extensions\\Extension.',
+            );
+        });
+    });
+
+    it('loads parameter resolvers and example hooks from config', function (Filesystem $fs) {
+        allow($fs->exists(any()))->toReturn(false);
+
+        $loader = new ExtensionLoader(new Configuration(['extensions' => ['resolvers' => [StubResolver::class], 'hooks' => [StubHooks::class]]], '/app'), $fs);
+        $loader->load();
+
+        expect($loader->getResolvers()[0])->toBeAnInstanceOf(StubResolver::class);
+        expect($loader->getHooks()[0])->toBeAnInstanceOf(StubHooks::class);
+    });
 });
 
 // Stub classes for testing
@@ -424,4 +510,45 @@ class OtherStubBrowser implements \PhpSpec\Browser\Browser
     {
         return new \PhpSpec\Browser\Response(200, 'other', []);
     }
+}
+
+class StubResolver implements \PhpSpec\Extensions\ParameterResolver
+{
+    public function resolve(ReflectionParameter $parameter): ?object
+    {
+        return null;
+    }
+}
+
+class StubHooks extends \PhpSpec\Extensions\ExampleHooks {}
+
+class StubSettingsExtension implements \PhpSpec\Extensions\Extension
+{
+    public static ?array $given = null;
+
+    public function name(): string
+    {
+        return 'acme_db';
+    }
+
+    public function load(array $settings, \PhpSpec\Extensions\Registrar $phpspec): void
+    {
+        self::$given = $settings;
+        $phpspec->browser(new StubBrowser());
+        $phpspec->resolver(new StubResolver());
+        $phpspec->hooks(new StubHooks());
+        $phpspec->listener(new StubListener());
+    }
+}
+
+class StubTwinExtension extends StubSettingsExtension {}
+
+class StubGreedyExtension implements \PhpSpec\Extensions\Extension
+{
+    public function name(): string
+    {
+        return 'matchers';
+    }
+
+    public function load(array $settings, \PhpSpec\Extensions\Registrar $phpspec): void {}
 }

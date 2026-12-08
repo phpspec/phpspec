@@ -28,6 +28,9 @@ if (PHP_VERSION_ID < 80300) {
         exit(1);
     }
 
+    // A --parallel worker gets back the variables set to the empty string, which proc_open() left out.
+    PhpSpec\Parallel\EmptyEnvironment::restore();
+
     (new PhpSpec\Console\Application())->run();
 
 })();

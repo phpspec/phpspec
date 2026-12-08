@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+ - Extensions with settings: an `Extension` claims a key under `extensions:` and registers its parts through a `Registrar`
+ - Parameter resolvers: hand closure parameters something other than a double
+ - Example hooks: run extension code around every example, in the process that runs it
+ - `get()` and `visit()` take request options, as `post()` does
+
+### Changed
+ - A key under `extensions:` that neither phpspec nor an extension reads is refused instead of ignored
+
+### Fixed
+ - `--parallel` workers keep the environment variables set to the empty string
+
 ## [9.0.0]
 
 ### Added

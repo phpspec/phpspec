@@ -277,8 +277,9 @@ extensions:
 
 Unlike the other types the key is singular: exactly one browser drives the
 DSL. The config's choice beats auto-discovery, and two auto-discovered
-browsers with no config choice are refused by name. An extension cannot yet
-declare its own config keys (a kernel path, say); that hook does not exist.
+browsers with no config choice are refused by name. A browser that needs
+settings (a kernel class, say) comes from an [extension with
+settings](#extensions-with-settings).
 
 ### AI Tools
 
@@ -291,6 +292,166 @@ extensions:
   tools:
     - Acme\DeployStatusTools
 ```
+
+### Parameter Resolvers
+
+A type-hinted parameter of an `it()`, `this()`, `beforeEach()` or `afterEach()`
+closure is handed a double. A resolver can hand it something else first: a
+real service, a helper the extension builds. Implement
+`PhpSpec\Extensions\ParameterResolver`:
+
+```php
+<?php
+
+namespace Acme\PhpSpecClock;
+
+use PhpSpec\Extensions\ParameterResolver;
+use ReflectionParameter;
+
+final class ClockResolver implements ParameterResolver
+{
+    public function resolve(ReflectionParameter $parameter): ?object
+    {
+        if ($parameter->getAttributes(Frozen::class) === []) {
+            return null;    // not ours: the next resolver, or a double
+        }
+
+        return new FrozenClock('2026-01-01');
+    }
+}
+```
+
+```yaml
+extensions:
+  resolvers:
+    - Acme\PhpSpecClock\ClockResolver
+```
+
+- **Order.** Resolvers are asked in the order they are registered, before
+  phpspec doubles the parameter. The first one to return an object wins; when
+  every one returns `null`, a type-hinted parameter gets its double as before.
+- **Once per example.** What a resolver hands a parameter is handed to every
+  closure of the same example that names the parameter alike, as a double is.
+  The next example asks again.
+- **Every parameter is asked,** typed or not, so an attribute can name what it
+  wants: `#[Service('app.mailer')] $mailer`.
+- **Where it is written.** `$parameter->getDeclaringFunction()->getFileName()`
+  is the spec file the closure is in.
+- **Group hooks take no parameters.** `beforeAll()` and `afterAll()` closures
+  are never resolved.
+
+With no resolver registered, nothing changes and nothing is spent.
+
+### Example Hooks
+
+Code that must run around every example (open a transaction, roll it back)
+extends `PhpSpec\Extensions\ExampleHooks` and overrides what it needs:
+
+```php
+<?php
+
+namespace Acme\PhpSpecDatabase;
+
+use PhpSpec\Extensions\ExampleHooks;
+use PhpSpec\Extensions\RunningExample;
+
+final class Transactions extends ExampleHooks
+{
+    public function beforeExample(RunningExample $example): void
+    {
+        Db::begin();
+    }
+
+    public function afterExample(RunningExample $example): void
+    {
+        Db::rollBack();
+    }
+}
+```
+
+```yaml
+extensions:
+  hooks:
+    - Acme\PhpSpecDatabase\Transactions
+```
+
+- **Where they run.** In the process that runs the example: under
+  `--parallel`, in the worker. (Listeners hear outcomes in the process that
+  started the workers; hooks are for acting on the example itself.)
+- **When.** `beforeExample()` runs before the example's `beforeEach()` hooks,
+  `afterExample()` after its `afterEach()` hooks. `afterExample()` runs even
+  when a hook or the example threw, so what `beforeExample()` opened is always
+  closed.
+- **What they are told.** A `RunningExample` carries `file`, the spec file's
+  absolute path, and `titles`, the titles that lead to the example, its own
+  last.
+- **Errors.** An exception from either method errors that example, with its
+  message, and the run goes on.
+
+With no hooks registered, nothing changes and nothing is spent.
+
+### Extensions with Settings
+
+An extension that takes settings, or that brings several parts at once
+(a browser, a resolver, hooks, listeners), implements
+`PhpSpec\Extensions\Extension`. It names its key under `extensions:`, and is
+handed what the user wrote there:
+
+```yaml
+extensions:
+  acme_db:
+    dsn: mysql://localhost/app_test
+```
+
+```php
+<?php
+
+namespace Acme\PhpSpecDatabase;
+
+use PhpSpec\Extensions\Extension;
+use PhpSpec\Extensions\Registrar;
+
+final class DatabaseExtension implements Extension
+{
+    public function name(): string
+    {
+        return 'acme_db';
+    }
+
+    /** @param array<mixed> $settings what phpspec.yml holds under extensions.acme_db, [] when nothing */
+    public function load(array $settings, Registrar $phpspec): void
+    {
+        $db = new Db($settings['dsn'] ?? 'sqlite::memory:');
+
+        $phpspec->hooks(new Transactions($db));
+        $phpspec->resolver(new DbResolver($db));
+    }
+}
+```
+
+The `Registrar` takes every kind of part: `browser()`, `formatter()`,
+`matcher()`, `command()`, `listener()`, `resolver()` and `hooks()`, each an
+instance, so the extension builds it with its settings.
+
+An extension is found by [auto-discovery](#auto-discovery), under
+`extensions` in `extra.phpspec`, or listed in `phpspec.yml`:
+
+```yaml
+extensions:
+  load:
+    - Acme\PhpSpecDatabase\DatabaseExtension
+  acme_db:
+    dsn: mysql://localhost/app_test
+```
+
+- **Every process.** `load()` runs in each process of the run: the one that
+  starts `--parallel` workers and each worker.
+- **Settings are the extension's.** phpspec hands them over unread; the
+  extension checks them and says what is wrong.
+- **A key no extension claims is refused**, by name, rather than ignored: a
+  typo in `phpspec.yml` or a missing package shows at once. The built-in keys
+  (`formatters`, `matchers`, `commands`, `listeners`, `tools`, `browser`,
+  `resolvers`, `hooks`, `load`, `disabled`) cannot be claimed.
 
 ## Auto-Discovery
 
@@ -306,6 +467,10 @@ Extensions can opt into auto-discovery so users don't need to add them to `phpsp
     }
 }
 ```
+
+Every type is discovered under its key in `phpspec.yml` (`matchers`,
+`listeners`, `resolvers`, `hooks`, ...), plus `browser` for a browser and
+`extensions` for [extensions with settings](#extensions-with-settings).
 
 When the package is installed, PhpSpec reads the `extra.phpspec` metadata from all installed packages and registers the extensions automatically.
 
@@ -398,6 +563,9 @@ Each extension type has a base class with the minimum contract:
 | Matcher | `MatcherExtension` | `getName()`, `match()`, `failureMessage()` |
 | Command | `CommandExtension` | `getName()`, `execute()` |
 | Listener | `ListenerExtension` | None; override what it should hear |
+| Parameter resolver | `ParameterResolver` (interface) | `resolve()` |
+| Example hooks | `ExampleHooks` | None; override what it needs |
+| Extension with settings | `Extension` (interface) | `name()`, `load()` |
 
 All base classes live in `PhpSpec\Extensions\`.
 
@@ -426,4 +594,4 @@ extensions:
 - **Composer-native.** Extensions are regular Composer packages with PSR-4 autoloading. No custom loaders, no file paths in config.
 - **Config-driven.** Registration happens in `phpspec.yml` by FQCN. Auto-discovery via `composer.json` `extra` is optional.
 - **Minimal interfaces.** Base classes have sensible defaults. Override only what you need.
-- **No magic.** Extensions don't modify PhpSpec internals. They plug into defined extension points: formatters, matchers, commands, and event listeners.
+- **No magic.** Extensions don't modify PhpSpec internals. They plug into defined extension points: formatters, matchers, commands, listeners, browsers, parameter resolvers and example hooks.
