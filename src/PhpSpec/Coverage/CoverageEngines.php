@@ -59,8 +59,9 @@ final readonly class CoverageEngines
      * The engine this process collects with, or why it cannot.
      *
      * @param list<string> $traced the directories the run reports on
+     * @param bool $branches whether the run reports branches, which turbocov has to be started to record; an engine that records none collects the lines all the same
      */
-    public function inThisProcess(array $traced): CoverageAdapter|CoverageRefusal
+    public function inThisProcess(array $traced, bool $branches = false): CoverageAdapter|CoverageRefusal
     {
         $adapter = $this->named ?? $this->firstAdapterThat($this->php->enabled(...));
 
@@ -72,7 +73,7 @@ final readonly class CoverageEngines
         }
 
         if ($adapter === CoverageAdapter::Turbocov) {
-            return $this->turbocovRefusal($traced) ?? $adapter;
+            return $this->turbocovRefusal($traced, $branches) ?? $adapter;
         }
 
         if (!$this->php->enabled($adapter)) {
@@ -129,13 +130,15 @@ final readonly class CoverageEngines
     }
 
     /**
-     * Why turbocov cannot collect this run, or null when it can. It collects
-     * the paths php started it with, each of which has to be there: the
-     * directories the run reports on that are, else the working directory.
+     * Why turbocov cannot collect this run, or null when it can. What it
+     * collects and whether it records branches are settled as php starts, so
+     * a php that started it short of what the run reports is one phpspec can
+     * start again. Short of branches alone, with no way to start again, it
+     * collects the lines.
      *
      * @param list<string> $traced
      */
-    private function turbocovRefusal(array $traced): ?CoverageRefusal
+    private function turbocovRefusal(array $traced, bool $branches): ?CoverageRefusal
     {
         $problem = $this->php->turbocovProblem();
 
@@ -143,22 +146,68 @@ final readonly class CoverageEngines
             return $problem === null ? $this->switchedOff(CoverageAdapter::Turbocov) : $this->inTheWordsOfTurbocov($problem);
         }
 
+        $starting = $this->pathsTurbocovMisses($traced);
+
+        if ($branches && ($starting !== [] || $this->command !== [])) {
+            $starting += $this->branchesTurbocovIsNotRecording();
+        }
+
+        if ($starting === []) {
+            return $problem === null ? null : $this->inTheWordsOfTurbocov($problem);
+        }
+
+        $settings = array_keys($starting);
+
+        return new CoverageRefusal(
+            array_values($starting)[0][0],
+            sprintf('php -d %s %s', implode(' -d ', $settings), $this->invocation),
+            array_column($starting, 1),
+            $this->command === [] ? [] : [...array_merge(...array_map(static fn(string $setting): array => ['-d', $setting], $settings)), ...$this->command],
+        );
+    }
+
+    /**
+     * The setting turbocov has to start with to collect the directories the
+     * run reports on, with why and how to keep it; none when it collects
+     * them. It takes paths that are there only: the directories that are,
+     * else the working directory.
+     *
+     * @param list<string> $traced
+     * @return array<string, array{string, string}>
+     */
+    private function pathsTurbocovMisses(array $traced): array
+    {
         $toCollect = array_values(array_filter($traced, $this->php->turbocovTakes(...))) ?: ['.'];
         $missed = array_values(array_filter($toCollect, fn(string $directory): bool => !$this->php->turbocovCollects($directory)));
 
         if ($missed === []) {
-            return $problem === null ? null : $this->inTheWordsOfTurbocov($problem);
+            return [];
         }
 
         $told = $this->php->ini('turbocov.collect_paths');
         $paths = implode(PATH_SEPARATOR, $toCollect);
 
-        return new CoverageRefusal(
+        return ['turbocov.collect_paths=' . $paths => [
             $told === '' ? 'turbocov.collect_paths is not set' : sprintf('turbocov collects %s, not %s', $told, implode(' or ', array_map($this->name(...), $missed))),
-            sprintf('php -d turbocov.collect_paths=%s %s', $paths, $this->invocation),
-            [sprintf('Set turbocov.collect_paths=%s in php.ini to collect it in every run.', $paths)],
-            $this->command === [] ? [] : ['-d', 'turbocov.collect_paths=' . $paths, ...$this->command],
-        );
+            sprintf('Set turbocov.collect_paths=%s in php.ini to collect it in every run.', $paths),
+        ]];
+    }
+
+    /**
+     * The setting turbocov has to start with to record branches, with why and
+     * how to keep it; none when it is recording them, or cannot.
+     *
+     * @return array<string, array{string, string}>
+     */
+    private function branchesTurbocovIsNotRecording(): array
+    {
+        $recording = $this->php->ini('turbocov.branches');
+
+        if ($recording === '' || filter_var($recording, FILTER_VALIDATE_BOOL)) {
+            return [];
+        }
+
+        return ['turbocov.branches=1' => ['turbocov.branches is off', 'Set turbocov.branches=1 in php.ini to record branches in every run.']];
     }
 
     private function inTheWordsOfTurbocov(string $problem): CoverageRefusal

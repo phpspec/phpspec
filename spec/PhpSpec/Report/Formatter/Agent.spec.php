@@ -295,6 +295,37 @@ describe(Agent::class, function () {
         expect($doc['suite']['suite'])->toBe('./spec');
     });
 
+    it('carries the branches that ran beside the lines, and a missed gate on them as work left', function () use ($stream) {
+        $output = new BufferedOutput();
+        $formatter = new Agent($output);
+        $formatter->begin();
+        $formatter->end(new SuiteResult([]));
+        $formatter->covered(new CoverageVerdict(new Percentage(950, 1000), 90.0, branches: new Percentage(725, 1000), requiredBranches: 80.0));
+        $formatter->publish();
+        $doc = $stream($output->fetch());
+
+        expect($doc['result']['coverage']['percent'])->toBe(95.0);
+        expect($doc['result']['coverage']['met'])->toBeFalse();
+        expect($doc['result']['coverage']['branches']['percent'])->toBe(72.5);
+        expect((float) $doc['result']['coverage']['branches']['required'])->toBe(80.0);
+        expect($doc['result']['coverage']['branches']['met'])->toBeFalse();
+        expect($doc['result']['actionable'])->toBe(1);
+    });
+
+    it('says a gate on branches could not be judged when none were recorded', function () use ($stream) {
+        $output = new BufferedOutput();
+        $formatter = new Agent($output);
+        $formatter->begin();
+        $formatter->end(new SuiteResult([]));
+        $formatter->covered(new CoverageVerdict(new Percentage(950, 1000), requiredBranches: 80.0));
+        $formatter->publish();
+        $doc = $stream($output->fetch());
+
+        expect($doc['result']['coverage']['branches']['percent'])->toBeNull();
+        expect($doc['result']['coverage']['branches']['met'])->toBeFalse();
+        expect($doc['result']['coverage']['met'])->toBeFalse();
+    });
+
     it('carries a missed coverage gate in the summary, and counts it as work left', function () use ($stream) {
         $output = new BufferedOutput();
         $formatter = new Agent($output);

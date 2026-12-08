@@ -44,23 +44,34 @@ final readonly class SourceFiles
      */
     public function unrecorded(array $hits, Exclusions $exclusions): array
     {
+        $kept = array_filter($this->neverRecorded($hits), static fn(string $file): bool => !$exclusions->leavesOut($file));
+        $unrecorded = array_values(array_unique(array_map($this->root->relative(...), $kept)));
+        sort($unrecorded);
+
+        return $unrecorded;
+    }
+
+    /**
+     * The paths of the files with no coverage recorded, those coverage
+     * leaves out among them.
+     *
+     * @param array<string, mixed> $hits the coverage recorded, by the path the engine gave
+     * @return list<string>
+     */
+    public function neverRecorded(array $hits): array
+    {
         $recorded = array_flip(array_map($this->root->relative(...), array_keys($hits)));
-        $unrecorded = [];
+        $never = [];
 
         foreach ($this->directories as $directory) {
             foreach ($this->filesUnder($directory) as $file) {
-                $name = $this->root->relative($file);
-
-                if (!isset($recorded[$name]) && !$exclusions->leavesOut($file)) {
-                    $unrecorded[] = $name;
+                if (!isset($recorded[$this->root->relative($file)])) {
+                    $never[] = $file;
                 }
             }
         }
 
-        $unrecorded = array_values(array_unique($unrecorded));
-        sort($unrecorded);
-
-        return $unrecorded;
+        return array_values(array_unique($never));
     }
 
     /**

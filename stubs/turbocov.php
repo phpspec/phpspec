@@ -33,6 +33,17 @@ function stop(): array {}
 function get_executable_lines(array $files): array {}
 
 /**
+ * @return array{lines: array<string, array<int, int>>, branches: array<string, array<string, list<int>>>} what stop() gives, and file => function => the places of the branches that ran since start()
+ */
+function stop_with_branches(): array {}
+
+/**
+ * @param list<string> $files
+ * @return array<string, array<string, list<array{int, int}>>> file => function => the first and last line of each of its branches
+ */
+function get_executable_branches(array $files): array {}
+
+/**
  * @return array{disabled_reason: string|null, collecting: bool}
  */
 function get_status(): array {}

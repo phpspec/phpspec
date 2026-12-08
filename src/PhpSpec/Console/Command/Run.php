@@ -163,7 +163,9 @@ final class Run extends Command implements InternalOptions
             ->addOption('coverage', null, Option::VALUE_NONE, 'Generate code coverage report')
             ->addOption('coverage-clover', null, Option::VALUE_REQUIRED, 'Generate Clover XML coverage report to file')
             ->addOption('coverage-html', null, Option::VALUE_REQUIRED, 'Generate HTML coverage report to directory')
+            ->addOption('coverage-branches', null, Option::VALUE_NONE, 'Report the branches that ran too, where the coverage engine records them')
             ->addOption('coverage-min', null, Option::VALUE_REQUIRED, 'Fail if coverage is below this percentage')
+            ->addOption('coverage-min-branches', null, Option::VALUE_REQUIRED, 'Fail if the branches that ran are below this percentage')
             ->addOption('coverage-json', null, Option::VALUE_REQUIRED, 'Generate JSON coverage report with per-example detail, for mutation testing tools')
             ->addOption('coverage-src', null, Option::VALUE_REQUIRED, 'Source directory to scope coverage reports to (overrides config src_path)')
             ->addOption('coverage-partial', null, Option::VALUE_REQUIRED, 'Dump raw coverage state to a file (internal, used by parallel workers)')
@@ -785,7 +787,7 @@ final class Run extends Command implements InternalOptions
 
         $reporter = new CoverageReporter($this->engines, Exclusions::of($this->config, new RealFilesystem(), (string) getcwd()));
 
-        return $reporter->start($this->tracedDirectories($input, $guard), perExample: $perExample) ?? $reporter;
+        return $reporter->start($this->tracedDirectories($input, $guard), perExample: $perExample, branches: $this->wantsBranches($input)) ?? $reporter;
     }
 
     /**
@@ -928,11 +930,20 @@ final class Run extends Command implements InternalOptions
     private function wantsCoverage(Input $input): bool
     {
         return $input->getOption('coverage')
+            || $this->wantsBranches($input)
             || $input->getOption('coverage-clover')
             || $input->getOption('coverage-html')
             || $input->getOption('coverage-json')
             || $input->getOption('coverage-partial')
             || $input->getOption('coverage-min') !== null;
+    }
+
+    /**
+     * Whether the run reports on branches, or is judged by them.
+     */
+    private function wantsBranches(Input $input): bool
+    {
+        return $input->getOption('coverage-branches') || $input->getOption('coverage-min-branches') !== null;
     }
 
     /**
@@ -1317,12 +1328,14 @@ final class Run extends Command implements InternalOptions
 
         return $reporter->report($output, new CoverageOptions(
             sources: $this->coverageSources($input),
-            showText: (bool) $input->getOption('coverage'),
+            showText: $input->getOption('coverage') || $input->getOption('coverage-branches'),
             cloverPath: $input->getOption('coverage-clover'),
             htmlPath: $input->getOption('coverage-html'),
             jsonPath: $input->getOption('coverage-json'),
             coverageMin: $input->getOption('coverage-min'),
             partialPath: $input->getOption('coverage-partial'),
+            branches: $this->wantsBranches($input),
+            coverageMinBranches: $input->getOption('coverage-min-branches'),
         ));
     }
 

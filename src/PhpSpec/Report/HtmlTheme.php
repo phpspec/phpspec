@@ -210,6 +210,7 @@ final class HtmlTheme
         font-size:.8rem;line-height:1.5}
         table.source td.ln{text-align:right;color:var(--ps-slate);width:3.5rem;user-select:none}
         table.source tr.hit{background:var(--ps-green-tint)}
+        table.source tr.partial{background:var(--ps-amber-tint)}
         table.source tr.miss{background:var(--ps-red-tint)}
         table.source pre{margin:0}
         a.back{font-family:var(--mono);font-size:.8rem;color:var(--ps-slate)}

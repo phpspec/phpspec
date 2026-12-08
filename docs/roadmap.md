@@ -57,6 +57,8 @@ PhpSpec is a fully-featured Spec BDD and Story BDD framework for PHP 8.3+. It su
 - HTML report with color-coded source views
 - Clover XML for CI integration
 - Minimum threshold enforcement (`--coverage-min`)
+- Branch coverage in every report, with its own threshold (`--coverage-branches`, `--coverage-min-branches`, recorded by turbocov)
+- Source files no test loaded counted as not covered, where turbocov can compile them
 
 #### AI-Powered Pair Programming
 - `pair` command: interactive AI pair programmer REPL

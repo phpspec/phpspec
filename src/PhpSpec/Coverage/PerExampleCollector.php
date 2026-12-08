@@ -53,13 +53,18 @@ final class PerExampleCollector
     /** @var bool whether the paused driver holds what ran since it was last collected */
     private bool $pending = false;
 
+    /** The branches the processes that handed over their state recorded */
+    private readonly Branches $handedOverBranches;
+
     /**
      * @param bool $crediting whether to keep which test ran each line, or only what ran
      */
     public function __construct(
         private readonly CoverageDriver $driver,
         private readonly bool $crediting = true,
-    ) {}
+    ) {
+        $this->handedOverBranches = new Branches();
+    }
 
     /**
      * Records the spec file that examples are about to run from.
@@ -203,6 +208,37 @@ final class PerExampleCollector
     }
 
     /**
+     * Counts the source files nothing was recorded of as code that did not
+     * run, when the driver's engine can tell what there is to run in a file
+     * no test loaded. The files are looked for only then.
+     */
+    public function accountFor(SourceFiles $sources): void
+    {
+        if ($this->driver instanceof CompilingDriver) {
+            $this->collected($this->driver->compile($sources->neverRecorded($this->getAggregate())));
+        }
+    }
+
+    /**
+     * The branches the driver recorded, with those of every process that
+     * handed over its state, or null when its engine records none.
+     */
+    public function branches(): ?Branches
+    {
+        $recorded = $this->driver instanceof BranchDriver ? $this->driver->branches() : null;
+
+        if ($recorded === null) {
+            return null;
+        }
+
+        $branches = new Branches();
+        $branches->merge($this->handedOverBranches);
+        $branches->merge($recorded);
+
+        return $branches;
+    }
+
+    /**
      * Builds the stable test identifier for the currently running example.
      *
      * @param string $title the example title
@@ -230,14 +266,17 @@ final class PerExampleCollector
      * names its tests by their place in the test list: a test's name, repeated
      * on every line it ran, would make the state many times the size.
      *
-     * @return array{tests: array<string, array{time: float, memory: int, spec_file: string}>, lines: array<string, array<int, string>>, aggregate: array<string, array<int, int>>}
+     * @return array{tests: array<string, array{time: float, memory: int, spec_file: string}>, lines: array<string, array<int, string>>, aggregate: array<string, array<int, int>>, branches?: array<string, array<string, array{string, string}>>}
      */
     public function toArray(): array
     {
+        $branches = $this->branches();
+
         return [
             'tests' => $this->tests,
             'lines' => array_map(static fn(array $lines): array => array_map(base64_encode(...), $lines), $this->lines),
             'aggregate' => $this->aggregate,
+            ...($branches === null || $branches->isEmpty() ? [] : ['branches' => $branches->toArray()]),
         ];
     }
 
@@ -247,10 +286,12 @@ final class PerExampleCollector
      * what the other process recorded is kept apart from this one's, to be
      * merged by what each of them compiled.
      *
-     * @param array{tests?: array<string, array{time: float, memory: int, spec_file: string}>, lines?: array<string, array<int, string>>, aggregate?: array<string, array<int, int>>} $state state produced by toArray()
+     * @param array{tests?: array<string, array{time: float, memory: int, spec_file: string}>, lines?: array<string, array<int, string>>, aggregate?: array<string, array<int, int>>, branches?: array<mixed>} $state state produced by toArray()
      */
     public function applyState(array $state): void
     {
+        $this->handedOverBranches->apply($state['branches'] ?? []);
+
         $numbers = [];
 
         foreach ($state['tests'] ?? [] as $testId => $test) {

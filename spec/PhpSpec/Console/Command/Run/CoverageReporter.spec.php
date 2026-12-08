@@ -1,6 +1,9 @@
 <?php
 
 use PhpSpec\Console\Command\Run\CoverageReporter;
+use PhpSpec\Coverage\BranchDriver;
+use PhpSpec\Coverage\Branches;
+use PhpSpec\Coverage\CompilingDriver;
 use PhpSpec\Coverage\CoverageAdapter;
 use PhpSpec\Coverage\CoverageDriver;
 use PhpSpec\Coverage\CoverageEngines;
@@ -44,6 +47,20 @@ describe(CoverageReporter::class, function () {
             expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class);
             expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov');
             expect($reporter->adapter())->toBeNull();
+        });
+
+        it('passes on how to start turbocov again recording branches, for a run that asked for them', function (PhpRuntime $php) {
+            allow($php->loaded(any()))->toReturnUsing(static fn(CoverageAdapter $adapter): bool => $adapter === CoverageAdapter::Turbocov);
+            allow($php->enabled(any()))->toReturnUsing(static fn(CoverageAdapter $adapter): bool => $adapter === CoverageAdapter::Turbocov);
+            allow($php->turbocovProblem())->toReturn(null);
+            allow($php->turbocovTakes(any()))->toReturn(true);
+            allow($php->turbocovCollects(any()))->toReturn(true);
+            allow($php->ini(any()))->toReturnUsing(static fn(string $name): string => $name === 'turbocov.branches' ? '0' : 'src');
+            $reporter = new CoverageReporter(new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']));
+
+            expect($reporter->start(['src'])?->restart)->toBeNull();
+            CoverageRegistry::reset();
+            expect($reporter->start(['src'], branches: true)?->restart)->toBe(['-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
         });
 
         it("activates the per-example registry with the engine's driver, asking the engine nothing yet", function (PhpRuntime $php) use ($runtime) {
@@ -139,6 +156,123 @@ describe(CoverageReporter::class, function () {
             expect($output->fetch())->not()->toContain('Excluded.php');
             expect($reporter->hits())->toHaveKey($excluded);
             expect($read)->toBe([dirname($fixture) . '/covered_probe.php']);
+        });
+
+        it('reports the branches the engine recorded beside the lines, for a run that asked for them', function (BranchDriver $driver, PhpRuntime $php, Filesystem $fs) {
+            $fixture = (string) realpath(__DIR__ . '/../../../Coverage/Driver/fixtures/covered_probe.php');
+            $excluded = dirname($fixture) . '/Excluded.php';
+            $branches = new Branches();
+            $branches->saw($fixture, 'covered_probe', [[3, 3], [3, 3], [3, 3]], [0, 1]);
+            $branches->saw($excluded, 'excluded', [[4, 4]], [0]);
+            $branches->saw('/elsewhere/vendor/Lib.php', 'lib', [[9, 9]], [0]);
+            allow($driver->start());
+            allow($driver->stop())->toReturn([$fixture => [3 => 1], $excluded => [4 => 1], '/elsewhere/vendor/Lib.php' => [9 => 1]]);
+            allow($driver->branches())->toReturn($branches);
+            $collector = new PerExampleCollector($driver);
+            $collector->beginSpec('spec/PhpSpec/Coverage/JsonReport.spec.php');
+            $collector->beginExample();
+            $collector->endExample('probes');
+            CoverageRegistry::activate($collector);
+            allow($fs->exists(any()))->toReturn(true);
+            allow($fs->read(any()))->toReturnUsing(static fn(string $path): string => (string) file_get_contents($path));
+            $reporter = new CoverageReporter(new CoverageEngines(null, $php, ''), new Exclusions(['Excluded.php'], $fs, dirname($fixture)));
+            $asked = new BufferedOutput();
+            $notAsked = new BufferedOutput();
+
+            $reporter->report($asked, new CoverageOptions(sources: [dirname($fixture)], showText: true, branches: true));
+            CoverageRegistry::activate($collector);
+            $reporter->report($notAsked, new CoverageOptions(sources: [dirname($fixture)], showText: true));
+
+            $text = $asked->fetch();
+            expect($text)->toContain('covered_probe.php ... 100.0% (1/1), branches  66.6% (2/3)');
+            expect($text)->toContain('Branches: 66.6% (2/3)');
+            expect($text)->not()->toContain('Excluded.php');
+            expect($notAsked->fetch())->not()->toContain('ranches');
+        });
+
+        it('reports the lines alone when the engine collecting records no branches', function (CoverageDriver $driver, PhpRuntime $php) {
+            $fixture = (string) realpath(__DIR__ . '/../../../Coverage/Driver/fixtures/covered_probe.php');
+            allow($php->loaded(any()))->toReturnUsing(static fn(CoverageAdapter $adapter): bool => $adapter === CoverageAdapter::Pcov);
+            allow($php->enabled(any()))->toReturnUsing(static fn(CoverageAdapter $adapter): bool => $adapter === CoverageAdapter::Pcov);
+            allow($php->traces(any()))->toReturn(true);
+            allow($driver->start());
+            allow($driver->stop())->toReturn([$fixture => [3 => 1]]);
+            $reporter = new CoverageReporter(new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']));
+            $output = new BufferedOutput();
+
+            expect($reporter->start([dirname($fixture)], branches: true))->toBeNull();
+            $collector = new PerExampleCollector($driver);
+            $collector->beginSpec('spec/PhpSpec/Coverage/JsonReport.spec.php');
+            $collector->beginExample();
+            $collector->endExample('probes');
+            CoverageRegistry::activate($collector);
+            $verdict = $reporter->report($output, new CoverageOptions(sources: [dirname($fixture)], showText: true, branches: true));
+
+            $text = $output->fetch();
+            expect($verdict->percentage->value())->toBe(100.0);
+            expect($verdict->branches)->toBeNull();
+            expect($text)->toContain('Total: 100.0% (1/1)');
+            expect($text)->not()->toContain('ranches');
+        });
+
+        it('judges the branches against their own minimum, and cannot when none were recorded', function (BranchDriver $driver, CoverageDriver $linesOnly) {
+            $fixture = (string) realpath(__DIR__ . '/../../../Coverage/Driver/fixtures/covered_probe.php');
+            $branches = new Branches();
+            $branches->saw($fixture, 'covered_probe', [[3, 3], [3, 3], [3, 3], [3, 3]], [0, 1, 2]);
+            $collecting = function (CoverageDriver $driver) use ($fixture): void {
+                allow($driver->start());
+                allow($driver->stop())->toReturn([$fixture => [3 => 1]]);
+                $collector = new PerExampleCollector($driver);
+                $collector->beginSpec('spec/PhpSpec/Coverage/JsonReport.spec.php');
+                $collector->beginExample();
+                $collector->endExample('probes');
+                CoverageRegistry::activate($collector);
+            };
+            allow($driver->branches())->toReturn($branches);
+            $judged = function (string $minimum) use ($fixture): array {
+                $output = new BufferedOutput();
+                $verdict = $this->reporter->report($output, new CoverageOptions(sources: [dirname($fixture)], branches: true, coverageMinBranches: $minimum));
+
+                return [$verdict->met(), trim($output->fetch())];
+            };
+
+            $collecting($driver);
+            expect($judged('75'))->toBe([true, 'Branch coverage 75.0% meets the required 75.0%']);
+            $collecting($driver);
+            expect($judged('75.1'))->toBe([false, 'Branch coverage 75.0% is below the required 75.1%']);
+            $collecting($linesOnly);
+            expect($judged('75'))->toBe([false, 'Cannot enforce --coverage-min-branches=75: no branches were recorded.']);
+        });
+
+        it('counts a source file no test loaded as not covered, when the engine can tell what there is to run in it', function (CompilingDriver $driver) {
+            $dir = realpath(sys_get_temp_dir()) . '/phpspec_never_loaded_' . bin2hex(random_bytes(8));
+            mkdir($dir);
+            file_put_contents($dir . '/Gate.php', "<?php\n\nreturn 'gate';\n");
+            file_put_contents($dir . '/Bell.php', "<?php\n\nreturn 'bell';\n");
+            allow($driver->start());
+            allow($driver->stop())->toReturn([$dir . '/Gate.php' => [3 => 1]]);
+            allow($driver->compile([$dir . '/Bell.php']))->toReturn([$dir . '/Bell.php' => [3 => -1]]);
+            $collector = new PerExampleCollector($driver);
+            $collector->beginSpec('spec/PhpSpec/Coverage/JsonReport.spec.php');
+            $collector->beginExample();
+            $collector->endExample('probes');
+            CoverageRegistry::activate($collector);
+            $output = new BufferedOutput();
+
+            try {
+                $verdict = $this->reporter->report($output, new CoverageOptions(sources: [$dir], showText: true, coverageMin: '50'));
+            } finally {
+                unlink($dir . '/Gate.php');
+                unlink($dir . '/Bell.php');
+                rmdir($dir);
+            }
+
+            $text = $output->fetch();
+            expect($text)->toContain('Bell.php ...   0.0% (0/1)');
+            expect($text)->toContain('Total: 50.0% (1/2)');
+            expect($text)->toContain('Code coverage 50.0% meets the required 50.0%');
+            expect($verdict->unrecorded)->toBe([]);
+            expect($this->reporter->hits())->toHaveKey($dir . '/Bell.php');
         });
 
         it('renders the requested reports from a per-example collection', function (CoverageDriver $driver) {

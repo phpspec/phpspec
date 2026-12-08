@@ -15,6 +15,8 @@
 namespace PhpSpec\Console\Command\Run;
 
 use DOMException;
+use PhpSpec\Coverage\BranchCounts;
+use PhpSpec\Coverage\Branches;
 use PhpSpec\Coverage\CloverReport;
 use PhpSpec\Coverage\CoverageAdapter;
 use PhpSpec\Coverage\CoverageData;
@@ -92,11 +94,12 @@ final class CoverageReporter
      *
      * @param list<string> $traced the directories the run reports on
      * @param bool $perExample whether to credit each line to the example that ran it
+     * @param bool $branches whether the run reports branches
      * @return CoverageRefusal|null null once collection started, or why it could not
      */
-    public function start(array $traced, bool $perExample = false): ?CoverageRefusal
+    public function start(array $traced, bool $perExample = false, bool $branches = false): ?CoverageRefusal
     {
-        $adapter = $this->engines->inThisProcess($traced);
+        $adapter = $this->engines->inThisProcess($traced, $branches);
 
         if ($adapter instanceof CoverageRefusal) {
             return $adapter;
@@ -143,34 +146,52 @@ final class CoverageReporter
             return null;
         }
 
+        $collector->accountFor($this->sourceFiles($options->sources));
+
         // Kept unfiltered and absolute: the reports want the source
         // directory's view, guard wants the project's, and guard bounds the
         // paths itself.
         $this->hits = $collector->getAggregate();
-        $covData = $this->reported($options->sources);
+        $covData = $this->reported($this->hits, $options->sources);
+        $branches = $options->branches ? $collector->branches() : null;
 
         if ($options->jsonPath !== null) {
-            $this->renderJson($output, $collector, $options->sources, $options->jsonPath);
+            $this->renderJson($output, $collector, $options->sources, $options->jsonPath, $branches);
         }
 
-        return $this->renderReports($output, $covData, $options);
+        return $this->renderReports(
+            $output,
+            $covData,
+            $options,
+            $branches === null ? null : new BranchCounts(array_intersect_key($this->reported($branches->byLine(), $options->sources), $covData)),
+        );
     }
 
     /**
-     * The hits the reports cover: the source directories', without what
-     * coverage leaves out, named as {@see CoverageData::filterData()} names
-     * them. Narrowed first, so no file outside them is read for what it
-     * leaves out.
+     * What the reports cover of what was recorded by line, hits or branches:
+     * the source directories', without what coverage leaves out, named as
+     * {@see CoverageData::filterData()} names them. Narrowed first, so no
+     * file outside them is read for what it leaves out.
      *
+     * @template T
+     * @param array<string, array<int, T>> $recorded line values by line, by absolute path
      * @param list<string> $sources
-     * @return array<string, array<int, int>>
+     * @return array<string, array<int, T>>
      */
-    private function reported(array $sources): array
+    private function reported(array $recorded, array $sources): array
     {
         $roots = array_map(ProjectRoot::at(...), $sources);
-        $inSource = array_filter($this->hits, static fn(string $file): bool => array_filter($roots, static fn(ProjectRoot $root): bool => $root->holds($file)) !== [], ARRAY_FILTER_USE_KEY);
+        $inSources = array_filter($recorded, static fn(string $file): bool => array_filter($roots, static fn(ProjectRoot $root): bool => $root->holds($file)) !== [], ARRAY_FILTER_USE_KEY);
 
-        return CoverageData::filterData($this->exclusions->appliedTo($inSource), ...$sources);
+        return CoverageData::filterData($this->exclusions->appliedTo($inSources), ...$sources);
+    }
+
+    /**
+     * @param list<string> $sources
+     */
+    private function sourceFiles(array $sources): SourceFiles
+    {
+        return new SourceFiles(new RealFilesystem(), array_map(static fn(string $source): string => realpath($source) ?: $source, $sources), ProjectRoot::here());
     }
 
     /**
@@ -228,8 +249,9 @@ final class CoverageReporter
      * @param PerExampleCollector $collector the collector holding per-example coverage
      * @param list<string> $sources the source directories to scope the report to
      * @param string $jsonPath the file path to write the JSON report to
+     * @param Branches|null $branches the branches the engine recorded, for a run that reports them
      */
-    private function renderJson(Output $output, PerExampleCollector $collector, array $sources, string $jsonPath): void
+    private function renderJson(Output $output, PerExampleCollector $collector, array $sources, string $jsonPath, ?Branches $branches): void
     {
         $projectRoot = getcwd();
 
@@ -237,6 +259,7 @@ final class CoverageReporter
             $collector,
             array_map(static fn(string $source): string => realpath($source) ?: $source, $sources),
             $projectRoot !== false ? $projectRoot : '.',
+            $branches,
         );
         (new JsonReport())->render($report['tests'], $report['sources'], $jsonPath);
 
@@ -250,22 +273,23 @@ final class CoverageReporter
      * @param Output $output the console output
      * @param array<string, array<int, int>> $covData filtered coverage data, relative file paths mapped to line hits
      * @param CoverageOptions $options the requested reports and their destinations
+     * @param BranchCounts|null $branches the branches of the files reported that ran, for a run that reports them
      * @return CoverageVerdict what the run covered, and whether that was enough
      * @throws DOMException
      */
-    private function renderReports(Output $output, array $covData, CoverageOptions $options): CoverageVerdict
+    private function renderReports(Output $output, array $covData, CoverageOptions $options, ?BranchCounts $branches): CoverageVerdict
     {
         if ($options->showText) {
-            (new TextReport())->render($covData, $output);
+            (new TextReport())->render($covData, $output, $branches);
         }
 
         if ($options->cloverPath !== null) {
-            (new CloverReport())->render($covData, $options->cloverPath);
+            (new CloverReport())->render($covData, $options->cloverPath, $branches);
             $output->writeln("  Clover report: {$options->cloverPath}");
         }
 
         if ($options->htmlPath !== null) {
-            (new HtmlReport($options->sources))->render($covData, $options->htmlPath);
+            (new HtmlReport($options->sources))->render($covData, $options->htmlPath, $branches);
             $output->writeln("  HTML report: {$options->htmlPath}/index.html");
         }
 
@@ -278,34 +302,60 @@ final class CoverageReporter
             $totalExecutable += $counts['executable'];
         }
 
-        if ($options->coverageMin === null) {
-            return new CoverageVerdict(new Percentage($totalCovered, $totalExecutable));
-        }
-
+        $judged = $options->coverageMin !== null || $options->coverageMinBranches !== null;
         $verdict = new CoverageVerdict(
             new Percentage($totalCovered, $totalExecutable),
-            (float) $options->coverageMin,
-            (new SourceFiles(new RealFilesystem(), array_map(static fn(string $source): string => realpath($source) ?: $source, $options->sources), ProjectRoot::here()))->unrecorded($this->hits, $this->exclusions),
+            $options->coverageMin === null ? null : (float) $options->coverageMin,
+            $judged ? $this->sourceFiles($options->sources)->unrecorded($this->hits, $this->exclusions) : [],
+            $branches?->total(),
+            $options->coverageMinBranches === null ? null : (float) $options->coverageMinBranches,
         );
-        $this->printJudgement($output, $verdict, $options->coverageMin);
+
+        if ($verdict->unrecorded !== []) {
+            $this->printWhatIsMissing($output, $verdict, $options);
+
+            return $verdict;
+        }
+
+        if ($options->coverageMin !== null) {
+            $this->printJudgementOfLines($output, $verdict);
+        }
+
+        if ($options->coverageMinBranches !== null) {
+            $this->printJudgementOfBranches($output, $verdict, $options->coverageMinBranches);
+        }
 
         return $verdict;
     }
 
-    private function printJudgement(Output $output, CoverageVerdict $verdict, string $required): void
+    private function printWhatIsMissing(Output $output, CoverageVerdict $verdict, CoverageOptions $options): void
     {
-        if ($verdict->unrecorded !== []) {
-            $output->writeln(sprintf('<fg=red>Cannot enforce --coverage-min=%s: coverage is incomplete.</>', $required));
+        foreach (array_filter(['--coverage-min' => $options->coverageMin, '--coverage-min-branches' => $options->coverageMinBranches], is_string(...)) as $option => $required) {
+            $output->writeln(sprintf('<fg=red>Cannot enforce %s=%s: coverage is incomplete.</>', $option, $required));
+        }
 
-            foreach ($verdict->unrecorded as $file) {
-                $output->writeln(sprintf('<fg=red>No coverage was recorded for %s during an example or scenario.</>', $file));
-            }
+        foreach ($verdict->unrecorded as $file) {
+            $output->writeln(sprintf('<fg=red>No coverage was recorded for %s during an example or scenario.</>', $file));
+        }
+    }
+
+    private function printJudgementOfLines(Output $output, CoverageVerdict $verdict): void
+    {
+        $output->writeln($verdict->linesMet()
+            ? sprintf('<fg=green>Code coverage %s%% meets the required %s%%</>', $verdict->shown(), $verdict->shownRequired())
+            : sprintf('<fg=red>Code coverage %s%% is below the required %s%%</>', $verdict->shown(), $verdict->shownRequired()));
+    }
+
+    private function printJudgementOfBranches(Output $output, CoverageVerdict $verdict, string $required): void
+    {
+        if ($verdict->branches === null) {
+            $output->writeln(sprintf('<fg=red>Cannot enforce --coverage-min-branches=%s: no branches were recorded.</>', $required));
 
             return;
         }
 
-        $output->writeln($verdict->met()
-            ? sprintf('<fg=green>Code coverage %s%% meets the required %s%%</>', $verdict->shown(), $verdict->shownRequired())
-            : sprintf('<fg=red>Code coverage %s%% is below the required %s%%</>', $verdict->shown(), $verdict->shownRequired()));
+        $output->writeln($verdict->branchesMet()
+            ? sprintf('<fg=green>Branch coverage %s%% meets the required %s%%</>', $verdict->shownBranches(), $verdict->shownRequiredBranches())
+            : sprintf('<fg=red>Branch coverage %s%% is below the required %s%%</>', $verdict->shownBranches(), $verdict->shownRequiredBranches()));
     }
 }
