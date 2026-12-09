@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [9.1.0]
+
 ### Added
  - Extensions with settings: an `Extension` claims a key under `extensions:` and registers its parts through a `Registrar`
  - Parameter resolvers: hand closure parameters something other than a double
