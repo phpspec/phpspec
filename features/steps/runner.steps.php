@@ -312,6 +312,18 @@ when('I run phpspec run under PCOV with coverage options {string}', function (st
     _phpspec_exec_subprocess($this, 'run ' . $options, engine: 'pcov');
 });
 
+given('turbocov records branches', function () {
+    if (ini_get('turbocov.branches') === false) {
+        skip('turbocov with branch mode is not available');
+    }
+});
+
+given('turbocov compiles a file without running it', function () {
+    if (!function_exists('turbocov\\compile_file')) {
+        skip('turbocov that compiles a file without running it is not available');
+    }
+});
+
 when('I run phpspec run under turbocov with coverage options {string}', function (string $options) {
     if (!extension_loaded('turbocov')) {
         skip('turbocov is not available');

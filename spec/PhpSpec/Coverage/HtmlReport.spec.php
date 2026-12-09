@@ -1,5 +1,6 @@
 <?php
 
+use PhpSpec\Coverage\BranchCounts;
 use PhpSpec\Coverage\HtmlReport;
 
 describe(HtmlReport::class, function () {
@@ -53,6 +54,44 @@ describe(HtmlReport::class, function () {
         expect($page)->toContain('<tr class="hit">');
         expect($page)->toContain('<tr class="miss">');
         expect($page)->toContain('Back to index');
+    });
+
+    it('shows the branches of each file that ran, and of all, when it is given them', function () {
+        $report = new HtmlReport();
+
+        $report->render(
+            ['PhpSpec/Loader.php' => [17 => 1, 18 => -1], 'PhpSpec/Runner.php' => [17 => 1]],
+            $this->dir,
+            new BranchCounts(['PhpSpec/Loader.php' => [17 => [3, 4], 18 => [0, 1]]]),
+        );
+
+        $index = (string) file_get_contents($this->dir . '/index.html');
+        expect($index)->toContain('<th>Branches</th>');
+        expect($index)->toContain('<td class="num">3/5</td>');
+        expect($index)->toContain('<td class="num">60.0%</td>');
+        expect($index)->toContain('<td class="num">0/0</td>');
+        expect($index)->toContain('3/5 branches');
+        expect((string) file_get_contents($this->dir . '/PhpSpec_Loader.php.html'))->toContain('3/5 branches');
+    });
+
+    it('marks a line that ran and holds a branch that did not, and says how many', function () {
+        $report = new HtmlReport();
+
+        $report->render(['PhpSpec/Loader.php' => [17 => 1, 18 => -1, 19 => 1]], $this->dir, new BranchCounts(['PhpSpec/Loader.php' => [17 => [3, 4], 18 => [0, 1], 19 => [2, 2]]]));
+
+        $page = (string) file_get_contents($this->dir . '/PhpSpec_Loader.php.html');
+        expect($page)->toContain('<tr class="hit partial" title="1 of 4 branches did not run"><td class="ln">17</td>');
+        expect($page)->toContain('<tr class="miss"><td class="ln">18</td>');
+        expect($page)->toContain('<tr class="hit"><td class="ln">19</td>');
+    });
+
+    it('says nothing of branches when it is given none', function () {
+        $report = new HtmlReport();
+
+        $report->render(['PhpSpec/Loader.php' => [17 => 1]], $this->dir);
+
+        expect((string) file_get_contents($this->dir . '/index.html'))->not()->toContain('ranches');
+        expect((string) file_get_contents($this->dir . '/PhpSpec_Loader.php.html'))->not()->toContain('ranches');
     });
 
     it('reads each file\'s source from below the directories it reports on', function () {

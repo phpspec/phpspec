@@ -1,7 +1,13 @@
 <?php
 
+use PhpSpec\Coverage\BranchDriver;
+use PhpSpec\Coverage\Branches;
+use PhpSpec\Coverage\CompilingDriver;
 use PhpSpec\Coverage\CoverageDriver;
 use PhpSpec\Coverage\PerExampleCollector;
+use PhpSpec\Coverage\SourceFiles;
+use PhpSpec\Filesystem;
+use PhpSpec\ProjectRoot;
 
 describe(PerExampleCollector::class, function () {
 
@@ -205,6 +211,61 @@ describe(PerExampleCollector::class, function () {
         $collector->applyState(['tests' => ['spec/A.spec.php::test 256' => $tests['spec/A.spec.php::test 256']], 'lines' => ['/project/src/A.php' => [7 => base64_encode(pack('V*', 0))]], 'aggregate' => []]);
 
         expect($collector->linesOf('/project/src/A.php')[7])->toBe(['spec/A.spec.php::test 0', 'spec/A.spec.php::test 1', 'spec/A.spec.php::test 256']);
+    });
+
+    it('tells the branches its driver recorded, with those another process hands over', function (BranchDriver $driver, BranchDriver $workerDriver) {
+        $own = new Branches();
+        $own->saw('/project/src/Gate.php', 'Gate::answer', [[9, 9], [9, 9]], [0]);
+        $theirs = new Branches();
+        $theirs->saw('/project/src/Gate.php', 'Gate::answer', [[9, 9], [9, 9]], [1]);
+        allow($driver->branches())->toReturn($own);
+        allow($workerDriver->branches())->toReturn($theirs);
+        $collector = new PerExampleCollector($driver);
+
+        $collector->applyState(json_decode((string) json_encode((new PerExampleCollector($workerDriver))->toArray()), true));
+
+        expect($collector->branches()?->byLine())->toBe(['/project/src/Gate.php' => [9 => [2, 2]]]);
+    });
+
+    it('has no branches to tell of, nor to hand over, when its driver records lines only', function (CoverageDriver $driver) {
+        $collector = new PerExampleCollector($driver);
+
+        expect($collector->branches())->toBeNull();
+        expect(array_keys($collector->toArray()))->toBe(['tests', 'lines', 'aggregate']);
+    });
+
+    it('has none either when its driver could record branches and its engine is not recording them', function (BranchDriver $driver) {
+        allow($driver->branches())->toReturn(null);
+
+        expect((new PerExampleCollector($driver))->branches())->toBeNull();
+    });
+
+    it('counts the source files nothing was recorded of as code that did not run, when its driver can tell what there is to run in them', function (CompilingDriver $driver, Filesystem $fs) {
+        allow($driver->start());
+        allow($driver->stop())->toReturn(['/app/src/Gate.php' => [9 => 1]]);
+        allow($driver->compile(['/app/src/Bell.php']))->toReturn(['/app/src/Bell.php' => [9 => -1, 10 => -1]]);
+        allow($fs->isDir(any()))->toReturnUsing(static fn(string $path): bool => $path === '/app/src');
+        allow($fs->scandir('/app/src'))->toReturn(['.', '..', 'Gate.php', 'Bell.php']);
+        $collector = new PerExampleCollector($driver);
+        $collector->beginSpec('spec/Gate.spec.php');
+        $collector->beginExample();
+        $collector->endExample('opens');
+
+        $collector->accountFor(new SourceFiles($fs, ['/app/src'], ProjectRoot::at('/app')));
+
+        expect($collector->getAggregate())->toBe(['/app/src/Gate.php' => [9 => 1], '/app/src/Bell.php' => [9 => -1, 10 => -1]]);
+        expect($collector->coveredFiles())->toBe(['/app/src/Gate.php']);
+    });
+
+    it('looks for no such file when its driver cannot', function (CoverageDriver $driver, Filesystem $fs) {
+        allow($fs->isDir(any()))->toReturnUsing(static function (): never {
+            throw new LogicException('The source directories were read.');
+        });
+        $collector = new PerExampleCollector($driver);
+
+        $collector->accountFor(new SourceFiles($fs, ['/app/src'], ProjectRoot::at('/app')));
+
+        expect($collector->getAggregate())->toBe([]);
     });
 
     it('exports its state and merges state from another collector', function (CoverageDriver $driver, CoverageDriver $otherDriver) {

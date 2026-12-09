@@ -64,6 +64,30 @@ final class ChildPhp
     }
 
     /**
+     * What a piece of code prints in a child php set up as this one, given
+     * the input it reads, or null when the php cannot be started. Its errors
+     * are shown nowhere.
+     */
+    public function printedBy(string $code, string $input = ''): ?string
+    {
+        $process = proc_open([PHP_BINARY, ...$this->options(), '-d', 'display_errors=0', '-d', 'log_errors=0', '-r', $code], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+
+        if (!is_resource($process)) {
+            return null;
+        }
+
+        fwrite($pipes[0], $input);
+        fclose($pipes[0]);
+        $printed = (string) stream_get_contents($pipes[1]);
+        stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($process);
+
+        return $printed;
+    }
+
+    /**
      * How a php started afresh on the same binary is set up, asked of one, or
      * null when it cannot be asked.
      */

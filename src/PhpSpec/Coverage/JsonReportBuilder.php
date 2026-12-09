@@ -43,13 +43,14 @@ final class JsonReportBuilder
      * @param PerExampleCollector $collector the collector holding per-example coverage
      * @param list<string> $sources absolute paths to the source directories to include
      * @param string $projectRoot absolute path to the project root used to relativize paths
-     * @return array{tests: array<string, array{time: float, memory: int, spec_file: string, spec_checksum: string}>, sources: \Generator<string, array{checksum: string, lines: array<int, list<string>>, executable: list<int>, methods: array<string, array{start: int, end: int}>}>}
+     * @param Branches|null $branches the branches the engine recorded, or null for a report of lines alone
+     * @return array{tests: array<string, array{time: float, memory: int, spec_file: string, spec_checksum: string}>, sources: \Generator<string, array{checksum: string, lines: array<int, list<string>>, executable: list<int>, methods: array<string, array{start: int, end: int}>, branches?: array<int, array{covered: int, total: int}>}>}
      */
-    public function build(PerExampleCollector $collector, array $sources, string $projectRoot): array
+    public function build(PerExampleCollector $collector, array $sources, string $projectRoot, ?Branches $branches = null): array
     {
         return [
             'tests' => $this->buildTests($collector->getTests()),
-            'sources' => $this->buildSources($collector, $sources, $projectRoot),
+            'sources' => $this->buildSources($collector, $sources, $projectRoot, $branches?->byLine()),
         ];
     }
 
@@ -102,9 +103,10 @@ final class JsonReportBuilder
      * @param PerExampleCollector $collector the collector holding per-example coverage
      * @param list<string> $sources absolute paths to the source directories to include
      * @param string $projectRoot absolute path to the project root used to relativize paths
-     * @return \Generator<string, array{checksum: string, lines: array<int, list<string>>, executable: list<int>, methods: array<string, array{start: int, end: int}>}>
+     * @param array<string, array<int, array{int, int}>>|null $branches how many of the branches that start on each line of each file ran, of how many, or null for a report of lines alone
+     * @return \Generator<string, array{checksum: string, lines: array<int, list<string>>, executable: list<int>, methods: array<string, array{start: int, end: int}>, branches?: array<int, array{covered: int, total: int}>}>
      */
-    private function buildSources(PerExampleCollector $collector, array $sources, string $projectRoot): \Generator
+    private function buildSources(PerExampleCollector $collector, array $sources, string $projectRoot, ?array $branches): \Generator
     {
         $sourceRoots = array_map(ProjectRoot::at(...), $sources);
         $root = ProjectRoot::at($projectRoot);
@@ -141,6 +143,10 @@ final class JsonReportBuilder
                 // change to a method and the tests to re-run are the ones that
                 // covered it.
                 'methods' => $this->spansLeft($file, Members::in($source)->spans()),
+                ...($branches === null ? [] : ['branches' => array_map(
+                    static fn(array $ranOf): array => ['covered' => $ranOf[0], 'total' => $ranOf[1]],
+                    $this->kept($file, $branches[$file] ?? []),
+                )]),
             ];
         }
     }

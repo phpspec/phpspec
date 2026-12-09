@@ -130,10 +130,16 @@ jobs:
                   php-version: '8.5'
                   extensions: mbstring, sockets
                   coverage: none
-                  tools: pie
 
             - name: Install turbocov
-              run: sudo pie install shipmonk/turbocov:^0.1
+              run: |
+                  git clone --depth 1 --branch branch-mode https://github.com/MarcelloDuarte/turbocov.git "$RUNNER_TEMP/turbocov"
+                  cd "$RUNNER_TEMP/turbocov"
+                  phpize
+                  ./configure --enable-turbocov
+                  make -j"$(nproc)"
+                  sudo make install
+                  echo "extension=turbocov" | sudo tee "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/turbocov.ini"
 
             - name: Install dependencies
               run: composer update --no-progress
@@ -142,10 +148,10 @@ jobs:
               run: php bin/phpspec run features/
 
             - name: Run the driver's spec against the extension
-              run: php -d turbocov.collect_paths=src bin/phpspec run spec/PhpSpec/Coverage/Driver/TurbocovDriver.spec.php
+              run: php -d turbocov.collect_paths=src -d turbocov.branches=1 bin/phpspec run spec/PhpSpec/Coverage/Driver/TurbocovDriver.spec.php
 
             - name: Check coverage
-              run: php bin/phpspec run --coverage-min=90 -f dot
+              run: php bin/phpspec run --coverage-min=90 --coverage-min-branches=80 -f dot
 
     publish-phar:
         runs-on: ubuntu-latest

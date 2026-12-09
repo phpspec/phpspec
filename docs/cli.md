@@ -378,8 +378,9 @@ vendor/bin/phpspec run --order random --seed 42          # Reproducible random o
 A value an option cannot take stops the run before anything runs, naming the
 option and what it takes: an `--order` other than `default` or `random`, a
 `--seed` that is not a whole number or that comes with `--order default`, a
-`--profile` or `--parallel` count below 1, a `--coverage-min` outside 0 to 100,
-and an empty `--filter`, `--out` or coverage path.
+`--profile` or `--parallel` count below 1, a `--coverage-min` or
+`--coverage-min-branches` outside 0 to 100, and an empty `--filter`, `--out` or
+coverage path.
 
 Matching is a case-insensitive substring test, not a pattern. When a spec file's
 path matches, every example in it runs; otherwise only the examples whose title
@@ -577,18 +578,22 @@ printf 'y\n' | SHELL_INTERACTIVE=1 vendor/bin/phpspec run   # answer the first q
 | Option | Description |
 |---|---|
 | `--coverage` | Show text coverage report in terminal |
+| `--coverage-branches` | Report the branches that ran too, in the text report and in every other report asked for, where the engine records them |
 | `--coverage-html=DIR` | Generate HTML coverage report in the specified directory |
 | `--coverage-clover=FILE` | Generate Clover XML coverage report |
 | `--coverage-json=FILE` | Generate JSON coverage report with per-example detail |
 | `--coverage-src=DIR` | Source directory to scope coverage reports to, instead of every directory the project's classes are in |
 | `--coverage-min=PCT` | Fail if coverage is below the threshold (0-100) |
+| `--coverage-min-branches=PCT` | Fail if the branches that ran are below the threshold (0-100) |
 
 ```bash
 vendor/bin/phpspec run --coverage                       # Text report
+vendor/bin/phpspec run --coverage-branches              # Text report, with branches
 vendor/bin/phpspec run --coverage-html coverage/        # HTML report
 vendor/bin/phpspec run --coverage-clover clover.xml     # Clover XML
 vendor/bin/phpspec run --coverage-json coverage.json    # JSON report (per-example detail)
 vendor/bin/phpspec run --coverage-min 90                # Fail below 90%
+vendor/bin/phpspec run --coverage-min-branches 80       # Fail below 80% of the branches
 vendor/bin/phpspec run --coverage --coverage-src lib    # Scope the report to lib/
 ```
 
@@ -619,10 +624,15 @@ another. A line one worker ran is covered. A line nobody ran is not counted
 when a worker left it out of a function, method, closure or hook it otherwise
 recorded.
 
-The engines report only the files coverage was recorded for, so a PHP file
-under the source directory with none recorded during an example or scenario is
-missing from the count rather than counted as uncovered. `--coverage-min`
-therefore judges a run only when coverage was recorded for every such file,
+A PHP file under the source directory that no example or scenario loaded has
+no coverage recorded. turbocov can compile such a file without running it
+(`turbocov\compile_file()`), and the run then counts its lines, and its
+branches, as not covered, in every report. Parallel workers leave these files
+to the run, which has them compiled once, by a PHP of their own. Under PCOV,
+Xdebug or a turbocov without that function, and for a file that does not
+compile, the file is missing from the count rather than counted as uncovered,
+and the text, Clover and HTML reports leave it out. `--coverage-min` judges a
+run only when coverage was recorded for every file under the source directory,
 except those coverage leaves out (see below); otherwise it names each file it
 is missing and fails:
 
@@ -630,8 +640,6 @@ is missing and fails:
 Cannot enforce --coverage-min=100: coverage is incomplete.
 No coverage was recorded for src/Untested.php during an example or scenario.
 ```
-
-The text, Clover and HTML reports cover only the files the run loaded.
 
 Xdebug does not report a property hook that never runs: such a hook counts
 neither as covered nor as uncovered. PCOV reports no property hook at all, and
@@ -643,6 +651,50 @@ written to, one at least, so it reads below the threshold exactly when it is:
 
 ```
 Code coverage 66.6% is below the required 66.7%
+```
+
+#### Branches
+
+A line can run without every path through it running: `return $open ? 'open'
+: 'shut';` is one line and four branches. A branch is a stretch of code that
+runs from its first line to its last once entered: the body of an `if`, each
+arm of a `match`, each operand of `||` and `??`. `--coverage-branches` adds
+them to the text report, for each file and in all:
+
+```
+Code Coverage Report:
+  App/Gate.php ... 100.0% (1/1), branches  75.0% (3/4)
+
+  Total: 100.0% (1/1)
+  Branches: 75.0% (3/4)
+```
+
+Branches are recorded by turbocov started with `turbocov.branches=1`, which
+phpspec does for a run that asks for them, as it does for
+`turbocov.collect_paths`; parallel workers record them as the run does. Under
+PCOV, Xdebug or a turbocov with no such setting, the run reports the lines
+alone. A branch counts as covered as a line does, and is left out when it
+starts on a line coverage leaves out.
+
+The other reports asked for in the same run carry the branches too:
+
+- Clover counts them as `conditionals` and `coveredconditionals`, in the
+  metrics of each file and of the project.
+- HTML adds them to the index and to each file's page, where a line that ran
+  and holds a branch that did not is amber and says how many did not.
+- JSON gives each source its `branches`, by the line each starts on.
+- The [agent format](agent.md) carries them in the `coverage` of its summary.
+
+`--coverage-min` judges lines. `--coverage-min-branches` judges branches the
+same way, a run missing the coverage of a source file included, and fails a
+run whose engine recorded none:
+
+```
+Branch coverage 75.0% is below the required 80.0%
+```
+
+```
+Cannot enforce --coverage-min-branches=80: no branches were recorded.
 ```
 
 #### Excluding code from coverage
@@ -747,6 +799,9 @@ there comes with a new version number.
   absent. The key is the bare method name, except when two classes in the same
   file declare it, in which case that name is fully qualified
   (`App\Card::pay`) so a lookup finds nothing rather than the wrong range.
+- **`branches`**, present in a run that reports [branches](#branches), gives
+  for each line a branch starts on how many of the branches that start there
+  ran, of how many: `"branches": {"9": {"covered": 3, "total": 4}}`.
 
 ## Exit Codes
 
@@ -759,7 +814,8 @@ exits `1` when:
 - a path does not exist, or a narrowed run selects nothing: a `--filter`,
   `--tags`, path or `file:LINE` that reaches no example;
 - an option, or the value given to one, is not one it takes;
-- coverage was asked for and cannot be collected, or is below `--coverage-min`;
+- coverage was asked for and cannot be collected, or is below `--coverage-min`
+  or `--coverage-min-branches`;
 - [guard](guard.md) finds untested logic, or is on and cannot judge the run;
 - `--accept-offers` could not apply an offer;
 - a focus (`fit`, `fdescribe`, `fcontext`) left examples out of a run with no

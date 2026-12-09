@@ -22,7 +22,7 @@ describe(CoverageAdapter::class, function () {
     it('names the settings that say what its engine records, which a child takes from the process starting it', function () {
         expect(CoverageAdapter::Pcov->inherited())->toBe(['pcov.directory', 'pcov.exclude']);
         expect(CoverageAdapter::Xdebug->inherited())->toBe([]);
-        expect(CoverageAdapter::Turbocov->inherited())->toBe(['turbocov.collect_paths', 'turbocov.exclude_paths', 'turbocov.exclude_pattern']);
+        expect(CoverageAdapter::Turbocov->inherited())->toBe(['turbocov.collect_paths', 'turbocov.exclude_paths', 'turbocov.exclude_pattern', 'turbocov.branches']);
     });
 
     it('says what a run that wanted coverage needs when its engine cannot collect', function () {

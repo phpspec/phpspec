@@ -38,6 +38,20 @@ describe(SourceFiles::class, function () {
         expect($unrecorded)->toBe(['src/Reports/Monthly.php', 'src/Untested.php']);
     });
 
+    it('gives the paths of the PHP files with no coverage recorded, those coverage leaves out among them', function (Filesystem $fs) use ($tree, $class) {
+        $tree($fs, [
+            '/app/src/Greeter.php' => $class('Greeter'),
+            '/app/src/Untested.php' => $class('Untested'),
+            '/app/src/Reports/Pricing.php' => "<?php\nnamespace App;\ninterface Pricing\n{\n    public function price(): int;\n}\n",
+            '/app/src/README.md' => 'notes',
+        ]);
+
+        $never = (new SourceFiles($fs, ['/app/src'], ProjectRoot::at('/app')))->neverRecorded(['/app/src/Greeter.php' => [7 => 1]]);
+        sort($never);
+
+        expect($never)->toBe(['/app/src/Reports/Pricing.php', '/app/src/Untested.php']);
+    });
+
     it('names them under every source directory it is given', function (Filesystem $fs) use ($tree, $class) {
         $tree($fs, [
             '/app/src/Greeter.php' => $class('Greeter'),

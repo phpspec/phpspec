@@ -53,9 +53,10 @@ final class CoverageData
      * are several, using forward slashes on every platform (an engine and
      * realpath() report backslash paths on Windows).
      *
-     * @param array<string, array<int, int>> $data raw coverage data keyed by absolute file path
+     * @template T
+     * @param array<string, T> $data what was recorded of each file, lines or branches, keyed by absolute file path
      * @param string ...$sources the source directories to filter by
-     * @return array<string, array<int, int>> relative file paths mapped to line-level hit counts
+     * @return array<string, T> the same, keyed by relative file path
      */
     public static function filterData(array $data, string ...$sources): array
     {
