@@ -1,7 +1,6 @@
 <?php
 
 use PhpSpec\Coverage\BranchDriver;
-use PhpSpec\Coverage\CompilingDriver;
 use PhpSpec\Coverage\CoverageAdapter;
 use PhpSpec\Coverage\CoverageData;
 use PhpSpec\Coverage\CoverageDriver;
@@ -11,19 +10,10 @@ use PhpSpec\Coverage\LivePhpRuntime;
 
 describe(TurbocovDriver::class, function () {
 
-    it('is a coverage driver, one that can tell of branches and of files it never loaded', function () {
+    it('is a coverage driver, one that can tell of branches', function () {
         expect(new TurbocovDriver())->toBeAnInstanceOf(CoverageDriver::class);
         expect(new TurbocovDriver())->toBeAnInstanceOf(BranchDriver::class);
-        expect(new TurbocovDriver())->toBeAnInstanceOf(CompilingDriver::class);
     });
-
-    if (!function_exists('turbocov\\compile_file')) {
-
-        it('tells nothing of a file it never loaded while turbocov cannot compile one without running it', function () {
-            expect((new TurbocovDriver())->compile([__FILE__]))->toBe([]);
-        });
-
-    }
 
     if (!filter_var(ini_get('turbocov.branches'), FILTER_VALIDATE_BOOL)) {
 
@@ -58,36 +48,6 @@ describe(TurbocovDriver::class, function () {
             expect($afterBoth[0])->toBeGreaterThan($afterOne[0]);
             expect($afterBoth[1])->toBe($afterOne[1]);
             expect($afterBoth[1])->toBeGreaterThan($afterBoth[0]);
-        });
-
-        it('tells the branches of a file it never loaded, none of which ran', function () {
-            $file = (string) realpath(__DIR__ . '/../../../../src/PhpSpec/Coverage/Threshold.php');
-            $driver = new TurbocovDriver();
-
-            $driver->compile([$file]);
-            $branches = $driver->branches()?->byLine()[$file] ?? [];
-
-            expect($branches)->not()->toBe([]);
-            expect(array_sum(array_column($branches, 0)))->toBe(0);
-        });
-
-    }
-
-    if ($collectsTheProbe && function_exists('turbocov\\compile_file')) {
-
-        it('tells what there is to run in a file without loading it, and nothing of one that does not compile', function () {
-            $file = (string) realpath(__DIR__ . '/../../../../src/PhpSpec/Coverage/Threshold.php');
-            $broken = dirname($file) . '/phpspec_broken_' . bin2hex(random_bytes(8)) . '.php';
-            file_put_contents($broken, "<?php\n\nreturn 1 +;\n");
-
-            try {
-                $lines = (new TurbocovDriver())->compile([$broken, $file]);
-            } finally {
-                unlink($broken);
-            }
-
-            expect(array_keys($lines))->toBe([$file]);
-            expect(array_values(array_unique($lines[$file])))->toBe([-1]);
         });
 
     }

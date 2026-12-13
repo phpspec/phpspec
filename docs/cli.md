@@ -624,15 +624,10 @@ another. A line one worker ran is covered. A line nobody ran is not counted
 when a worker left it out of a function, method, closure or hook it otherwise
 recorded.
 
-A PHP file under the source directory that no example or scenario loaded has
-no coverage recorded. turbocov can compile such a file without running it
-(`turbocov\compile_file()`), and the run then counts its lines, and its
-branches, as not covered, in every report. Parallel workers leave these files
-to the run, which has them compiled once, by a PHP of their own. Under PCOV,
-Xdebug or a turbocov without that function, and for a file that does not
-compile, the file is missing from the count rather than counted as uncovered,
-and the text, Clover and HTML reports leave it out. `--coverage-min` judges a
-run only when coverage was recorded for every file under the source directory,
+The engines report only the files coverage was recorded for, so a PHP file
+under the source directory with none recorded during an example or scenario is
+missing from the count rather than counted as uncovered. `--coverage-min`
+therefore judges a run only when coverage was recorded for every such file,
 except those coverage leaves out (see below); otherwise it names each file it
 is missing and fails:
 
@@ -640,6 +635,8 @@ is missing and fails:
 Cannot enforce --coverage-min=100: coverage is incomplete.
 No coverage was recorded for src/Untested.php during an example or scenario.
 ```
+
+The text, Clover and HTML reports cover only the files the run loaded.
 
 Xdebug does not report a property hook that never runs: such a hook counts
 neither as covered nor as uncovered. PCOV reports no property hook at all, and

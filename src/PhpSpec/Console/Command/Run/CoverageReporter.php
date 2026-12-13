@@ -146,8 +146,6 @@ final class CoverageReporter
             return null;
         }
 
-        $collector->accountFor($this->sourceFiles($options->sources));
-
         // Kept unfiltered and absolute: the reports want the source
         // directory's view, guard wants the project's, and guard bounds the
         // paths itself.

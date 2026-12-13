@@ -208,18 +208,6 @@ final class PerExampleCollector
     }
 
     /**
-     * Counts the source files nothing was recorded of as code that did not
-     * run, when the driver's engine can tell what there is to run in a file
-     * no test loaded. The files are looked for only then.
-     */
-    public function accountFor(SourceFiles $sources): void
-    {
-        if ($this->driver instanceof CompilingDriver) {
-            $this->collected($this->driver->compile($sources->neverRecorded($this->getAggregate())));
-        }
-    }
-
-    /**
      * The branches the driver recorded, with those of every process that
      * handed over its state, or null when its engine records none.
      */

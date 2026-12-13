@@ -263,8 +263,7 @@ reporting on a directory outside them runs itself again in a php whose
 `php.ini` saves the second start. turbocov needs PHP 8.4 or newer, does not
 run on Windows, and collects only in a php that loads neither PCOV nor Xdebug.
 It is the engine that records [branches](cli.md#branches), when started with
-`turbocov.branches=1`, and the one that counts a source file no test loaded as
-not covered.
+`turbocov.branches=1`.
 
 ### `coverage_exclude`
 

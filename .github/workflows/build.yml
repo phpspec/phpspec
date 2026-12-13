@@ -133,8 +133,9 @@ jobs:
 
             - name: Install turbocov
               run: |
-                  git clone --depth 1 --branch branch-mode https://github.com/MarcelloDuarte/turbocov.git "$RUNNER_TEMP/turbocov"
+                  git clone https://github.com/shipmonk-rnd/turbocov.git "$RUNNER_TEMP/turbocov"
                   cd "$RUNNER_TEMP/turbocov"
+                  git checkout cb1b9bec0d302dc763880b52aeaac2644e59ca18
                   phpize
                   ./configure --enable-turbocov
                   make -j"$(nproc)"

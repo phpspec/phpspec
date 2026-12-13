@@ -100,8 +100,8 @@ Feature: Branch coverage
       """
     And the exit code should be 1
 
-  Scenario: A source file no test loaded counts as not covered, its lines and its branches
-    Given turbocov compiles a file without running it
+  Scenario: A source file no test loaded is named, and neither minimum is judged
+    Given turbocov records branches
     And a class "src/App/Bell.php":
       """
       <?php
@@ -117,102 +117,13 @@ Feature: Branch coverage
               }
 
               return 'ding';
-          }
-      }
-      """
-    When I run phpspec run under turbocov with coverage options "--coverage-branches --coverage-min=50"
-    Then the output should contain "App/Gate.php ... 100.0% (1/1), branches  75.0% (3/4)"
-    And the output should contain "App/Bell.php ...   0.0% (0/3), branches   0.0% (0/3)"
-    And the output should contain "Total: 25.0% (1/4)"
-    And the output should contain "Branches: 42.8% (3/7)"
-    And the output should contain "Code coverage 25.0% is below the required 50.0%"
-    And the output should not contain "coverage is incomplete"
-    And the exit code should be 1
-
-  Scenario: A source file no test loaded counts in a run that asked for lines alone
-    Given turbocov compiles a file without running it
-    And a class "src/App/Bell.php":
-      """
-      <?php
-
-      namespace App;
-
-      class Bell
-      {
-          public function ring(int $times): string
-          {
-              if ($times > 1) {
-                  return 'ding dong';
-              }
-
-              return 'ding';
-          }
-      }
-      """
-    When I run phpspec run under turbocov with coverage options "--coverage"
-    Then the output should contain "App/Bell.php ...   0.0% (0/3)"
-    And the output should contain "Total: 25.0% (1/4)"
-    And the output should not contain "ranches"
-    And the exit code should be 0
-
-  Scenario: Parallel workers leave the files none of them loaded to the run, which counts them once
-    Given turbocov compiles a file without running it
-    And a class "src/App/Bell.php":
-      """
-      <?php
-
-      namespace App;
-
-      class Bell
-      {
-          public function ring(int $times): string
-          {
-              if ($times > 1) {
-                  return 'ding dong';
-              }
-
-              return 'ding';
-          }
-      }
-      """
-    And a spec file "spec/App/GateShut.spec.php":
-      """
-      <?php
-
-      use App\Gate;
-
-      describe('Gate, shut', function () {
-          it('shuts', function () {
-              expect((new Gate())->answer(false))->toBe('shut');
-          });
-      });
-      """
-    When I run phpspec run under turbocov with coverage options "--coverage-branches --parallel=2"
-    Then the output should contain "App/Bell.php ...   0.0% (0/3), branches   0.0% (0/3)"
-    And the output should contain "Total: 25.0% (1/4)"
-    And the output should contain "Branches: 57.1% (4/7)"
-    And the exit code should be 0
-
-  Scenario: A source file that does not compile is named, as under an engine that compiles none
-    Given turbocov compiles a file without running it
-    And a file "src/App/Broken.php":
-      """
-      <?php
-
-      namespace App;
-
-      class Broken
-      {
-          public function ring(): string
-          {
-              return 'ding' .;
           }
       }
       """
     When I run phpspec run under turbocov with coverage options "--coverage-min=50 --coverage-min-branches=40"
     Then the output should contain "Cannot enforce --coverage-min=50: coverage is incomplete."
     And the output should contain "Cannot enforce --coverage-min-branches=40: coverage is incomplete."
-    And the output should contain "No coverage was recorded for src/App/Broken.php during an example or scenario." exactly 1 times
+    And the output should contain "No coverage was recorded for src/App/Bell.php during an example or scenario." exactly 1 times
     And the output should not contain "Branch coverage"
     And the exit code should be 1
 

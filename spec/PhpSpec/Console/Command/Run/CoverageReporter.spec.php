@@ -3,7 +3,6 @@
 use PhpSpec\Console\Command\Run\CoverageReporter;
 use PhpSpec\Coverage\BranchDriver;
 use PhpSpec\Coverage\Branches;
-use PhpSpec\Coverage\CompilingDriver;
 use PhpSpec\Coverage\CoverageAdapter;
 use PhpSpec\Coverage\CoverageDriver;
 use PhpSpec\Coverage\CoverageEngines;
@@ -242,37 +241,6 @@ describe(CoverageReporter::class, function () {
             expect($judged('75.1'))->toBe([false, 'Branch coverage 75.0% is below the required 75.1%']);
             $collecting($linesOnly);
             expect($judged('75'))->toBe([false, 'Cannot enforce --coverage-min-branches=75: no branches were recorded.']);
-        });
-
-        it('counts a source file no test loaded as not covered, when the engine can tell what there is to run in it', function (CompilingDriver $driver) {
-            $dir = realpath(sys_get_temp_dir()) . '/phpspec_never_loaded_' . bin2hex(random_bytes(8));
-            mkdir($dir);
-            file_put_contents($dir . '/Gate.php', "<?php\n\nreturn 'gate';\n");
-            file_put_contents($dir . '/Bell.php', "<?php\n\nreturn 'bell';\n");
-            allow($driver->start());
-            allow($driver->stop())->toReturn([$dir . '/Gate.php' => [3 => 1]]);
-            allow($driver->compile([$dir . '/Bell.php']))->toReturn([$dir . '/Bell.php' => [3 => -1]]);
-            $collector = new PerExampleCollector($driver);
-            $collector->beginSpec('spec/PhpSpec/Coverage/JsonReport.spec.php');
-            $collector->beginExample();
-            $collector->endExample('probes');
-            CoverageRegistry::activate($collector);
-            $output = new BufferedOutput();
-
-            try {
-                $verdict = $this->reporter->report($output, new CoverageOptions(sources: [$dir], showText: true, coverageMin: '50'));
-            } finally {
-                unlink($dir . '/Gate.php');
-                unlink($dir . '/Bell.php');
-                rmdir($dir);
-            }
-
-            $text = $output->fetch();
-            expect($text)->toContain('Bell.php ...   0.0% (0/1)');
-            expect($text)->toContain('Total: 50.0% (1/2)');
-            expect($text)->toContain('Code coverage 50.0% meets the required 50.0%');
-            expect($verdict->unrecorded)->toBe([]);
-            expect($this->reporter->hits())->toHaveKey($dir . '/Bell.php');
         });
 
         it('renders the requested reports from a per-example collection', function (CoverageDriver $driver) {
