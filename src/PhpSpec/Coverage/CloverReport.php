@@ -15,12 +15,14 @@
 namespace PhpSpec\Coverage;
 
 use DOMDocument;
+use DOMElement;
 use DOMException;
 
 /**
  * @internal
  * Renders a Clover XML code coverage report, compatible with CI tools like Jenkins and Codecov.
- * Produces a standard Clover coverage XML document with per-file line-level data and project metrics.
+ * Produces a standard Clover coverage XML document with per-file line-level data and project metrics,
+ * which count branches as conditionals when it is given them.
  */
 final class CloverReport
 {
@@ -30,9 +32,10 @@ final class CloverReport
      *
      * @param array<string, array<int, int>> $data coverage data with relative file paths as keys
      * @param string $filePath the absolute path to write the Clover XML file to
+     * @param BranchCounts|null $branches the branches of those files that ran, or null for a report of lines alone
      * @throws DOMException
      */
-    public function render(array $data, string $filePath): void
+    public function render(array $data, string $filePath, ?BranchCounts $branches = null): void
     {
         $xml = new DOMDocument('1.0', 'UTF-8');
         $xml->formatOutput = true;
@@ -75,6 +78,7 @@ final class CloverReport
             $metrics = $xml->createElement('metrics');
             $metrics->setAttribute('statements', (string) $fileStatements);
             $metrics->setAttribute('coveredstatements', (string) $fileCovered);
+            $this->countConditionals($metrics, $branches === null ? null : $branches->of($file) ?? new Percentage(0, 0));
             $fileEl->appendChild($metrics);
 
             $project->appendChild($fileEl);
@@ -86,6 +90,7 @@ final class CloverReport
         $projectMetrics = $xml->createElement('metrics');
         $projectMetrics->setAttribute('statements', (string) $totalStatements);
         $projectMetrics->setAttribute('coveredstatements', (string) $totalCoveredStatements);
+        $this->countConditionals($projectMetrics, $branches?->total());
         $project->appendChild($projectMetrics);
 
         $dir = dirname($filePath);
@@ -94,5 +99,15 @@ final class CloverReport
         }
 
         file_put_contents($filePath, $xml->saveXML());
+    }
+
+    private function countConditionals(DOMElement $metrics, ?Percentage $branches): void
+    {
+        if ($branches === null) {
+            return;
+        }
+
+        $metrics->setAttribute('conditionals', (string) $branches->executable);
+        $metrics->setAttribute('coveredconditionals', (string) $branches->covered);
     }
 }

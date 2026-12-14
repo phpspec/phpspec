@@ -21,6 +21,7 @@ describe(OptionValues::class, function () {
             '--seed' => '-7',
             '--profile' => '3',
             '--coverage-min' => '95.5',
+            '--coverage-min-branches' => '80',
             '--parallel' => '2',
             '--filter' => 'adds',
             '--coverage-html' => 'build/coverage',
@@ -34,6 +35,7 @@ describe(OptionValues::class, function () {
         expect(($this->values)(['--profile' => '0'])->problem())->toBe('--profile takes a number of examples, 1 or more, not "0".');
         expect(($this->values)(['--coverage-min' => 'abc'])->problem())->toBe('--coverage-min takes a percentage from 0 to 100, not "abc".');
         expect(($this->values)(['--coverage-min' => '100.1'])->problem())->toBe('--coverage-min takes a percentage from 0 to 100, not "100.1".');
+        expect(($this->values)(['--coverage-min-branches' => '-1'])->problem())->toBe('--coverage-min-branches takes a percentage from 0 to 100, not "-1".');
         expect(($this->values)(['--parallel' => '0'])->problem())->toBe('--parallel takes a number of workers, 1 or more, not "0".');
         expect(($this->values)(['--filter' => ' '])->problem())->toBe('--filter takes the text to select by, not " ".');
         expect(($this->values)(['--coverage-src' => ''])->problem())->toBe('--coverage-src takes the source directory to cover, not "".');

@@ -14,11 +14,14 @@
 
 namespace PhpSpec\Coverage\Driver;
 
-use PhpSpec\Coverage\CoverageDriver;
+use PhpSpec\Coverage\BranchDriver;
+use PhpSpec\Coverage\Branches;
 
+use function turbocov\get_executable_branches;
 use function turbocov\get_executable_lines;
 use function turbocov\start;
 use function turbocov\stop;
+use function turbocov\stop_with_branches;
 
 /**
  * @internal
@@ -26,15 +29,20 @@ use function turbocov\stop;
  * since the last one as 1. The executable lines a file did not reach are
  * reported as -1 once, by the first stop() to find the file loaded; a line
  * that cannot execute is never listed. turbocov hands over what it recorded
- * each time it stops, so what a pause recorded is kept here.
+ * each time it stops, so what a pause recorded is kept here. Started with
+ * turbocov.branches, turbocov hands over the branches that ran too, which are
+ * kept here until they are asked for.
  * Requires turbocov started with the paths it collects.
  */
-final class TurbocovDriver implements CoverageDriver
+final class TurbocovDriver implements BranchDriver
 {
     /** @var array<string, array<int, int>> */
     private array $paused = [];
 
     private int $filesReported = 0;
+
+    /** @var array<string, array<string, array<int, int>>> file => function => number => 1, for each of its branches that ran */
+    private array $branchesRan = [];
 
     public function start(): void
     {
@@ -62,6 +70,23 @@ final class TurbocovDriver implements CoverageDriver
         return $lines;
     }
 
+    public function branches(): ?Branches
+    {
+        if (!$this->recordsBranches()) {
+            return null;
+        }
+
+        $branches = new Branches();
+
+        foreach (get_executable_branches(get_included_files()) as $file => $functions) {
+            foreach ($functions as $function => $ofTheFunction) {
+                $branches->saw($file, (string) $function, $ofTheFunction, array_keys($this->branchesRan[$file][$function] ?? []));
+            }
+        }
+
+        return $branches;
+    }
+
     /**
      * @return array<string, array<int, int>>
      */
@@ -69,11 +94,38 @@ final class TurbocovDriver implements CoverageDriver
     {
         $ran = $this->paused;
 
-        foreach (stop() as $file => $lines) {
+        foreach ($this->linesRanSinceTheLastStart() as $file => $lines) {
             $ran[$file] = $lines + ($ran[$file] ?? []);
         }
 
         return $ran;
+    }
+
+    /**
+     * Stops turbocov, keeping the branches it hands over with the lines.
+     *
+     * @return array<string, array<int, int>>
+     */
+    private function linesRanSinceTheLastStart(): array
+    {
+        if (!$this->recordsBranches()) {
+            return stop();
+        }
+
+        $ran = stop_with_branches();
+
+        foreach ($ran['branches'] as $file => $functions) {
+            foreach ($functions as $function => $numbers) {
+                $this->branchesRan[$file][$function] = $numbers + ($this->branchesRan[$file][$function] ?? []);
+            }
+        }
+
+        return $ran['lines'];
+    }
+
+    private function recordsBranches(): bool
+    {
+        return filter_var(ini_get('turbocov.branches'), FILTER_VALIDATE_BOOL);
     }
 
     /**

@@ -455,6 +455,15 @@ final class Agent extends AbstractFormatter
             if ($this->coverage->unrecorded !== []) {
                 $summary['coverage']['unrecorded'] = $this->coverage->unrecorded;
             }
+
+            if ($this->coverage->branches !== null || $this->coverage->requiredBranches !== null) {
+                $shown = $this->coverage->shownBranches();
+                $summary['coverage']['branches'] = [
+                    'percent' => $shown === null ? null : (float) $shown,
+                    'required' => $this->coverage->requiredBranches,
+                    'met' => $this->coverage->branchesMet(),
+                ];
+            }
         }
 
         // Present only when there is something to take, as with everything else

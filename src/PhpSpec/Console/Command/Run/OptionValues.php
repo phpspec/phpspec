@@ -93,13 +93,15 @@ final readonly class OptionValues
 
     private function coverageMinimum(): ?string
     {
-        $minimum = $this->input->getOption('coverage-min');
+        foreach (['coverage-min', 'coverage-min-branches'] as $option) {
+            $minimum = $this->input->getOption($option);
 
-        if (!is_string($minimum) || (is_numeric($minimum) && (float) $minimum >= 0 && (float) $minimum <= 100)) {
-            return null;
+            if (is_string($minimum) && !(is_numeric($minimum) && (float) $minimum >= 0 && (float) $minimum <= 100)) {
+                return $this->refused('--' . $option, 'a percentage from 0 to 100', $minimum);
+            }
         }
 
-        return $this->refused('--coverage-min', 'a percentage from 0 to 100', $minimum);
+        return null;
     }
 
     /**

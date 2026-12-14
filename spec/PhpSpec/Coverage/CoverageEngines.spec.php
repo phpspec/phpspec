@@ -229,6 +229,77 @@ describe(CoverageEngines::class, function () {
             expect($refusal->remedy)->toBeNull();
         });
 
+        context('for a run asked for branches', function () use ($runtime) {
+
+            it('collects with turbocov when turbocov is recording branches', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Turbocov], enabled: [CoverageAdapter::Turbocov], ini: ['turbocov.collect_paths' => 'src', 'turbocov.branches' => '1']);
+
+                expect((new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches'))->inThisProcess(['src'], branches: true))->toBe(CoverageAdapter::Turbocov);
+            });
+
+            it('says how to run phpspec again with turbocov recording branches, when it is not', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Turbocov], enabled: [CoverageAdapter::Turbocov], ini: ['turbocov.collect_paths' => 'src', 'turbocov.branches' => '0']);
+
+                $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']))->inThisProcess(['src'], branches: true);
+
+                expect($refusal->reason)->toBe('turbocov.branches is off');
+                expect($refusal->remedy)->toBe('php -d turbocov.branches=1 vendor/bin/phpspec run --coverage-branches');
+                expect($refusal->options)->toBe(['Set turbocov.branches=1 in php.ini to record branches in every run.']);
+                expect($refusal->restart)->toBe(['-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
+            });
+
+            it('has turbocov told what to collect and to record branches in the one run it starts again', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Turbocov], enabled: [CoverageAdapter::Turbocov], ini: ['turbocov.branches' => '0'], uncollected: ['src']);
+
+                $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']))->inThisProcess(['src'], branches: true);
+
+                expect($refusal->reason)->toBe('turbocov.collect_paths is not set');
+                expect($refusal->remedy)->toBe('php -d turbocov.collect_paths=src -d turbocov.branches=1 vendor/bin/phpspec run --coverage-branches');
+                expect($refusal->options)->toBe([
+                    'Set turbocov.collect_paths=src in php.ini to collect it in every run.',
+                    'Set turbocov.branches=1 in php.ini to record branches in every run.',
+                ]);
+                expect($refusal->restart)->toBe(['-d', 'turbocov.collect_paths=src', '-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
+            });
+
+            it('collects lines with a turbocov that cannot record branches', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Turbocov], enabled: [CoverageAdapter::Turbocov], ini: ['turbocov.collect_paths' => 'src']);
+                $engines = new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']);
+
+                expect($engines->inThisProcess(['src'], branches: true))->toBe(CoverageAdapter::Turbocov);
+            });
+
+            it('collects lines with turbocov as it is when it cannot run phpspec again', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Turbocov], enabled: [CoverageAdapter::Turbocov], ini: ['turbocov.collect_paths' => 'src', 'turbocov.branches' => '0']);
+                $engines = new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches');
+
+                expect($engines->inThisProcess(['src'], branches: true))->toBe(CoverageAdapter::Turbocov);
+            });
+
+            it('collects lines with an engine that records lines only, enabled or named', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Pcov, CoverageAdapter::Xdebug], enabled: [CoverageAdapter::Pcov, CoverageAdapter::Xdebug]);
+                $collectingWith = static fn(?CoverageAdapter $named): CoverageAdapter|CoverageRefusal => (new CoverageEngines($named, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']))->inThisProcess(['src'], branches: true);
+
+                expect($collectingWith(null))->toBe(CoverageAdapter::Pcov);
+                expect($collectingWith(CoverageAdapter::Xdebug))->toBe(CoverageAdapter::Xdebug);
+            });
+
+            it('refuses as any coverage run when no engine is on', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php);
+
+                $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches'))->inThisProcess(['src'], branches: true);
+
+                expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov');
+            });
+
+            it('leaves turbocov as it is for a run that asked for none', function (PhpRuntime $php) use ($runtime) {
+                $runtime($php, loaded: [CoverageAdapter::Turbocov], enabled: [CoverageAdapter::Turbocov], ini: ['turbocov.collect_paths' => 'src', 'turbocov.branches' => '0']);
+
+                expect((new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']))->toBe(CoverageAdapter::Turbocov);
+            });
+
+        });
+
     });
 
     context('for the processes it starts', function () use ($runtime) {
@@ -264,6 +335,14 @@ describe(CoverageEngines::class, function () {
 
             expect((new CoverageEngines(null, $php, ''))->switches(CoverageAdapter::Pcov))->toBe([
                 '-d', 'pcov.enabled=1', '-d', 'xdebug.mode=off', '-d', 'pcov.directory=lib', '-d', 'pcov.exclude=~vendor~',
+            ]);
+        });
+
+        it('has a child collecting with turbocov record branches when this process does', function (PhpRuntime $php) use ($runtime) {
+            $runtime($php, ini: ['turbocov.collect_paths' => 'src', 'turbocov.branches' => '1']);
+
+            expect((new CoverageEngines(null, $php, ''))->switches(CoverageAdapter::Turbocov))->toBe([
+                '-d', 'turbocov.enabled=1', '-d', 'turbocov.collect_paths=src', '-d', 'turbocov.branches=1',
             ]);
         });
 

@@ -306,7 +306,7 @@ tests, it leaves the exit code at `0`.
 |---|---|---|
 | `rerun` | an entry needing attention has a location | One command that re-runs every failing example, and every one that raised a note, at once, so a fix is checked against all of what it was meant to fix. It carries the run's `--config` and `--bootstrap` as an entry's `rerun` does. |
 | `rerun_argv` | with `rerun` | The same as an argument list, carrying `--format=agent`. |
-| `coverage` | a `--coverage*` option was given | `{ "percent", "required", "met", "unrecorded" }`. `percent` is cut, never rounded up, to the places `required` is written to, one at least. `required` is `null` without `--coverage-min`, and `met` is then always `true`. `unrecorded`, present only when `--coverage-min` found source files with no coverage recorded during an example or scenario, names them from the project root, and `met` is then `false`. A missed gate adds 1 to `actionable`. |
+| `coverage` | a `--coverage*` option was given | `{ "percent", "required", "met", "unrecorded" }`. `percent` is cut, never rounded up, to the places `required` is written to, one at least. `required` is `null` without `--coverage-min`, and `met` is then always `true`. `unrecorded`, present only when `--coverage-min` found source files with no coverage recorded during an example or scenario, names them from the project root, and `met` is then `false`. `branches`, present when the run reports [branches](cli.md#branches) the engine recorded or `--coverage-min-branches` was given, is `{ "percent", "required", "met" }` for them: `percent` is `null` when none were recorded, and its `met` is then `false`. The `met` beside `percent` is `false` when either threshold is missed. A missed gate adds 1 to `actionable`. |
 | `guard` | [guard](guard.md) is on and either judged the change or could not | `{ "held": false, "judged": true, "violations": [{ "file", "lines", "member", "remedy" }] }`. Each violation is new logic no example reaches, and adds 1 to `actionable`. When `judged` is `false` there are no violations and a `reason` says what stopped it. |
 | `offers` | the run found code it can generate | The run-wide, de-duplicated list. Absent when there is nothing to take. |
 | `stopped_by` | a stop option cut the run short | The option that did, `--stop-on-warning` for one: what came after it did not run, so the counts are not the suite's. |
@@ -530,7 +530,8 @@ its `event`:
 
 - `summary` is the last line. Its `actionable` is the number to act on. **0 means
   there is nothing left, so stop.** It counts `failing + errors + pending`, plus
-  a missed `--coverage-min` gate and anything that stopped the run.
+  a missed `--coverage-min` or `--coverage-min-branches` gate and anything
+  that stopped the run.
 - A `fatal` line means the run could not finish. Read it before anything else:
   the counts describe only what ran before it.
 - `guard` on the summary means you wrote logic no example reaches. Each

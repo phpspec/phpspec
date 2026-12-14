@@ -1,5 +1,7 @@
 <?php
 
+use PhpSpec\Coverage\BranchDriver;
+use PhpSpec\Coverage\Branches;
 use PhpSpec\Coverage\CoverageDriver;
 use PhpSpec\Coverage\PerExampleCollector;
 
@@ -205,6 +207,33 @@ describe(PerExampleCollector::class, function () {
         $collector->applyState(['tests' => ['spec/A.spec.php::test 256' => $tests['spec/A.spec.php::test 256']], 'lines' => ['/project/src/A.php' => [7 => base64_encode(pack('V*', 0))]], 'aggregate' => []]);
 
         expect($collector->linesOf('/project/src/A.php')[7])->toBe(['spec/A.spec.php::test 0', 'spec/A.spec.php::test 1', 'spec/A.spec.php::test 256']);
+    });
+
+    it('tells the branches its driver recorded, with those another process hands over', function (BranchDriver $driver, BranchDriver $workerDriver) {
+        $own = new Branches();
+        $own->saw('/project/src/Gate.php', 'Gate::answer', [[9, 9], [9, 9]], [0]);
+        $theirs = new Branches();
+        $theirs->saw('/project/src/Gate.php', 'Gate::answer', [[9, 9], [9, 9]], [1]);
+        allow($driver->branches())->toReturn($own);
+        allow($workerDriver->branches())->toReturn($theirs);
+        $collector = new PerExampleCollector($driver);
+
+        $collector->applyState(json_decode((string) json_encode((new PerExampleCollector($workerDriver))->toArray()), true));
+
+        expect($collector->branches()?->byLine())->toBe(['/project/src/Gate.php' => [9 => [2, 2]]]);
+    });
+
+    it('has no branches to tell of, nor to hand over, when its driver records lines only', function (CoverageDriver $driver) {
+        $collector = new PerExampleCollector($driver);
+
+        expect($collector->branches())->toBeNull();
+        expect(array_keys($collector->toArray()))->toBe(['tests', 'lines', 'aggregate']);
+    });
+
+    it('has none either when its driver could record branches and its engine is not recording them', function (BranchDriver $driver) {
+        allow($driver->branches())->toReturn(null);
+
+        expect((new PerExampleCollector($driver))->branches())->toBeNull();
     });
 
     it('exports its state and merges state from another collector', function (CoverageDriver $driver, CoverageDriver $otherDriver) {

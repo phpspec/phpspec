@@ -71,7 +71,7 @@ enum CoverageAdapter: string
         return match ($this) {
             self::Pcov => ['pcov.directory', 'pcov.exclude'],
             self::Xdebug => [],
-            self::Turbocov => ['turbocov.collect_paths', 'turbocov.exclude_paths', 'turbocov.exclude_pattern'],
+            self::Turbocov => ['turbocov.collect_paths', 'turbocov.exclude_paths', 'turbocov.exclude_pattern', 'turbocov.branches'],
         };
     }
 

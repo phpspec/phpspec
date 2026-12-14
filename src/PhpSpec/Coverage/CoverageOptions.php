@@ -29,6 +29,8 @@ final readonly class CoverageOptions
      * @param string|null $jsonPath path for the JSON coverage report, or null to skip
      * @param string|null $coverageMin minimum coverage percentage threshold, or null to skip
      * @param string|null $partialPath path to dump raw collector state to instead of rendering reports; used internally by parallel workers
+     * @param bool $branches whether the run reports on the branches that ran too
+     * @param string|null $coverageMinBranches minimum percentage of branches, or null to skip
      */
     public function __construct(
         public array $sources,
@@ -38,5 +40,7 @@ final readonly class CoverageOptions
         public ?string $jsonPath = null,
         public ?string $coverageMin = null,
         public ?string $partialPath = null,
+        public bool $branches = false,
+        public ?string $coverageMinBranches = null,
     ) {}
 }

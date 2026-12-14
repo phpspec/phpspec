@@ -1,5 +1,6 @@
 <?php
 
+use PhpSpec\Coverage\BranchDriver;
 use PhpSpec\Coverage\CoverageAdapter;
 use PhpSpec\Coverage\CoverageData;
 use PhpSpec\Coverage\CoverageDriver;
@@ -9,9 +10,18 @@ use PhpSpec\Coverage\LivePhpRuntime;
 
 describe(TurbocovDriver::class, function () {
 
-    it('is a coverage driver', function () {
+    it('is a coverage driver, one that can tell of branches', function () {
         expect(new TurbocovDriver())->toBeAnInstanceOf(CoverageDriver::class);
+        expect(new TurbocovDriver())->toBeAnInstanceOf(BranchDriver::class);
     });
+
+    if (!filter_var(ini_get('turbocov.branches'), FILTER_VALIDATE_BOOL)) {
+
+        it('has no branches to tell of while turbocov is not recording them', function () {
+            expect((new TurbocovDriver())->branches())->toBeNull();
+        });
+
+    }
 
     $probe = (string) realpath(__DIR__ . '/../../../../src/PhpSpec/Coverage/CoverageData.php');
     $php = new LivePhpRuntime();
@@ -19,6 +29,29 @@ describe(TurbocovDriver::class, function () {
 
     // A cycle takes what turbocov recorded, which would empty a live
     // collection, so these run only when none is in progress.
+    if ($collectsTheProbe && CoverageRegistry::collector() === null && filter_var(ini_get('turbocov.branches'), FILTER_VALIDATE_BOOL)) {
+
+        it('tells the branches that ran, across its cycles and its pauses, of all those of the files loaded', function () use ($probe) {
+            $ranOf = static fn(TurbocovDriver $driver): array => array_map(array_sum(...), [array_column($driver->branches()?->byLine()[$probe] ?? [], 0), array_column($driver->branches()?->byLine()[$probe] ?? [], 1)]);
+            $driver = new TurbocovDriver();
+
+            $driver->start();
+            CoverageData::countLines([1 => -2]);
+            $driver->pause();
+            $afterOne = $ranOf($driver);
+            $driver->start();
+            CoverageData::countLines([1 => 1]);
+            $driver->stop();
+            $afterBoth = $ranOf($driver);
+
+            expect($afterOne[0])->toBeGreaterThan(0);
+            expect($afterBoth[0])->toBeGreaterThan($afterOne[0]);
+            expect($afterBoth[1])->toBe($afterOne[1]);
+            expect($afterBoth[1])->toBeGreaterThan($afterBoth[0]);
+        });
+
+    }
+
     if ($collectsTheProbe && CoverageRegistry::collector() === null) {
 
         it('reports the lines a cycle executed as 1 and the executable lines it did not reach as -1', function () use ($probe) {

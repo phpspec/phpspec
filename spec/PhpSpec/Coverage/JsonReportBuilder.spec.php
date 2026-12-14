@@ -1,5 +1,6 @@
 <?php
 
+use PhpSpec\Coverage\Branches;
 use PhpSpec\Coverage\CoverageDriver;
 use PhpSpec\Coverage\Exclusions;
 use PhpSpec\Coverage\JsonReportBuilder;
@@ -80,6 +81,25 @@ describe(JsonReportBuilder::class, function () {
                 'executable' => [12, 13],
                 'methods' => [],
             ],
+        ]);
+    });
+
+    it('tells how many of the branches that start on each line of a source ran, when it is given them', function (Filesystem $filesystem) {
+        $source = "<?php\nnamespace App;\nclass Calculator\n{\n    public function sub(int \$a, int \$b): int\n    {\n        return \$a - \$b;\n    }\n    public function sign(int \$a): int\n    {\n        \$b = \$a;\n        return \$b < 0 ? -1 : 1;\n    }\n}\n";
+        allow($filesystem->exists(any()))->toReturn(true);
+        allow($filesystem->read(any()))->toReturn($source);
+        $branches = new Branches();
+        $branches->saw('/project/src/App/Calculator.php', 'App\\Calculator::sign', [[11, 11], [12, 12], [12, 12], [12, 12]], [1, 2]);
+        $branches->saw('/project/src/App/Calculator.php', 'App\\Calculator::sub', [[7, 7]], [0]);
+        $branches->saw('/project/src/App/Unrun.php', 'App\\Unrun::all', [[5, 5]], []);
+
+        $report = (new JsonReportBuilder($filesystem, new Exclusions(['App\\Calculator::sub'], $filesystem, '/project')))->build($this->collector, ['/project/src'], '/project', $branches);
+        $sources = iterator_to_array($report['sources']);
+
+        expect(array_keys($sources))->toBe(['src/App/Calculator.php']);
+        expect($sources['src/App/Calculator.php']['branches'])->toBe([
+            11 => ['covered' => 0, 'total' => 1],
+            12 => ['covered' => 2, 'total' => 3],
         ]);
     });
 
