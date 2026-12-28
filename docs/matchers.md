@@ -385,6 +385,20 @@ expect($mock->method())->not()->toBeCalled();
 
 `not()` works with all matchers including mock matchers.
 
+## Joining Expectations
+
+`and()` joins another expectation to the statement, about a subject of its own:
+
+```php
+expect($attachments->isEmpty())->toBeTrue()
+    ->and($attachments->read())->toBe([]);
+```
+
+Each expectation is judged by itself and fails on the line it is written. A
+`not()` ends where `and()` begins, and a doubled call given to `and()` is
+stubbed or verified as one given to `expect()`. It follows a
+[call check and its count](mocking.md#joining-call-checks) too.
+
 ## Custom Matchers
 
 Register custom matchers with `addMatcher()`:

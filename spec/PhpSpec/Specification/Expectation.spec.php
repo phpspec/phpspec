@@ -6,6 +6,34 @@ use PhpSpec\Specification\Expectation;
 
 describe(Expectation::class, function() {
 
+    $resultsOf = function (Closure $expectations): array {
+        $original = \PhpSpec\EventDispatcher\DispatcherRegistry::dispatcher();
+        $captured = [];
+        $collector = new class($captured) implements Subscriber {
+            public function __construct(private array &$captured) {}
+            public function getSubscribedEvents(): array
+            {
+                return [MatchCreated::NAME => 'onMatchCreated'];
+            }
+            public function onMatchCreated(MatchCreated $event): void
+            {
+                $this->captured[] = ($event->getMatch())();
+            }
+        };
+
+        try {
+            $isolated = new \PhpSpec\EventDispatcher\Dispatcher();
+            $isolated->addSubscriber($collector);
+            \PhpSpec\EventDispatcher\DispatcherRegistry::set($isolated);
+
+            $expectations();
+        } finally {
+            \PhpSpec\EventDispatcher\DispatcherRegistry::set($original);
+        }
+
+        return $captured;
+    };
+
     it("instantiates", fn() => expect(new Expectation("value", __FILE__, __LINE__))->toBeAnInstanceOf(Expectation::class));
 
     it("passes toBe on strict equality", fn() => expect(42)->toBe(42));
@@ -346,7 +374,60 @@ describe(Expectation::class, function() {
         });
     });
 
-    context("matcher identity on the result", function() {
+    context("joined with and()", function() use ($resultsOf) {
+        it("judges each expectation about its own subject", function() use ($resultsOf) {
+            $results = $resultsOf(fn() => (new Expectation(1, __FILE__, __LINE__))->toBe(1)->and("two")->toBe("three"));
+
+            expect($results)->toHaveCount(2);
+            expect($results[0]->isFailure())->toBeFalse()
+                ->and($results[1]->isFailure())->toBeTrue()
+                ->and($results[1]->getMessage())->toBe('Expected "two" to be "three"');
+        });
+
+        it("starts the next expectation afresh, a negation ending with the one it was written in", function() use ($resultsOf) {
+            $results = $resultsOf(fn() => (new Expectation(1, __FILE__, __LINE__))->not()->toBe(2)->and(3)->toBe(4));
+
+            expect($results[0]->isFailure())->toBeFalse();
+            expect($results[1]->getMessage())->toBe('Expected 3 to be 4');
+        });
+
+        it("reports the joined expectation where and() is written", function() use ($resultsOf) {
+            $line = __LINE__ + 2;
+            $results = $resultsOf(fn() => (new Expectation(1, 'elsewhere.php', 7))->toBe(1)
+                ->and(2)->toBe(3));
+
+            expect($results[1]->getFile())->toBe(__FILE__);
+            expect($results[1]->getLine())->toBe($line);
+        });
+
+        it("takes a doubled call as expect() does, to stub it or verify it", function() {
+            $counter = mock(Countable::class);
+
+            $joined = (new Expectation(1, __FILE__, __LINE__))->and($counter->count());
+            $joined->toReturn(3);
+
+            expect($joined)->toBeAnInstanceOf(\PhpSpec\Mock\Expectation::class);
+            expect(count($counter))->toBe(3);
+        });
+    });
+
+    context("stated about a subject", function() {
+        it("is a plain expectation for a value", function() {
+            expect(get_class(Expectation::about("value", __FILE__, __LINE__)))->toBe(Expectation::class);
+        });
+
+        it("stubs and verifies calls for a doubled call", function() {
+            $counter = mock(Countable::class);
+
+            $expectation = Expectation::about($counter->count(), __FILE__, __LINE__);
+            $expectation->toReturn(2);
+
+            expect($expectation)->toBeAnInstanceOf(\PhpSpec\Mock\Expectation::class);
+            expect(count($counter))->toBe(2);
+        });
+    });
+
+    context("matcher identity on the result", function() use ($resultsOf) {
         it("carries the matcher name and both values onto the failed result", function() {
             $original = \PhpSpec\EventDispatcher\DispatcherRegistry::dispatcher();
             $captured = [];
@@ -382,33 +463,7 @@ describe(Expectation::class, function() {
         // A matcher that names its target only in prose still states it as a
         // value, so a report never says a failure expected null when it
         // expected true, and marks it implied so a view does not read it back.
-        $failureOf = function (Closure $expectation): \PhpSpec\Result\MatchResult {
-            $original = \PhpSpec\EventDispatcher\DispatcherRegistry::dispatcher();
-            $captured = [];
-            $collector = new class($captured) implements Subscriber {
-                public function __construct(private array &$captured) {}
-                public function getSubscribedEvents(): array
-                {
-                    return [MatchCreated::NAME => 'onMatchCreated'];
-                }
-                public function onMatchCreated(MatchCreated $event): void
-                {
-                    $this->captured[] = ($event->getMatch())();
-                }
-            };
-
-            try {
-                $isolated = new \PhpSpec\EventDispatcher\Dispatcher();
-                $isolated->addSubscriber($collector);
-                \PhpSpec\EventDispatcher\DispatcherRegistry::set($isolated);
-
-                $expectation();
-            } finally {
-                \PhpSpec\EventDispatcher\DispatcherRegistry::set($original);
-            }
-
-            return $captured[0];
-        };
+        $failureOf = static fn(Closure $expectation): \PhpSpec\Result\MatchResult => $resultsOf($expectation)[0];
 
         it("negates the verb of a message alone, whatever else in it reads 'to'", function() use ($failureOf) {
             expect($failureOf(fn() => (new Expectation(5, __FILE__, __LINE__))->not()->toBeGreaterThanOrEqualTo(3))->getMessage())->toBe('Expected 5 not to be greater than or equal to 3');

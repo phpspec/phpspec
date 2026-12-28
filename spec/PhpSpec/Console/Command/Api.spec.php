@@ -18,7 +18,7 @@ describe(Api::class, function () {
         expect($this->document['v'])->toBe(2);
         expect($this->document['action'])->toBe('api');
 
-        foreach (['timing', 'dsl', 'matchers', 'negation', 'mocks', 'story', 'browser', 'docs'] as $section) {
+        foreach (['timing', 'dsl', 'matchers', 'negation', 'conjunction', 'mocks', 'story', 'browser', 'docs'] as $section) {
             expect($this->document)->toHaveKey($section);
         }
     });
@@ -36,7 +36,7 @@ describe(Api::class, function () {
         $entries = array_merge(
             $this->document['dsl'],
             $this->document['matchers'],
-            [$this->document['negation']],
+            [$this->document['negation'], $this->document['conjunction']],
             $this->document['mocks']['functions'],
             $this->document['mocks']['expectations'],
             $this->document['mocks']['argument_matchers'],

@@ -57,6 +57,19 @@ describe(Expectation::class, function() {
         expect($service->store(cetera()))->toHaveBeenCalled()->atMost(2)->times();
     });
 
+    it("joins another expectation after a call check and after each of its counts", function(ExpectationSpecService $service) {
+        $service->save();
+        $service->store('a', 1);
+        $service->store('a', 1);
+
+        expect($service->save())->toHaveBeenCalled()
+            ->and($service->save())->toHaveBeenCalled()->once()
+            ->and($service->store('a', 1))->toHaveBeenCalled()->twice()
+            ->and($service->store('a', 1))->toHaveBeenCalled()->exactly(2)->times()
+            ->and($service->store('b', 2))->not()->toHaveBeenCalled()
+            ->and('value')->toBe('value');
+    });
+
     it("holds toHaveBeenCalled to the arguments it was written with, cetera() standing for any", function(ExpectationSpecService $service) {
         $service->store('a', 1);
 

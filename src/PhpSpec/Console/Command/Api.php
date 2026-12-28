@@ -70,7 +70,7 @@ final class Api extends Command
         }
 
         $this->entries($output, 'Spec DSL', $document['dsl']);
-        $this->entries($output, 'Matchers', [$document['negation'], ...$document['matchers']]);
+        $this->entries($output, 'Matchers', [$document['negation'], $document['conjunction'], ...$document['matchers']]);
         $this->entries($output, 'Mocks', $document['mocks']['functions']);
         $this->entries($output, 'Stubs, after allow()', $document['mocks']['stubs']);
         $this->entries($output, 'Mock expectations', $document['mocks']['expectations']);

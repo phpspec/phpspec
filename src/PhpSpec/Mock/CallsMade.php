@@ -16,15 +16,19 @@ namespace PhpSpec\Mock;
 
 use Closure;
 use LogicException;
+use PhpSpec\Specification\ConjunctionTrait;
 
 /**
  * @internal
  * What toHaveBeenCalled() hands back, so a count can follow it: once(),
  * twice(), exactly(N)->times(), atLeast(N)->times() or atMost(N)->times(),
  * each judged at once from the calls made so far, as the check itself was.
+ * Another expectation is joined after either with and().
  */
 final class CallsMade
 {
+    use ConjunctionTrait;
+
     private ?string $constraint = null;
 
     private int $count = 0;
@@ -34,14 +38,18 @@ final class CallsMade
      */
     public function __construct(private readonly Closure $judge) {}
 
-    public function once(): void
+    public function once(): self
     {
         $this->judgedHere('exactly', 1);
+
+        return $this;
     }
 
-    public function twice(): void
+    public function twice(): self
     {
         $this->judgedHere('exactly', 2);
+
+        return $this;
     }
 
     public function exactly(int $n): self
@@ -59,13 +67,15 @@ final class CallsMade
         return $this->pending('atMost', $n);
     }
 
-    public function times(): void
+    public function times(): self
     {
         if ($this->constraint === null) {
             throw new LogicException('times() follows exactly(), atLeast() or atMost().');
         }
 
         $this->judgedHere($this->constraint, $this->count);
+
+        return $this;
     }
 
     private function pending(string $constraint, int $count): self

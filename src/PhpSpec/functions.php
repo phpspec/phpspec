@@ -14,7 +14,6 @@
 
 namespace {
     use PhpSpec\EventDispatcher\DispatcherRegistry;
-    use PhpSpec\Mock\MatchableDouble;
     use PhpSpec\Specification\Context;
     use PhpSpec\Specification\Example;
     use PhpSpec\Specification\Expectation;
@@ -64,30 +63,9 @@ namespace {
      */
     function expect(mixed $subject): Expectation
     {
-        $trace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
-        $file = $trace['file'] ?? '';
-        $line = $trace['line'] ?? 0;
+        $stated = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
 
-        if ($subject instanceof MatchableDouble) {
-            \PhpSpec\Mock\Expectation::$lastDouble = null;
-            \PhpSpec\Mock\Expectation::$lastMockReturn = null;
-            \PhpSpec\Mock\Expectation::$lastCallForAllow = null;
-            return new \PhpSpec\Mock\Expectation($subject, $file, $line);
-        }
-
-        if (\PhpSpec\Mock\Expectation::$lastDouble !== null) {
-            $lastDouble = \PhpSpec\Mock\Expectation::$lastDouble;
-            $lastReturn = \PhpSpec\Mock\Expectation::$lastMockReturn;
-            \PhpSpec\Mock\Expectation::$lastDouble = null;
-            \PhpSpec\Mock\Expectation::$lastMockReturn = null;
-            \PhpSpec\Mock\Expectation::$lastCallForAllow = null;
-
-            if ($subject === $lastReturn) {
-                return new \PhpSpec\Mock\Expectation($lastDouble, $file, $line, $subject);
-            }
-        }
-
-        return new Expectation($subject, $file, $line);
+        return Expectation::about($subject, $stated['file'] ?? '', $stated['line'] ?? 0);
     }
 
     /**

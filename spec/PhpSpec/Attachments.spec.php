@@ -8,8 +8,8 @@ describe(Attachments::class, function () {
     it('has nothing to say until something is handed over', function () {
         $attachments = new Attachments();
 
-        expect($attachments->isEmpty())->toBeTrue();
-        expect($attachments->read())->toBe([]);
+        expect($attachments->isEmpty())->toBeTrue()
+            ->and($attachments->read())->toBe([]);
     });
 
     it('keeps text under the name it was handed over with', function () {

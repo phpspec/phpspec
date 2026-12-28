@@ -14,6 +14,14 @@ describe(Surface::class, function () {
         expect($names('expectations'))->toBe(['toReturn', 'andReturn', 'toThrow', 'toBeCalled', 'toHaveBeenCalled']);
     });
 
+    it('tells how one expectation is negated and how another is joined to it', function () {
+        $surface = (new Surface())->toArray();
+
+        expect($surface['negation']['signature'])->toBe('not(): static');
+        expect($surface['conjunction']['signature'])->toBe('and(mixed $subject): PhpSpec\Specification\Expectation');
+        expect(array_column($surface['matchers'], 'name'))->not()->toContain('and');
+    });
+
     it('names a method that returns self by its class, as every PHP version then reads it alike', function () {
         $counts = (new Surface())->toArray()['mocks']['counts'];
 

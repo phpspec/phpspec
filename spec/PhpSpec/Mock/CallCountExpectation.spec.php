@@ -4,8 +4,20 @@ use PhpSpec\Mock\CallCountExpectation;
 use PhpSpec\Mock\MethodCallsStack;
 use PhpSpec\Mock\MockedMethod;
 use PhpSpec\Result\MatchResult;
+use PhpSpec\Specification\Expectation;
 
 describe(CallCountExpectation::class, function () {
+
+    it('joins another expectation to the call it counts, about a subject of its own', function () {
+        $calls = new MethodCallsStack();
+        $calls->push(new MockedMethod(new stdClass(), 'foo', []));
+        $counted = new CallCountExpectation('foo', $calls, 'stdClass', __FILE__, __LINE__, false, null);
+
+        $joined = $counted->once()->and('value');
+
+        expect(get_class($joined))->toBe(Expectation::class);
+        $joined->toBe('value');
+    });
 
     it('passes when expected once and called once', function () {
         $calls = new MethodCallsStack();

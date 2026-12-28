@@ -17,6 +17,7 @@ namespace PhpSpec\Mock;
 use PhpSpec\EventDispatcher\DispatcherRegistry;
 use PhpSpec\EventDispatcher\Event\MatchCreated;
 use PhpSpec\Result\MatchResult;
+use PhpSpec\Specification\ConjunctionTrait;
 
 /**
  * Fluent call count expectation returned by toBeCalled().
@@ -28,6 +29,8 @@ use PhpSpec\Result\MatchResult;
  */
 final class CallCountExpectation
 {
+    use ConjunctionTrait;
+
     private string $constraint = 'atLeast';
     private int $count = 1;
 
