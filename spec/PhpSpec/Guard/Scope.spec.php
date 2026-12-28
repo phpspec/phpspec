@@ -8,8 +8,8 @@ describe(Scope::class, function () {
     it('judges files under the guarded roots', function () {
         $scope = new Scope(['src']);
 
-        expect($scope->admits('src/App/Basket.php'))->toBeTrue();
-        expect($scope->admits('tools/build.php'))->toBeFalse();
+        expect($scope->admits('src/App/Basket.php'))->toBeTrue()
+            ->and($scope->admits('tools/build.php'))->toBeFalse();
     });
 
     // Specs and features are the statement of intent. Demanding that the
@@ -17,15 +17,15 @@ describe(Scope::class, function () {
     it('never judges a spec or a feature, whatever the roots say', function () {
         $scope = new Scope(['src', 'spec', 'features']);
 
-        expect($scope->admits('spec/App/Basket.spec.php'))->toBeFalse();
-        expect($scope->admits('features/steps/checkout.steps.php'))->toBeFalse();
+        expect($scope->admits('spec/App/Basket.spec.php'))->toBeFalse()
+            ->and($scope->admits('features/steps/checkout.steps.php'))->toBeFalse();
     });
 
     it('drops what the project has allowed', function () {
         $scope = new Scope(['src'], ['src/Migrations/**']);
 
-        expect($scope->admits('src/Migrations/Version20260101.php'))->toBeFalse();
-        expect($scope->admits('src/App/Basket.php'))->toBeTrue();
+        expect($scope->admits('src/Migrations/Version20260101.php'))->toBeFalse()
+            ->and($scope->admits('src/App/Basket.php'))->toBeTrue();
     });
 
     it('has no opinion about a file that is not PHP', function () {
@@ -35,8 +35,8 @@ describe(Scope::class, function () {
     it('reads a path the same however it was written', function () {
         $scope = new Scope(['./src/']);
 
-        expect($scope->admits('./src/App/Basket.php'))->toBeTrue();
-        expect($scope->admits('src/App/Basket.php'))->toBeTrue();
+        expect($scope->admits('./src/App/Basket.php'))->toBeTrue()
+            ->and($scope->admits('src/App/Basket.php'))->toBeTrue();
     });
 
     it('bounds a delta to what it judges', function () {
@@ -48,8 +48,8 @@ describe(Scope::class, function () {
 
         $bound = (new Scope(['src'], ['src/Migrations/**']))->bound($delta);
 
-        expect($bound->files())->toBe(['src/App/Basket.php']);
-        expect($bound->lines('src/App/Basket.php'))->toBe([3, 4]);
+        expect($bound->files())->toBe(['src/App/Basket.php'])
+            ->and($bound->lines('src/App/Basket.php'))->toBe([3, 4]);
     });
 
 });

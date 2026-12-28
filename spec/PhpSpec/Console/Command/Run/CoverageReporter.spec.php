@@ -43,9 +43,9 @@ describe(CoverageReporter::class, function () {
 
             $refusal = $reporter->start(['src']);
 
-            expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class);
-            expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov');
-            expect($reporter->adapter())->toBeNull();
+            expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class)
+                ->and($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov')
+                ->and($reporter->adapter())->toBeNull();
         });
 
         it('passes on how to start turbocov again recording branches, for a run that asked for them', function (PhpRuntime $php) {
@@ -67,9 +67,9 @@ describe(CoverageReporter::class, function () {
             $reporter = new CoverageReporter(new CoverageEngines(null, $php, ''));
 
             try {
-                expect($reporter->start(['src'], perExample: true))->toBeNull();
-                expect(CoverageRegistry::collector())->toBeAnInstanceOf(PerExampleCollector::class);
-                expect($reporter->adapter())->toBe(CoverageAdapter::Pcov);
+                expect($reporter->start(['src'], perExample: true))->toBeNull()
+                    ->and(CoverageRegistry::collector())->toBeAnInstanceOf(PerExampleCollector::class)
+                    ->and($reporter->adapter())->toBe(CoverageAdapter::Pcov);
             } finally {
                 CoverageRegistry::reset();
             }
@@ -91,10 +91,10 @@ describe(CoverageReporter::class, function () {
                 $collector->endExample('probes');
                 $reporter->report(new BufferedOutput(), new CoverageOptions(sources: ['src']));
 
-                expect($reporter->adapter())->toBeAnInstanceOf(CoverageAdapter::class);
-                expect($reporter->hits())->not()->toBeEmpty();
-                expect($collector->getTests())->toBe([]);
-                expect(CoverageRegistry::collector())->toBeNull();
+                expect($reporter->adapter())->toBeAnInstanceOf(CoverageAdapter::class)
+                    ->and($reporter->hits())->not()->toBeEmpty()
+                    ->and($collector->getTests())->toBe([])
+                    ->and(CoverageRegistry::collector())->toBeNull();
             });
 
             it('credits each example when asked to collect per example', function () use ($live) {
@@ -125,8 +125,8 @@ describe(CoverageReporter::class, function () {
             $reporter = $this->reporter;
             $options = new CoverageOptions(sources: ['src']);
 
-            expect($reporter->report($output, $options))->toBeNull();
-            expect($output->fetch())->toBe('');
+            expect($reporter->report($output, $options))->toBeNull()
+                ->and($output->fetch())->toBe('');
         });
 
         it('reports without what the exclusions leave out, and keeps the hits whole for guard', function (CoverageDriver $driver, PhpRuntime $php, Filesystem $fs) {
@@ -151,10 +151,10 @@ describe(CoverageReporter::class, function () {
 
             $verdict = $reporter->report($output, new CoverageOptions(sources: [dirname($fixture)], showText: true));
 
-            expect($verdict->percentage->value())->toBe(100.0);
-            expect($output->fetch())->not()->toContain('Excluded.php');
-            expect($reporter->hits())->toHaveKey($excluded);
-            expect($read)->toBe([dirname($fixture) . '/covered_probe.php']);
+            expect($verdict->percentage->value())->toBe(100.0)
+                ->and($output->fetch())->not()->toContain('Excluded.php')
+                ->and($reporter->hits())->toHaveKey($excluded)
+                ->and($read)->toBe([dirname($fixture) . '/covered_probe.php']);
         });
 
         it('reports the branches the engine recorded beside the lines, for a run that asked for them', function (BranchDriver $driver, PhpRuntime $php, Filesystem $fs) {
@@ -183,10 +183,10 @@ describe(CoverageReporter::class, function () {
             $reporter->report($notAsked, new CoverageOptions(sources: [dirname($fixture)], showText: true));
 
             $text = $asked->fetch();
-            expect($text)->toContain('covered_probe.php ... 100.0% (1/1), branches  66.6% (2/3)');
-            expect($text)->toContain('Branches: 66.6% (2/3)');
-            expect($text)->not()->toContain('Excluded.php');
-            expect($notAsked->fetch())->not()->toContain('ranches');
+            expect($text)->toContain('covered_probe.php ... 100.0% (1/1), branches  66.6% (2/3)')
+                ->and($text)->toContain('Branches: 66.6% (2/3)')
+                ->and($text)->not()->toContain('Excluded.php')
+                ->and($notAsked->fetch())->not()->toContain('ranches');
         });
 
         it('reports the lines alone when the engine collecting records no branches', function (CoverageDriver $driver, PhpRuntime $php) {
@@ -208,10 +208,10 @@ describe(CoverageReporter::class, function () {
             $verdict = $reporter->report($output, new CoverageOptions(sources: [dirname($fixture)], showText: true, branches: true));
 
             $text = $output->fetch();
-            expect($verdict->percentage->value())->toBe(100.0);
-            expect($verdict->branches)->toBeNull();
-            expect($text)->toContain('Total: 100.0% (1/1)');
-            expect($text)->not()->toContain('ranches');
+            expect($verdict->percentage->value())->toBe(100.0)
+                ->and($verdict->branches)->toBeNull()
+                ->and($text)->toContain('Total: 100.0% (1/1)')
+                ->and($text)->not()->toContain('ranches');
         });
 
         it('judges the branches against their own minimum, and cannot when none were recorded', function (BranchDriver $driver, CoverageDriver $linesOnly) {
@@ -267,16 +267,16 @@ describe(CoverageReporter::class, function () {
                     coverageMin: '100',
                 ));
 
-                expect($verdict->met())->toBeTrue();
-                expect($verdict->exitCode())->toBeNull();
-                expect($verdict->percentage->value())->toBe(100.0);
-                expect($verdict->required)->toBe(100.0);
-                expect(file_exists($dir . '/clover.xml'))->toBeTrue();
-                expect(file_exists($dir . '/html/index.html'))->toBeTrue();
-                expect(file_exists($dir . '/coverage.json'))->toBeTrue();
-                expect($output->fetch())->toContain('meets the required');
-                expect((string) file_get_contents($dir . '/coverage.json'))
-                    ->toContain('spec/PhpSpec/Coverage/JsonReport.spec.php::probes');
+                expect($verdict->met())->toBeTrue()
+                    ->and($verdict->exitCode())->toBeNull()
+                    ->and($verdict->percentage->value())->toBe(100.0)
+                    ->and($verdict->required)->toBe(100.0)
+                    ->and(file_exists($dir . '/clover.xml'))->toBeTrue()
+                    ->and(file_exists($dir . '/html/index.html'))->toBeTrue()
+                    ->and(file_exists($dir . '/coverage.json'))->toBeTrue()
+                    ->and($output->fetch())->toContain('meets the required')
+                    ->and((string) file_get_contents($dir . '/coverage.json'))
+                        ->toContain('spec/PhpSpec/Coverage/JsonReport.spec.php::probes');
             } finally {
                 CoverageRegistry::reset();
                 @unlink($dir . '/clover.xml');
@@ -306,10 +306,10 @@ describe(CoverageReporter::class, function () {
                     coverageMin: '90',
                 ));
 
-                expect($verdict->met())->toBeFalse();
-                expect($verdict->exitCode())->toBe(1);
-                expect($verdict->percentage->value())->toBe(0.0);
-                expect($output->fetch())->toContain('below the required');
+                expect($verdict->met())->toBeFalse()
+                    ->and($verdict->exitCode())->toBe(1)
+                    ->and($verdict->percentage->value())->toBe(0.0)
+                    ->and($output->fetch())->toContain('below the required');
             } finally {
                 CoverageRegistry::reset();
             }
@@ -333,9 +333,9 @@ describe(CoverageReporter::class, function () {
 
                 expect($exitCode)->toBeNull();
                 $state = json_decode((string) file_get_contents($partialPath), true);
-                expect($state['tests'])->toHaveKey('spec/App/Calculator.spec.php::adds');
-                expect($state['aggregate'])->toHaveKey('/project/src/App/Calculator.php');
-                expect(CoverageRegistry::collector())->toBeNull();
+                expect($state['tests'])->toHaveKey('spec/App/Calculator.spec.php::adds')
+                    ->and($state['aggregate'])->toHaveKey('/project/src/App/Calculator.php')
+                    ->and(CoverageRegistry::collector())->toBeNull();
             } finally {
                 CoverageRegistry::reset();
                 if (file_exists($partialPath)) {
@@ -356,11 +356,11 @@ describe(CoverageReporter::class, function () {
             $reporter->mergePartials([$unreadable], ['Coverage is incomplete: a worker exited with code 255 before handing over its coverage.']);
             $refusal = $reporter->report($output, new CoverageOptions(sources: ['src'], showText: true, coverageMin: '90'));
 
-            expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class);
-            expect($refusal->reason)->toBe("Coverage is incomplete: a worker exited with code 255 before handing over its coverage.\nCoverage is incomplete: a worker handed over coverage that could not be read.");
-            expect($output->fetch())->toBe('');
-            expect(file_exists($unreadable))->toBeFalse();
-            expect(CoverageRegistry::collector())->toBeNull();
+            expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class)
+                ->and($refusal->reason)->toBe("Coverage is incomplete: a worker exited with code 255 before handing over its coverage.\nCoverage is incomplete: a worker handed over coverage that could not be read.")
+                ->and($output->fetch())->toBe('')
+                ->and(file_exists($unreadable))->toBeFalse()
+                ->and(CoverageRegistry::collector())->toBeNull();
         });
 
         it('merges partial state files into the active collector and removes them', function (CoverageDriver $driver, CoverageDriver $workerDriver) {
@@ -380,8 +380,8 @@ describe(CoverageReporter::class, function () {
             try {
                 $reporter->mergePartials([$partialPath]);
 
-                expect(CoverageRegistry::collector()->getTests())->toHaveKey('spec/App/Greeter.spec.php::greets');
-                expect(file_exists($partialPath))->toBeFalse();
+                expect(CoverageRegistry::collector()->getTests())->toHaveKey('spec/App/Greeter.spec.php::greets')
+                    ->and(file_exists($partialPath))->toBeFalse();
             } finally {
                 CoverageRegistry::reset();
                 if (file_exists($partialPath)) {

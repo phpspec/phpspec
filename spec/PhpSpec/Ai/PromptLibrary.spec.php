@@ -54,11 +54,11 @@ describe(PromptLibrary::class, function () {
 
         $stack = (new PromptLibrary($project, $shipped, '/project'))->stack('commands/generate');
 
-        expect($stack)->toHaveCount(2);
-        expect($stack[0]->origin)->toBe(Prompt::PROJECT);
-        expect($stack[0]->text)->toBe('OURS');
-        expect($stack[1]->origin)->toBe(Prompt::SHIPPED);
-        expect($stack[1]->text)->toBe('THEIRS');
+        expect($stack)->toHaveCount(2)
+            ->and($stack[0]->origin)->toBe(Prompt::PROJECT)
+            ->and($stack[0]->text)->toBe('OURS')
+            ->and($stack[1]->origin)->toBe(Prompt::SHIPPED)
+            ->and($stack[1]->text)->toBe('THEIRS');
     });
 
     it('stacks a single shipped layer when no override exists', function (Filesystem $project, Filesystem $shipped) {
@@ -68,8 +68,8 @@ describe(PromptLibrary::class, function () {
 
         $stack = (new PromptLibrary($project, $shipped, '/project'))->stack('commands/generate');
 
-        expect($stack)->toHaveCount(1);
-        expect($stack[0]->origin)->toBe(Prompt::SHIPPED);
+        expect($stack)->toHaveCount(1)
+            ->and($stack[0]->origin)->toBe(Prompt::SHIPPED);
     });
 
     it('expands an @include line with the named prompt, in place', function (Filesystem $fs) use ($shippedOnly) {

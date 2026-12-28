@@ -13,8 +13,8 @@ describe(CapturedOutput::class, function () {
         });
         $leaked = ob_get_clean();
 
-        expect($captured->text())->toBe("printed by the subject\n");
-        expect($leaked)->toBe('');
+        expect($captured->text())->toBe("printed by the subject\n")
+            ->and($leaked)->toBe('');
     });
 
     it('has nothing to show for a body that printed nothing', function () {
@@ -39,8 +39,8 @@ describe(CapturedOutput::class, function () {
             $thrown = $e;
         }
 
-        expect($thrown?->getMessage())->toBe('boom');
-        expect($captured->text())->toBe('as far as it got');
+        expect($thrown?->getMessage())->toBe('boom')
+            ->and($captured->text())->toBe('as far as it got');
     });
 
     it('takes back a buffer the body opened and forgot to close', function () {
@@ -53,8 +53,8 @@ describe(CapturedOutput::class, function () {
             echo 'inside a buffer of its own';
         });
 
-        expect($captured->text())->toBe('beforeinside a buffer of its own');
-        expect(ob_get_level())->toBe($depth);
+        expect($captured->text())->toBe('beforeinside a buffer of its own')
+            ->and(ob_get_level())->toBe($depth);
     });
 
     it('survives a body that closed one buffer too many', function () {

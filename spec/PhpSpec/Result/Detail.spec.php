@@ -10,12 +10,12 @@ describe("Detail classes", function() {
     context("Successful", function() {
         it("is successful and has no failure", function() {
             $detail = Successful::matcher();
-            expect($detail->isSuccessful())->toBe(true);
-            expect($detail->isFailure())->toBe(false);
-            expect($detail->getFailure())->toBe(Detail::Nothing);
-            expect($detail->getSurroundingCode())->toBe([]);
-            expect($detail->getLine())->toBeNull();
-            expect($detail->getFile())->toBeNull();
+            expect($detail->isSuccessful())->toBe(true)
+                ->and($detail->isFailure())->toBe(false)
+                ->and($detail->getFailure())->toBe(Detail::Nothing)
+                ->and($detail->getSurroundingCode())->toBe([])
+                ->and($detail->getLine())->toBeNull()
+                ->and($detail->getFile())->toBeNull();
         });
     });
 
@@ -30,15 +30,15 @@ describe("Detail classes", function() {
                 "/path/to/file.php"
             );
 
-            expect($failed->isSuccessful())->toBe(false);
-            expect($failed->isFailure())->toBe(true);
-            expect($failed->getFailure())->toBe("Expected expected_val to be actual_val");
-            expect($failed->getExpected())->toBe("expected_val");
-            expect($failed->getActual())->toBe("actual_val");
-            expect($failed->getLine())->toBe(42);
-            expect($failed->getFile())->toBe("/path/to/file.php");
-            expect($failed->getSurroundingCode())->toBeOfType('array');
-            expect($failed->getFakeExpression())->toBeNull();
+            expect($failed->isSuccessful())->toBe(false)
+                ->and($failed->isFailure())->toBe(true)
+                ->and($failed->getFailure())->toBe("Expected expected_val to be actual_val")
+                ->and($failed->getExpected())->toBe("expected_val")
+                ->and($failed->getActual())->toBe("actual_val")
+                ->and($failed->getLine())->toBe(42)
+                ->and($failed->getFile())->toBe("/path/to/file.php")
+                ->and($failed->getSurroundingCode())->toBeOfType('array')
+                ->and($failed->getFakeExpression())->toBeNull();
         });
 
         it("carries a fake expression when provided", function() {

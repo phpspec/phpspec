@@ -104,10 +104,10 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a simple scenario in features/user_adds_tasks.feature');
 
-        expect($replay->requests)->toHaveLength(1);
-        expect($outcome->step->phase)->toBe(Phase::WriteFeature);
-        expect($outcome->proposals[0]->path)->toBe('features/user_adds_tasks.feature');
-        expect($outcome->proposals[0]->new)->toContain('When I add "milk"');
+        expect($replay->requests)->toHaveLength(1)
+            ->and($outcome->step->phase)->toBe(Phase::WriteFeature)
+            ->and($outcome->proposals[0]->path)->toBe('features/user_adds_tasks.feature')
+            ->and($outcome->proposals[0]->new)->toContain('When I add "milk"');
     });
 
     it('shows the model the steps that serve a named feature, whatever their file is called', function (Filesystem $fs) {
@@ -129,8 +129,8 @@ describe(Agent::class, function () {
         (new Agent($this->config, $fs, $replay))->chat('generate', 'the body of the steps for features/clearing.feature');
 
         $context = $replay->requests[0]['messages'][1]->content;
-        expect($context)->toContain('features/steps/lists.steps.php');
-        expect($context)->toContain('getTasks');
+        expect($context)->toContain('features/steps/lists.steps.php')
+            ->and($context)->toContain('getTasks');
     });
 
     it('asks the model on the tool channel and lands its call as a proposal', function (Filesystem $fs) {
@@ -141,11 +141,11 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a spec for a Coupon that reduces a total');
 
-        expect($outcome->proposals[0]->path)->toBe('spec/Coupon.spec.php');
-        expect($replay->requests)->toHaveLength(1);
-        expect($replay->requests[0]['messages'][1]->content)->toContain('a spec for a Coupon');
-        expect($replay->requests[0]['options'])->not()->toHaveKey('temperature');
-        expect($replay->requests[0]['options']['tools'])->toHaveLength(3);
+        expect($outcome->proposals[0]->path)->toBe('spec/Coupon.spec.php')
+            ->and($replay->requests)->toHaveLength(1)
+            ->and($replay->requests[0]['messages'][1]->content)->toContain('a spec for a Coupon')
+            ->and($replay->requests[0]['options'])->not()->toHaveKey('temperature')
+            ->and($replay->requests[0]['options']['tools'])->toHaveLength(3);
     });
 
     it('places a new class named bare under the project\'s one namespace, as describe would', function (Filesystem $fs) {
@@ -155,9 +155,9 @@ describe(Agent::class, function () {
         $named = (new Agent(new Configuration(['autoload' => ['Brew\\' => 'src/Brew', 'Acme\\' => 'lib'], 'default_namespace' => 'Acme']), $fs, $proposing()))->chat('generate', 'a spec for a Coupon');
         $several = (new Agent(new Configuration(['autoload' => ['Brew\\' => 'src/Brew', 'Acme\\' => 'lib']]), $fs, $proposing()))->chat('generate', 'a spec for a Coupon');
 
-        expect($one->proposals[0]->path)->toBe('spec/Brew/Coupon.spec.php');
-        expect($named->proposals[0]->path)->toBe('spec/Acme/Coupon.spec.php');
-        expect($several->proposals[0]->path)->toBe('spec/Coupon.spec.php');
+        expect($one->proposals[0]->path)->toBe('spec/Brew/Coupon.spec.php')
+            ->and($named->proposals[0]->path)->toBe('spec/Acme/Coupon.spec.php')
+            ->and($several->proposals[0]->path)->toBe('spec/Coupon.spec.php');
     });
 
     it('names a bare class the source holds by where it lies, as the layout maps it', function (Filesystem $fs) {
@@ -202,8 +202,8 @@ describe(Agent::class, function () {
         (new Agent($this->config, $fs, $advising))->chat('next', '');
 
         foreach ([$generating, $advising] as $replay) {
-            expect($replay->requests[0]['options'])->not()->toHaveKey('toolChoice');
-            expect($replay->requests[0]['messages'][0]->content)->toContain('only a tool call carries your answer');
+            expect($replay->requests[0]['options'])->not()->toHaveKey('toolChoice')
+                ->and($replay->requests[0]['messages'][0]->content)->toContain('only a tool call carries your answer');
         }
     });
 
@@ -249,8 +249,8 @@ describe(Agent::class, function () {
 
         $agent->chat('advice', 'what next?');
 
-        expect($replay->requests[0]['options'])->not()->toHaveKey('toolChoice');
-        expect($replay->requests[0]['messages'][0]->content)->toContain('TALK to the human.');
+        expect($replay->requests[0]['options'])->not()->toHaveKey('toolChoice')
+            ->and($replay->requests[0]['messages'][0]->content)->toContain('TALK to the human.');
     });
 
     it('folds a project override over the shipped manifest per key', function (Filesystem $fs) {
@@ -274,8 +274,8 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('nonsense', 'anything');
 
-        expect($outcome->proposals)->toBe([]);
-        expect($outcome->prose)->toContain('Unknown AI command "nonsense"');
+        expect($outcome->proposals)->toBe([])
+            ->and($outcome->prose)->toContain('Unknown AI command "nonsense"');
     });
 
     it('surfaces a provider failure as prose instead of crashing the command', function (Filesystem $fs) {
@@ -283,8 +283,8 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a spec for a Coupon');
 
-        expect($outcome->proposals)->toBe([]);
-        expect($outcome->prose)->toContain('API key not valid');
+        expect($outcome->proposals)->toBe([])
+            ->and($outcome->prose)->toContain('API key not valid');
     });
 
     it('says the model did not answer, in the provider\'s words, when asking it fails', function (Filesystem $fs) {
@@ -310,8 +310,8 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a spec for a Coupon');
 
-        expect($outcome->proposals)->toBe([]);
-        expect($outcome->failure)->toBe('Provider "google" has no setting "timeot". It takes: api_key.');
+        expect($outcome->proposals)->toBe([])
+            ->and($outcome->failure)->toBe('Provider "google" has no setting "timeot". It takes: api_key.');
     });
 
     it('stands in with the feature skeleton when the provider fails on a write-feature ask', function (Filesystem $fs) {
@@ -319,9 +319,9 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a feature for completing_a_task.feature');
 
-        expect($outcome->proposals[0]->path)->toBe('features/completing_a_task.feature');
-        expect($outcome->proposals[0]->new)->toContain('Feature:');
-        expect($outcome->prose)->toContain('API key not valid');   // the failure stays visible beside the stand-in
+        expect($outcome->proposals[0]->path)->toBe('features/completing_a_task.feature')
+            ->and($outcome->proposals[0]->new)->toContain('Feature:')
+            ->and($outcome->prose)->toContain('API key not valid');   // the failure stays visible beside the stand-in
     });
 
     it('re-asks once when a tool_call command is answered in prose', function (Filesystem $fs) {
@@ -333,9 +333,9 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a spec for a Coupon');
 
-        expect($replay->requests)->toHaveLength(2);
-        expect(end($replay->requests[1]['messages'])->content)->toContain('only a tool call carries your answer');
-        expect($outcome->proposals[0]->path)->toBe('spec/Coupon.spec.php');
+        expect($replay->requests)->toHaveLength(2)
+            ->and(end($replay->requests[1]['messages'])->content)->toContain('only a tool call carries your answer')
+            ->and($outcome->proposals[0]->path)->toBe('spec/Coupon.spec.php');
     });
 
     it('fails cleanly when the model never answers on the tool channel', function (Filesystem $fs) {
@@ -344,9 +344,9 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a spec for a Coupon');
 
-        expect($outcome->proposals)->toBe([]);
-        expect($outcome->prose)->not()->toBe('');
-        expect($replay->requests)->toHaveLength(2);
+        expect($outcome->proposals)->toBe([])
+            ->and($outcome->prose)->not()->toBe('')
+            ->and($replay->requests)->toHaveLength(2);
     });
 
     it('surfaces a tool rejection as the outcome prose', function (Filesystem $fs) {
@@ -357,8 +357,8 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'a spec for a Calc');
 
-        expect($outcome->proposals)->toBe([]);
-        expect($outcome->prose)->toContain('ObjectBehavior');
+        expect($outcome->proposals)->toBe([])
+            ->and($outcome->prose)->toContain('ObjectBehavior');
     });
 
     it('surfaces a deterministic refusal as the outcome prose', function (Filesystem $fs) {
@@ -366,8 +366,8 @@ describe(Agent::class, function () {
 
         $outcome = $agent->chat('generate', 'the steps for features/missing.feature');
 
-        expect($outcome->proposals)->toBe([]);
-        expect($outcome->prose)->toContain('features/missing.feature');
+        expect($outcome->proposals)->toBe([])
+            ->and($outcome->prose)->toContain('features/missing.feature');
     });
 
     it('feeds the model the project tree and the files the instruction names', function (Filesystem $fs) {
@@ -413,10 +413,10 @@ describe(Agent::class, function () {
             $first = $replay->requests[0]['messages'];
             $second = $replay->requests[1]['messages'];
 
-            expect(count(array_filter($second, fn($message) => $message->role === Role::System)))->toBe(1);
-            expect($second[0]->content)->toBe($first[0]->content);
-            expect(end($second)->content)->toContain('and again');
-            expect(count($second))->toBe(count($first) + 2);
+            expect(count(array_filter($second, fn($message) => $message->role === Role::System)))->toBe(1)
+                ->and($second[0]->content)->toBe($first[0]->content)
+                ->and(end($second)->content)->toContain('and again')
+                ->and(count($second))->toBe(count($first) + 2);
         });
 
         it('executes tool calls through the executor and feeds results back until prose', function (Filesystem $fs) {
@@ -429,12 +429,12 @@ describe(Agent::class, function () {
 
             $outcome = $agent->chat('navigator', 'run the suite');
 
-            expect($executor->executed)->toBe(['run_specs']);
-            expect($replay->requests)->toHaveLength(2);
+            expect($executor->executed)->toBe(['run_specs'])
+                ->and($replay->requests)->toHaveLength(2);
             $toolResults = array_values(array_filter($replay->requests[1]['messages'], fn($message) => $message->role === Role::Tool));
-            expect($toolResults[0]->content)->toBe('ok:run_specs');
-            expect($toolResults[0]->toolCallId)->toBe('t1');
-            expect($outcome->prose)->toBe('all green');
+            expect($toolResults[0]->content)->toBe('ok:run_specs')
+                ->and($toolResults[0]->toolCallId)->toBe('t1')
+                ->and($outcome->prose)->toBe('all green');
         });
 
         it('ends the turn with the executor\'s hand-back line', function (Filesystem $fs) {
@@ -448,8 +448,8 @@ describe(Agent::class, function () {
 
             $outcome = $agent->chat('navigator', 'do the thing');
 
-            expect($replay->requests)->toHaveLength(1);
-            expect($outcome->prose)->toBe('That is my one change for this turn.');
+            expect($replay->requests)->toHaveLength(1)
+                ->and($outcome->prose)->toBe('That is my one change for this turn.');
         });
 
         it('re-asks the round the session says was misdelivered', function (Filesystem $fs) {
@@ -463,9 +463,9 @@ describe(Agent::class, function () {
 
             $outcome = $agent->chat('navigator', 'what next?');
 
-            expect($replay->requests)->toHaveLength(2);
-            expect((string) json_encode($replay->requests[1]['messages']))->toContain('Make the offer now with offer_change.');
-            expect($outcome->prose)->toBe('here is the change');
+            expect($replay->requests)->toHaveLength(2)
+                ->and((string) json_encode($replay->requests[1]['messages']))->toContain('Make the offer now with offer_change.')
+                ->and($outcome->prose)->toBe('here is the change');
         });
 
         it('ends a prose turn the session has nothing to correct', function (Filesystem $fs) {
@@ -474,8 +474,8 @@ describe(Agent::class, function () {
 
             $outcome = $agent->chat('navigator', 'what next?');
 
-            expect($replay->requests)->toHaveLength(1);
-            expect($outcome->prose)->toBe('what should the argument be?');
+            expect($replay->requests)->toHaveLength(1)
+                ->and($outcome->prose)->toBe('what should the argument be?');
         });
 
         it('says the new command\'s system prompt after the input when the command changes, leaving the first in place', function (Filesystem $fs) {
@@ -488,11 +488,11 @@ describe(Agent::class, function () {
             $first = $replay->requests[0]['messages'];
             $second = $replay->requests[1]['messages'];
 
-            expect(array_slice($second, 0, count($first)))->toBeLike($first);
-            expect($second[0]->content)->toContain('NAVIGATOR');
-            expect(end($second)->role)->toBe(Role::System);
-            expect(end($second)->content)->toContain('DRIVER');
-            expect(prev($second)->content)->toContain('you drive now');
+            expect(array_slice($second, 0, count($first)))->toBeLike($first)
+                ->and($second[0]->content)->toContain('NAVIGATOR')
+                ->and(end($second)->role)->toBe(Role::System)
+                ->and(end($second)->content)->toContain('DRIVER')
+                ->and(prev($second)->content)->toContain('you drive now');
         });
 
         it('grounds the suite state once: the situation message carries it, the context block does not', function (Filesystem $fs) {
@@ -511,9 +511,9 @@ describe(Agent::class, function () {
 
             $messages = $replay->requests[0]['messages'];
             $situations = array_values(array_filter($messages, fn($message) => is_string($message->content) && str_starts_with($message->content, '[Current situation]')));
-            expect($situations)->toHaveLength(1);
-            expect($situations[0]->content)->toContain('FEATURES: 1 features');
-            expect(end($messages)->content)->not()->toContain('# Suite state');
+            expect($situations)->toHaveLength(1)
+                ->and($situations[0]->content)->toContain('FEATURES: 1 features')
+                ->and(end($messages)->content)->not()->toContain('# Suite state');
         });
 
         it('never executes a tool call without an executor: the call stays a proposal', function (Filesystem $fs) {
@@ -525,8 +525,8 @@ describe(Agent::class, function () {
 
             $outcome = $agent->chat('generate', 'update src/App/A.php please');
 
-            expect($replay->requests)->toHaveLength(1);
-            expect($outcome->proposals)->toHaveLength(1);
+            expect($replay->requests)->toHaveLength(1)
+                ->and($outcome->proposals)->toHaveLength(1);
             $captures = array_filter(array_keys($this->written), fn(string $path) => str_ends_with($path, '.phpspec/ai/last-request.json'));
             expect(array_keys($this->written))->toBe(array_values($captures));
         });

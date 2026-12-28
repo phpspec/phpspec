@@ -26,8 +26,8 @@ describe(Inspection::class, function () {
 
         $verdict = $inspection->judge($this->exercised);
 
-        expect($verdict->judged())->toBeFalse();
-        expect($verdict->reason())->toContain('no baseline is recorded in this checkout');
+        expect($verdict->judged())->toBeFalse()
+            ->and($verdict->reason())->toContain('no baseline is recorded in this checkout');
     });
 
     it('refuses to judge a run that collected no coverage', function (Filesystem $fs, Git $git) {
@@ -37,8 +37,8 @@ describe(Inspection::class, function () {
 
         $verdict = $inspection->judge(Coverage::nothing());
 
-        expect($verdict->judged())->toBeFalse();
-        expect($verdict->reason())->toContain('no coverage was collected');
+        expect($verdict->judged())->toBeFalse()
+            ->and($verdict->reason())->toContain('no coverage was collected');
     });
 
     // A shallow clone, or a commit that has been rebased away: git cannot
@@ -51,8 +51,8 @@ describe(Inspection::class, function () {
 
         $verdict = $inspection->judge($this->exercised);
 
-        expect($verdict->judged())->toBeFalse();
-        expect($verdict->reason())->toBe('Guard cannot compare against the recorded commit.');
+        expect($verdict->judged())->toBeFalse()
+            ->and($verdict->reason())->toBe('Guard cannot compare against the recorded commit.');
     });
 
     it('judges what changed once it has a baseline and coverage', function (Filesystem $fs, Git $git) {
@@ -62,8 +62,8 @@ describe(Inspection::class, function () {
 
         $verdict = $inspection->judge($this->exercised);
 
-        expect($verdict->judged())->toBeTrue();
-        expect($verdict->held())->toBeTrue();
+        expect($verdict->judged())->toBeTrue()
+            ->and($verdict->held())->toBeTrue();
     });
 
     it('judges against a commit named on the command line without reading a baseline', function (Filesystem $fs, Git $git) {
@@ -72,8 +72,8 @@ describe(Inspection::class, function () {
 
         $verdict = $inspection->judgeAgainst('origin/main', $this->exercised);
 
-        expect($verdict->judged())->toBeTrue();
-        expect($verdict->held())->toBeTrue();
+        expect($verdict->judged())->toBeTrue()
+            ->and($verdict->held())->toBeTrue();
     });
 
 });

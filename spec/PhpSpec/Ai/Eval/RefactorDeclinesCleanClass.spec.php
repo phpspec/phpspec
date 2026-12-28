@@ -136,24 +136,24 @@ describe('E15 refactor: a clean class is declined, replayed from a live session'
     it('says there is nothing to refactor, in the model\'s words, and writes nothing', function () {
         $tester = ($this->refactor)();
 
-        expect($tester->getStatusCode())->toBe(0);
-        expect(preg_replace('/\s+/', ' ', $tester->getDisplay()))->toContain('Nothing to refactor in Brew\\Till: ' . $this->reason);
-        expect(($this->code)())->toBe($this->before);
+        expect($tester->getStatusCode())->toBe(0)
+            ->and(preg_replace('/\s+/', ' ', $tester->getDisplay()))->toContain('Nothing to refactor in Brew\\Till: ' . $this->reason)
+            ->and(($this->code)())->toBe($this->before);
     });
 
     it('answers a coding agent with the reason as its receipt', function () {
         $tester = ($this->refactor)(['--format' => 'agent']);
 
-        expect(json_decode($tester->getDisplay(), true)['declined'])->toBe($this->reason);
-        expect(($this->code)())->toBe($this->before);
+        expect(json_decode($tester->getDisplay(), true)['declined'])->toBe($this->reason)
+            ->and(($this->code)())->toBe($this->before);
     });
 
     it('offered the model a plan or a decline, and asked it to answer with one of them', function () {
         ($this->refactor)();
 
         $request = $this->replay->requests[0];
-        expect(array_map(fn($tool) => $tool->getName(), $request['options']['tools']))->toBe(['propose_plan', 'decline_refactoring']);
-        expect($request['options'])->not()->toHaveKey('toolChoice');
-        expect($request['messages'][0]->content)->toContain('only a tool call carries your answer');
+        expect(array_map(fn($tool) => $tool->getName(), $request['options']['tools']))->toBe(['propose_plan', 'decline_refactoring'])
+            ->and($request['options'])->not()->toHaveKey('toolChoice')
+            ->and($request['messages'][0]->content)->toContain('only a tool call carries your answer');
     });
 });

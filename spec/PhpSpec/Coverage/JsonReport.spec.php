@@ -41,9 +41,9 @@ describe(JsonReport::class, function () {
         (new JsonReport())->render($this->tests, $this->sources, $this->filePath);
 
         $document = json_decode((string) file_get_contents($this->filePath), true);
-        expect($document['version'])->toBe(1);
-        expect($document['tests'])->toBe($this->tests);
-        expect($document['sources'])->toBe($this->sources);
+        expect($document['version'])->toBe(1)
+            ->and($document['tests'])->toBe($this->tests)
+            ->and($document['sources'])->toBe($this->sources);
     });
 
     it('writes the document a whole encoding would, byte for byte, a source file at a time', function () {
@@ -90,13 +90,13 @@ describe(JsonReport::class, function () {
 
         (new JsonReport())->render($this->tests, [], $this->filePath);
 
-        expect(json_decode((string) file_get_contents($this->filePath), true)['sources'])->toBe([]);
-        expect(scandir(dirname($this->filePath)))->toBe(['.', '..', 'coverage.json']);
+        expect(json_decode((string) file_get_contents($this->filePath), true)['sources'])->toBe([])
+            ->and(scandir(dirname($this->filePath)))->toBe(['.', '..', 'coverage.json']);
     });
 
     it('leaves nothing behind when the document cannot be encoded', function () {
-        expect(fn() => (new JsonReport())->render(['spec/Bad.spec.php::Bad' => ['time' => 0.1, 'memory' => 1, 'spec_file' => "\xB1\x31", 'spec_checksum' => 'c3']], [], $this->filePath))->toThrow(RuntimeException::class);
-        expect(scandir(dirname($this->filePath)))->toBe(['.', '..']);
+        expect(fn() => (new JsonReport())->render(['spec/Bad.spec.php::Bad' => ['time' => 0.1, 'memory' => 1, 'spec_file' => "\xB1\x31", 'spec_checksum' => 'c3']], [], $this->filePath))->toThrow(RuntimeException::class)
+            ->and(scandir(dirname($this->filePath)))->toBe(['.', '..']);
 
         rmdir(dirname($this->filePath));
     });

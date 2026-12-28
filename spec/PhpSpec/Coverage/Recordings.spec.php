@@ -89,8 +89,8 @@ describe(Recordings::class, function () {
 
         $merged = ($this->recordings)($ran, $left);
 
-        expect($merged['/project/src/Repo.php'][9])->toBe(1);
-        expect($merged['/project/src/Only.php'])->toBe([3 => -1]);
+        expect($merged['/project/src/Repo.php'][9])->toBe(1)
+            ->and($merged['/project/src/Only.php'])->toBe([3 => -1]);
     });
 
     it('merges a single process as it recorded', function () {

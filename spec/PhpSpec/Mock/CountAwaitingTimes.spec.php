@@ -80,7 +80,7 @@ describe(CountAwaitingTimes::class, function () {
         expect($failures)->toHaveCount(1)
             ->and($failures[0]->getMessage())->toBe('atMost(3) was left without times().')
             ->and($failures[0]->getFile())->toBe(__FILE__)
-            ->and($failures[0]->getLine())->toBe($line);
-        expect(array_filter($followed, static fn(Closure $match): bool => $match()->isFailure()))->toBe([]);
+            ->and($failures[0]->getLine())->toBe($line)
+            ->and(array_filter($followed, static fn(Closure $match): bool => $match()->isFailure()))->toBe([]);
     });
 });

@@ -51,28 +51,28 @@ describe(RefactorModel::class, function () {
     it('asks for a plan with the subject, its spec and the classes it imports, and reads it', function () {
         $plan = ($this->model)($this->plan)->plan($this->target, '');
 
-        expect($plan)->toBeAnInstanceOf(RefactorPlan::class);
-        expect($plan->technique)->toBe('Replace Conditional with Polymorphism');
-        expect($plan->rationale)->toBe("CheckoutService decides every discount itself.\n\nA DiscountPolicy takes each rule.");
-        expect($plan->steps)->toBeLike([new PlannedStep('Introduce a DiscountPolicy abstraction', 'Introducing DiscountPolicy'), new PlannedStep('Describe LoyaltyDiscount', 'Describe LoyaltyDiscount')]);
-        expect($plan->tokens)->toBe(1200);
+        expect($plan)->toBeAnInstanceOf(RefactorPlan::class)
+            ->and($plan->technique)->toBe('Replace Conditional with Polymorphism')
+            ->and($plan->rationale)->toBe("CheckoutService decides every discount itself.\n\nA DiscountPolicy takes each rule.")
+            ->and($plan->steps)->toBeLike([new PlannedStep('Introduce a DiscountPolicy abstraction', 'Introducing DiscountPolicy'), new PlannedStep('Describe LoyaltyDiscount', 'Describe LoyaltyDiscount')])
+            ->and($plan->tokens)->toBe(1200);
 
         $request = $this->replay->requests[0];
         $asked = $request['messages'][1]->content;
-        expect($asked)->toContain("# src/App/Checkout/CheckoutService.php\n");
-        expect($asked)->toContain("# spec/App/Checkout/CheckoutService.spec.php\n");
-        expect($asked)->toContain("# src/App/Pricing/Rates.php\n");
-        expect($request['options'])->not()->toHaveKey('toolChoice');
-        expect($request['messages'][0]->content)->toContain('only a tool call carries your answer');
-        expect(array_map(fn($tool) => $tool->getName(), $request['options']['tools']))->toBe(['propose_plan', 'decline_refactoring']);
+        expect($asked)->toContain("# src/App/Checkout/CheckoutService.php\n")
+            ->and($asked)->toContain("# spec/App/Checkout/CheckoutService.spec.php\n")
+            ->and($asked)->toContain("# src/App/Pricing/Rates.php\n")
+            ->and($request['options'])->not()->toHaveKey('toolChoice')
+            ->and($request['messages'][0]->content)->toContain('only a tool call carries your answer')
+            ->and(array_map(fn($tool) => $tool->getName(), $request['options']['tools']))->toBe(['propose_plan', 'decline_refactoring']);
     });
 
     it('takes a plan with no steps, or an answer with neither plan nor reason, for a model that failed', function () {
         $empty = ($this->model)(new Response('', [new ToolCall('p', 'propose_plan', ['technique' => 'Extract Class', 'rationale' => 'x', 'steps' => []])]));
         $silent = ($this->model)(new Response(''), new Response(''));
 
-        expect(fn() => $empty->plan($this->target, ''))->toThrow(new UnansweredException('The model proposed a plan with no steps.'));
-        expect(fn() => $silent->plan($this->target, ''))->toThrow(new UnansweredException('The model answered with neither a plan nor a reason to decline.'));
+        expect(fn() => $empty->plan($this->target, ''))->toThrow(new UnansweredException('The model proposed a plan with no steps.'))
+            ->and(fn() => $silent->plan($this->target, ''))->toThrow(new UnansweredException('The model answered with neither a plan nor a reason to decline.'));
     });
 
     it('says the model did not answer, in the provider\'s words, when asking it fails', function () {
@@ -101,8 +101,8 @@ describe(RefactorModel::class, function () {
         $declined = ($this->model)(new Response('', [new ToolCall('d1', 'decline_refactoring', ['reason' => 'It does one thing.'])]))->plan($this->target, '');
         $prose = ($this->model)(new Response('Let me look.'), new Response('Nothing here is worth moving.'))->plan($this->target, '');
 
-        expect($declined)->toBeLike(new Declined('It does one thing.'));
-        expect($prose)->toBeLike(new Declined('Nothing here is worth moving.'));
+        expect($declined)->toBeLike(new Declined('It does one thing.'))
+            ->and($prose)->toBeLike(new Declined('Nothing here is worth moving.'));
     });
 
     it('asks for each step with the files as they now are, and reads what it writes and whether it means red', function () {
@@ -117,17 +117,17 @@ describe(RefactorModel::class, function () {
 
         $step = $model->step($plan, 1);
 
-        expect($step->title)->toBe('Describe LoyaltyDiscount');
-        expect($step->red)->toBeTrue();
-        expect($step->tokens)->toBe(800);
-        expect($step->files[0]->path)->toBe('spec/App/Checkout/LoyaltyDiscount.spec.php');
-        expect($step->files[0]->isNew)->toBeTrue();
-        expect($step->files[1]->old)->toBe($this->files['/proj/src/App/Checkout/CheckoutService.php']);
-        expect($step->files[1]->new)->toBe("<?php // changed\n");
+        expect($step->title)->toBe('Describe LoyaltyDiscount')
+            ->and($step->red)->toBeTrue()
+            ->and($step->tokens)->toBe(800)
+            ->and($step->files[0]->path)->toBe('spec/App/Checkout/LoyaltyDiscount.spec.php')
+            ->and($step->files[0]->isNew)->toBeTrue()
+            ->and($step->files[1]->old)->toBe($this->files['/proj/src/App/Checkout/CheckoutService.php'])
+            ->and($step->files[1]->new)->toBe("<?php // changed\n");
         $asked = end($this->replay->requests[1]['messages'])->content;
-        expect($asked)->toContain('Step 2 of 2: Describe LoyaltyDiscount');
-        expect($asked)->toContain("# src/App/Checkout/CheckoutService.php\n");
-        expect($this->replay->requests[1]['options'])->not()->toHaveKey('toolChoice');
+        expect($asked)->toContain('Step 2 of 2: Describe LoyaltyDiscount')
+            ->and($asked)->toContain("# src/App/Checkout/CheckoutService.php\n")
+            ->and($this->replay->requests[1]['options'])->not()->toHaveKey('toolChoice');
     });
 
     it('asks once more for a tool call when the model answers a plan or a step in prose', function () {
@@ -137,10 +137,10 @@ describe(RefactorModel::class, function () {
         $plan = $model->plan($this->target, '');
         $model->step($plan, 1);
 
-        expect($plan)->toBeAnInstanceOf(RefactorPlan::class);
-        expect($this->replay->requests)->toHaveLength(4);
-        expect(end($this->replay->requests[1]['messages'])->content)->toContain('only a tool call carries your answer');
-        expect(end($this->replay->requests[3]['messages'])->content)->toContain('only a tool call carries your answer');
+        expect($plan)->toBeAnInstanceOf(RefactorPlan::class)
+            ->and($this->replay->requests)->toHaveLength(4)
+            ->and(end($this->replay->requests[1]['messages'])->content)->toContain('only a tool call carries your answer')
+            ->and(end($this->replay->requests[3]['messages'])->content)->toContain('only a tool call carries your answer');
     });
 
     it('refuses a step that writes outside the source and spec paths, or a file that is not PHP', function () {
@@ -161,9 +161,9 @@ describe(RefactorModel::class, function () {
 
         $fixed = $model->fix($model->step($plan, 0), 'spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100');
 
-        expect($fixed->title)->toBe('Introduce a DiscountPolicy abstraction');
-        expect($fixed->files[0]->new)->toBe("<?php // fixed\n");
-        expect(end($this->replay->requests[2]['messages'])->content)->toContain('spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100');
+        expect($fixed->title)->toBe('Introduce a DiscountPolicy abstraction')
+            ->and($fixed->files[0]->new)->toBe("<?php // fixed\n")
+            ->and(end($this->replay->requests[2]['messages'])->content)->toContain('spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100');
     });
 
     it('says which files the plan was made reading, each by a hash of its content', function () {
@@ -184,15 +184,15 @@ describe(RefactorModel::class, function () {
         $step = $model->step($plan, 0);
 
         $messages = $this->replay->requests[0]['messages'];
-        expect($step->files[0]->path)->toBe('src/App/Checkout/DiscountPolicy.php');
-        expect($messages[1]->content)->toContain("# src/App/Checkout/CheckoutService.php\n");
-        expect($messages[2]->toolCalls[0]->name)->toBe('propose_plan');
-        expect($messages[2]->toolCalls[0]->arguments)->toBe($plan->toArray());
-        expect(end($messages)->content)->toStartWith('Step 1 of 1: Introduce a DiscountPolicy abstraction');
+        expect($step->files[0]->path)->toBe('src/App/Checkout/DiscountPolicy.php')
+            ->and($messages[1]->content)->toContain("# src/App/Checkout/CheckoutService.php\n")
+            ->and($messages[2]->toolCalls[0]->name)->toBe('propose_plan')
+            ->and($messages[2]->toolCalls[0]->arguments)->toBe($plan->toArray())
+            ->and(end($messages)->content)->toStartWith('Step 1 of 1: Introduce a DiscountPolicy abstraction');
 
         $replayed = ReplayProvider::fromConversation(json_decode($this->files['/proj/.phpspec/ai/last-refactor.json'] ?? '', true));
-        expect($replayed->chat([])->toolCalls[0]->name)->toBe('propose_plan');
-        expect($replayed->chat([])->toolCalls[0]->name)->toBe('propose_step');
+        expect($replayed->chat([])->toolCalls[0]->name)->toBe('propose_plan')
+            ->and($replayed->chat([])->toolCalls[0]->name)->toBe('propose_step');
     });
 
     it('keeps the conversation as a recording that replays it, answer by answer', function () {
@@ -203,10 +203,10 @@ describe(RefactorModel::class, function () {
         $recording = json_decode($this->files['/proj/.phpspec/ai/last-refactor.json'] ?? '', true);
         $replayed = ReplayProvider::fromConversation($recording);
 
-        expect($recording['command'])->toBe('refactor');
-        expect($recording['target'])->toBe('App\\Checkout\\CheckoutService');
-        expect($replayed->chat([])->toolCalls[0]->name)->toBe('propose_plan');
-        expect($replayed->chat([])->toolCalls[0]->arguments['files'][0]['path'])->toBe('src/App/Checkout/DiscountPolicy.php');
+        expect($recording['command'])->toBe('refactor')
+            ->and($recording['target'])->toBe('App\\Checkout\\CheckoutService')
+            ->and($replayed->chat([])->toolCalls[0]->name)->toBe('propose_plan')
+            ->and($replayed->chat([])->toolCalls[0]->arguments['files'][0]['path'])->toBe('src/App/Checkout/DiscountPolicy.php');
     });
 
     it('sends back with each answer what the provider left on it, and records it for a replay', function () {
@@ -218,8 +218,8 @@ describe(RefactorModel::class, function () {
 
         $recording = json_decode($this->files['/proj/.phpspec/ai/last-refactor.json'] ?? '', true);
 
-        expect($this->replay->requests[1]['messages'][2]->replay)->toBe($replay);
-        expect($recording['turns'][0]['rounds'][0]['response']['replay'])->toBe($replay);
-        expect(ReplayProvider::fromConversation($recording)->chat([])->replay)->toBe($replay);
+        expect($this->replay->requests[1]['messages'][2]->replay)->toBe($replay)
+            ->and($recording['turns'][0]['rounds'][0]['response']['replay'])->toBe($replay)
+            ->and(ReplayProvider::fromConversation($recording)->chat([])->replay)->toBe($replay);
     });
 });

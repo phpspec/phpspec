@@ -28,8 +28,8 @@ describe(SpecGenerator::class, function () {
 
     it("creates directory when it does not exist", function (Filesystem $fs) {
         allow($fs->exists(any()))->toReturn(false);
-        expect($fs->mkdir(any()))->toBeCalled();
-        expect($fs->write(cetera()))->toBeCalled();
+        expect($fs->mkdir(any()))->toBeCalled()
+            ->and($fs->write(cetera()))->toBeCalled();
 
         $this->generator->generate('App/Service');
     });
@@ -45,15 +45,15 @@ describe(SpecGenerator::class, function () {
     it("ends every line with a line feed alone, whatever line ending its own source was checked out with", function () {
         $skeleton = $this->generator->skeleton('Calculator');
 
-        expect($skeleton)->toContain("\n");
-        expect($skeleton)->not()->toContain("\r");
+        expect($skeleton)->toContain("\n")
+            ->and($skeleton)->not()->toContain("\r");
     });
 
     it("keeps the newline at the end of a spec it grows by an example", function () {
         $grown = $this->generator->withExample($this->generator->skeleton('Calculator'), 'Calculator', 'add');
 
-        expect($grown)->toEndWith("\n");
-        expect($grown)->toContain("it(\"should add\"");
+        expect($grown)->toEndWith("\n")
+            ->and($grown)->toContain("it(\"should add\"");
     });
 
     it("returns true when it creates the spec file", function (Filesystem $fs) {
@@ -107,8 +107,8 @@ describe(SpecGenerator::class, function () {
 
         $this->generator->addExample('Calculator', 'add');
 
-        expect($written)->toContain('should add');
-        expect($written)->toContain('$this->calculator->add()');
+        expect($written)->toContain('should add')
+            ->and($written)->toContain('$this->calculator->add()');
     });
 
     it("returns true when an example is added", function (Filesystem $fs) {
@@ -143,8 +143,8 @@ describe(SpecGenerator::class, function () {
         });
         PHP);
 
-        expect($this->generator->addExample('Calculator', 'add'))->toBe(false);
-        expect($fs->write($specPath, ''))->not()->toBeCalled();
+        expect($this->generator->addExample('Calculator', 'add'))->toBe(false)
+            ->and($fs->write($specPath, ''))->not()->toBeCalled();
     });
 
     it("does not add example when spec file does not exist", function (Filesystem $fs) {
@@ -179,10 +179,10 @@ describe(SpecGenerator::class, function () {
     it('drafts a spec skeleton without touching disk', function () {
         $content = $this->generator->skeleton('App/Basket');
 
-        expect($content)->toContain('use App\\Basket;');
-        expect($content)->toContain('describe(Basket::class');
-        expect($content)->toContain('this("basket"');
-        expect($content)->toContain('it("instantiates"');
+        expect($content)->toContain('use App\\Basket;')
+            ->and($content)->toContain('describe(Basket::class')
+            ->and($content)->toContain('this("basket"')
+            ->and($content)->toContain('it("instantiates"');
     });
 
     it('drafts an added example into given content without touching disk', function () {
@@ -190,8 +190,8 @@ describe(SpecGenerator::class, function () {
 
         $grown = $this->generator->withExample($content, 'App/Basket', 'total');
 
-        expect($grown)->toContain('it("should total"');
-        expect($grown)->toContain('$this->basket->total()');
+        expect($grown)->toContain('it("should total"')
+            ->and($grown)->toContain('$this->basket->total()');
     });
 
     it('drafts nothing when the method is already exemplified', function () {

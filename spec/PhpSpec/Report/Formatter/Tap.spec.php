@@ -36,13 +36,13 @@ describe(Tap::class, function() {
         (new Tap($output, $this->outcomes))->format(new SuiteResult([new FeatureResult('Shop', $scenarios)]));
 
         $text = str_replace(PHP_EOL, "\n", $output->fetch());
-        expect($text)->toContain("1..6");
-        expect($text)->toContain("ok 1 - Shop > Pays\n");
-        expect($text)->toContain("not ok 2 - Shop > Refunds\n  ---\n  message: Expected 0 to be 5\n  step: Then the total is refunded\n  at: features/steps/shop.php:7\n  ...");
-        expect($text)->toContain("ok 3 - Shop > Later # SKIP Needs the gateway");
-        expect($text)->toContain("not ok 4 - Shop > Unknown\n  ---\n  message: \"Undefined step: When something new\"\n  step: When something new\n  ...");
-        expect($text)->toContain("ok 5 - Shop > Closed # SKIP Closed on Sundays");
-        expect($text)->toContain("not ok 6 - Shop > Waits, then lacks a step\n");
+        expect($text)->toContain("1..6")
+            ->and($text)->toContain("ok 1 - Shop > Pays\n")
+            ->and($text)->toContain("not ok 2 - Shop > Refunds\n  ---\n  message: Expected 0 to be 5\n  step: Then the total is refunded\n  at: features/steps/shop.php:7\n  ...")
+            ->and($text)->toContain("ok 3 - Shop > Later # SKIP Needs the gateway")
+            ->and($text)->toContain("not ok 4 - Shop > Unknown\n  ---\n  message: \"Undefined step: When something new\"\n  step: When something new\n  ...")
+            ->and($text)->toContain("ok 5 - Shop > Closed # SKIP Closed on Sundays")
+            ->and($text)->toContain("not ok 6 - Shop > Waits, then lacks a step\n");
     });
 
     it("lists what a test point raised under it, a key for each kind whichever step raised it, after what went wrong when it failed, and nothing under a quiet one", function() {
@@ -131,9 +131,9 @@ describe(Tap::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("TAP version 13");
-        expect($text)->toContain("1..1");
-        expect($text)->toContain("ok 1 - passes");
+        expect($text)->toContain("TAP version 13")
+            ->and($text)->toContain("1..1")
+            ->and($text)->toContain("ok 1 - passes");
     });
 
     it("formats failing results", function() {
@@ -147,8 +147,8 @@ describe(Tap::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("not ok 1 - fails");
-        expect($text)->toContain("Expected a to be b");
+        expect($text)->toContain("not ok 1 - fails")
+            ->and($text)->toContain("Expected a to be b");
     });
 
     it("formats error results", function() {
@@ -162,8 +162,8 @@ describe(Tap::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("not ok 1 - errors");
-        expect($text)->toContain("boom");
+        expect($text)->toContain("not ok 1 - errors")
+            ->and($text)->toContain("boom");
     });
 
     it("formats pending results as SKIP", function() {
@@ -191,9 +191,9 @@ describe(Tap::class, function() {
         $formatter->format($suite);
         $text = $output->fetch();
 
-        expect($text)->toContain("ok 1 - is pending # SKIP Needs the rates API");
-        expect($text)->toContain("ok 2 - is skipped # SKIP No network here");
-        expect($text)->toContain("ok 3 - is skipped bare # SKIP skipped");
+        expect($text)->toContain("ok 1 - is pending # SKIP Needs the rates API")
+            ->and($text)->toContain("ok 2 - is skipped # SKIP No network here")
+            ->and($text)->toContain("ok 3 - is skipped bare # SKIP skipped");
     });
 
     it("formats results with nested contexts", function() {
@@ -231,10 +231,10 @@ describe(Tap::class, function() {
             $formatter->end($suite);
 
             $text = $output->fetch();
-            expect($text)->toContain('TAP version 13');
-            expect($text)->toContain('ok 1 - passes');
-            expect($text)->toContain('ok 2 - also passes');
-            expect($text)->toContain('1..2');
+            expect($text)->toContain('TAP version 13')
+                ->and($text)->toContain('ok 1 - passes')
+                ->and($text)->toContain('ok 2 - also passes')
+                ->and($text)->toContain('1..2');
         });
     });
 

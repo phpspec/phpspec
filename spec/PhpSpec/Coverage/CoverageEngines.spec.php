@@ -43,9 +43,9 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']);
 
-            expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class);
-            expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov');
-            expect($refusal->remedy)->toBe('XDEBUG_MODE=coverage vendor/bin/phpspec run --coverage');
+            expect($refusal)->toBeAnInstanceOf(CoverageRefusal::class)
+                ->and($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov')
+                ->and($refusal->remedy)->toBe('XDEBUG_MODE=coverage vendor/bin/phpspec run --coverage');
         });
 
         it('prefers the command under PCOV when both are loaded and neither is enabled', function (PhpRuntime $php) use ($runtime) {
@@ -59,8 +59,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov');
-            expect($refusal->remedy)->toBeNull();
+            expect($refusal->reason)->toBe('Code coverage requires PCOV, Xdebug in coverage mode, or turbocov')
+                ->and($refusal->remedy)->toBeNull();
         });
 
         it('refuses for the named engine when it is loaded but not enabled, with the command under it', function (PhpRuntime $php) use ($runtime) {
@@ -68,8 +68,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(CoverageAdapter::Pcov, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('Code coverage requires PCOV enabled');
-            expect($refusal->remedy)->toBe('php -d pcov.enabled=1 vendor/bin/phpspec run --coverage');
+            expect($refusal->reason)->toBe('Code coverage requires PCOV enabled')
+                ->and($refusal->remedy)->toBe('php -d pcov.enabled=1 vendor/bin/phpspec run --coverage');
         });
 
         it('refuses for the named engine with no command when it is not loaded', function (PhpRuntime $php) use ($runtime) {
@@ -77,8 +77,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(CoverageAdapter::Xdebug, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('Code coverage requires Xdebug with coverage mode enabled');
-            expect($refusal->remedy)->toBeNull();
+            expect($refusal->reason)->toBe('Code coverage requires Xdebug with coverage mode enabled')
+                ->and($refusal->remedy)->toBeNull();
         });
 
         it('refuses PCOV when a directory the run reports on is outside what PCOV traces, naming the ways past it', function (PhpRuntime $php) use ($runtime) {
@@ -86,12 +86,12 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['lib']);
 
-            expect($refusal->reason)->toBe('PCOV traces src, not lib');
-            expect($refusal->remedy)->toBe('php -d pcov.enabled=1 -d pcov.directory=lib vendor/bin/phpspec run --coverage');
-            expect($refusal->options)->toBe([
-                'Set pcov.directory=lib in php.ini to trace it in every run.',
-                'Set coverage_adapter: xdebug in the config to collect with Xdebug.',
-            ]);
+            expect($refusal->reason)->toBe('PCOV traces src, not lib')
+                ->and($refusal->remedy)->toBe('php -d pcov.enabled=1 -d pcov.directory=lib vendor/bin/phpspec run --coverage')
+                ->and($refusal->options)->toBe([
+                    'Set pcov.directory=lib in php.ini to trace it in every run.',
+                    'Set coverage_adapter: xdebug in the config to collect with Xdebug.',
+                ]);
         });
 
         it('says how to run phpspec again under PCOV tracing what the run reports on, when it knows the command it was started by', function (PhpRuntime $php) use ($runtime) {
@@ -100,8 +100,8 @@ describe(CoverageEngines::class, function () {
             $started = new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage', ['vendor/bin/phpspec', 'run', '--coverage']);
             $unknown = new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage');
 
-            expect($started->inThisProcess(['./src', 'lib'])->restart)->toBe(['-d', 'pcov.enabled=1', '-d', 'pcov.directory=.', 'vendor/bin/phpspec', 'run', '--coverage']);
-            expect($unknown->inThisProcess(['./src', 'lib'])->restart)->toBe([]);
+            expect($started->inThisProcess(['./src', 'lib'])->restart)->toBe(['-d', 'pcov.enabled=1', '-d', 'pcov.directory=.', 'vendor/bin/phpspec', 'run', '--coverage'])
+                ->and($unknown->inThisProcess(['./src', 'lib'])->restart)->toBe([]);
         });
 
         it('offers Xdebug as a way past only when Xdebug is loaded', function (PhpRuntime $php) use ($runtime) {
@@ -117,8 +117,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['lib/one', 'lib/two']);
 
-            expect($refusal->reason)->toBe('PCOV traces src, not lib/one or lib/two');
-            expect($refusal->remedy)->toBe('php -d pcov.enabled=1 -d pcov.directory=lib vendor/bin/phpspec run --coverage');
+            expect($refusal->reason)->toBe('PCOV traces src, not lib/one or lib/two')
+                ->and($refusal->remedy)->toBe('php -d pcov.enabled=1 -d pcov.directory=lib vendor/bin/phpspec run --coverage');
         });
 
         it('names the project root when the reported directories share nothing closer', function (PhpRuntime $php) use ($runtime) {
@@ -145,9 +145,9 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src', 'lib']);
 
-            expect($refusal->reason)->toBe('turbocov.collect_paths is not set');
-            expect($refusal->remedy)->toBe(sprintf('php -d turbocov.collect_paths=%s vendor/bin/phpspec run --coverage', $paths));
-            expect($refusal->options)->toBe([sprintf('Set turbocov.collect_paths=%s in php.ini to collect it in every run.', $paths)]);
+            expect($refusal->reason)->toBe('turbocov.collect_paths is not set')
+                ->and($refusal->remedy)->toBe(sprintf('php -d turbocov.collect_paths=%s vendor/bin/phpspec run --coverage', $paths))
+                ->and($refusal->options)->toBe([sprintf('Set turbocov.collect_paths=%s in php.ini to collect it in every run.', $paths)]);
         });
 
         it('refuses turbocov told to collect less than the run reports on, naming what it misses', function (PhpRuntime $php) use ($runtime) {
@@ -155,8 +155,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src', 'lib', 'app']);
 
-            expect($refusal->reason)->toBe('turbocov collects src, not lib or app');
-            expect($refusal->remedy)->toBe(sprintf('php -d turbocov.collect_paths=%s vendor/bin/phpspec run --coverage', implode(PATH_SEPARATOR, ['src', 'lib', 'app'])));
+            expect($refusal->reason)->toBe('turbocov collects src, not lib or app')
+                ->and($refusal->remedy)->toBe(sprintf('php -d turbocov.collect_paths=%s vendor/bin/phpspec run --coverage', implode(PATH_SEPARATOR, ['src', 'lib', 'app'])));
         });
 
         it('says how to run phpspec again with turbocov collecting what the run reports on, when it knows the command it was started by', function (PhpRuntime $php) use ($runtime) {
@@ -165,8 +165,8 @@ describe(CoverageEngines::class, function () {
             $started = new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage', ['vendor/bin/phpspec', 'run', '--coverage']);
             $unknown = new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage');
 
-            expect($started->inThisProcess(['src', 'lib'])->restart)->toBe(['-d', 'turbocov.collect_paths=src' . PATH_SEPARATOR . 'lib', 'vendor/bin/phpspec', 'run', '--coverage']);
-            expect($unknown->inThisProcess(['src', 'lib'])->restart)->toBe([]);
+            expect($started->inThisProcess(['src', 'lib'])->restart)->toBe(['-d', 'turbocov.collect_paths=src' . PATH_SEPARATOR . 'lib', 'vendor/bin/phpspec', 'run', '--coverage'])
+                ->and($unknown->inThisProcess(['src', 'lib'])->restart)->toBe([]);
         });
 
         it('tells turbocov of the directories that are there only, which is all it takes', function (PhpRuntime $php) use ($runtime) {
@@ -196,9 +196,9 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage', ['vendor/bin/phpspec', 'run', '--coverage']))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('turbocov cannot collect coverage: the optimizer of OPcache is on. Set opcache.optimization_level=0');
-            expect($refusal->remedy)->toBeNull();
-            expect($refusal->restart)->toBe([]);
+            expect($refusal->reason)->toBe('turbocov cannot collect coverage: the optimizer of OPcache is on. Set opcache.optimization_level=0')
+                ->and($refusal->remedy)->toBeNull()
+                ->and($refusal->restart)->toBe([]);
         });
 
         it('refuses the named turbocov in its own words beside an engine it cannot collect with', function (PhpRuntime $php) use ($runtime) {
@@ -206,9 +206,9 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(CoverageAdapter::Turbocov, $php, 'vendor/bin/phpspec run --coverage', ['vendor/bin/phpspec', 'run', '--coverage']))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('turbocov cannot collect coverage: the Xdebug extension is loaded. Do not load it together with turbocov');
-            expect($refusal->remedy)->toBeNull();
-            expect($refusal->restart)->toBe([]);
+            expect($refusal->reason)->toBe('turbocov cannot collect coverage: the Xdebug extension is loaded. Do not load it together with turbocov')
+                ->and($refusal->remedy)->toBeNull()
+                ->and($refusal->restart)->toBe([]);
         });
 
         it('refuses the named turbocov that is switched off, with the command that switches it on', function (PhpRuntime $php) use ($runtime) {
@@ -216,8 +216,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(CoverageAdapter::Turbocov, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('Code coverage requires turbocov enabled');
-            expect($refusal->remedy)->toBe('php -d turbocov.enabled=1 vendor/bin/phpspec run --coverage');
+            expect($refusal->reason)->toBe('Code coverage requires turbocov enabled')
+                ->and($refusal->remedy)->toBe('php -d turbocov.enabled=1 vendor/bin/phpspec run --coverage');
         });
 
         it('refuses the named turbocov with no command when it is not loaded', function (PhpRuntime $php) use ($runtime) {
@@ -225,8 +225,8 @@ describe(CoverageEngines::class, function () {
 
             $refusal = (new CoverageEngines(CoverageAdapter::Turbocov, $php, 'vendor/bin/phpspec run --coverage'))->inThisProcess(['src']);
 
-            expect($refusal->reason)->toBe('Code coverage requires turbocov enabled');
-            expect($refusal->remedy)->toBeNull();
+            expect($refusal->reason)->toBe('Code coverage requires turbocov enabled')
+                ->and($refusal->remedy)->toBeNull();
         });
 
         context('for a run asked for branches', function () use ($runtime) {
@@ -242,10 +242,10 @@ describe(CoverageEngines::class, function () {
 
                 $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']))->inThisProcess(['src'], branches: true);
 
-                expect($refusal->reason)->toBe('turbocov.branches is off');
-                expect($refusal->remedy)->toBe('php -d turbocov.branches=1 vendor/bin/phpspec run --coverage-branches');
-                expect($refusal->options)->toBe(['Set turbocov.branches=1 in php.ini to record branches in every run.']);
-                expect($refusal->restart)->toBe(['-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
+                expect($refusal->reason)->toBe('turbocov.branches is off')
+                    ->and($refusal->remedy)->toBe('php -d turbocov.branches=1 vendor/bin/phpspec run --coverage-branches')
+                    ->and($refusal->options)->toBe(['Set turbocov.branches=1 in php.ini to record branches in every run.'])
+                    ->and($refusal->restart)->toBe(['-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
             });
 
             it('has turbocov told what to collect and to record branches in the one run it starts again', function (PhpRuntime $php) use ($runtime) {
@@ -253,13 +253,13 @@ describe(CoverageEngines::class, function () {
 
                 $refusal = (new CoverageEngines(null, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']))->inThisProcess(['src'], branches: true);
 
-                expect($refusal->reason)->toBe('turbocov.collect_paths is not set');
-                expect($refusal->remedy)->toBe('php -d turbocov.collect_paths=src -d turbocov.branches=1 vendor/bin/phpspec run --coverage-branches');
-                expect($refusal->options)->toBe([
-                    'Set turbocov.collect_paths=src in php.ini to collect it in every run.',
-                    'Set turbocov.branches=1 in php.ini to record branches in every run.',
-                ]);
-                expect($refusal->restart)->toBe(['-d', 'turbocov.collect_paths=src', '-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
+                expect($refusal->reason)->toBe('turbocov.collect_paths is not set')
+                    ->and($refusal->remedy)->toBe('php -d turbocov.collect_paths=src -d turbocov.branches=1 vendor/bin/phpspec run --coverage-branches')
+                    ->and($refusal->options)->toBe([
+                        'Set turbocov.collect_paths=src in php.ini to collect it in every run.',
+                        'Set turbocov.branches=1 in php.ini to record branches in every run.',
+                    ])
+                    ->and($refusal->restart)->toBe(['-d', 'turbocov.collect_paths=src', '-d', 'turbocov.branches=1', 'vendor/bin/phpspec', 'run', '--coverage-branches']);
             });
 
             it('collects lines with a turbocov that cannot record branches', function (PhpRuntime $php) use ($runtime) {
@@ -280,8 +280,8 @@ describe(CoverageEngines::class, function () {
                 $runtime($php, loaded: [CoverageAdapter::Pcov, CoverageAdapter::Xdebug], enabled: [CoverageAdapter::Pcov, CoverageAdapter::Xdebug]);
                 $collectingWith = static fn(?CoverageAdapter $named): CoverageAdapter|CoverageRefusal => (new CoverageEngines($named, $php, 'vendor/bin/phpspec run --coverage-branches', ['vendor/bin/phpspec', 'run', '--coverage-branches']))->inThisProcess(['src'], branches: true);
 
-                expect($collectingWith(null))->toBe(CoverageAdapter::Pcov);
-                expect($collectingWith(CoverageAdapter::Xdebug))->toBe(CoverageAdapter::Xdebug);
+                expect($collectingWith(null))->toBe(CoverageAdapter::Pcov)
+                    ->and($collectingWith(CoverageAdapter::Xdebug))->toBe(CoverageAdapter::Xdebug);
             });
 
             it('refuses as any coverage run when no engine is on', function (PhpRuntime $php) use ($runtime) {
@@ -307,8 +307,8 @@ describe(CoverageEngines::class, function () {
         it('names the engine a child collects with: the named one, else the first loaded', function (PhpRuntime $php) use ($runtime) {
             $runtime($php, loaded: [CoverageAdapter::Pcov, CoverageAdapter::Xdebug]);
 
-            expect((new CoverageEngines(CoverageAdapter::Xdebug, $php, ''))->forChildren())->toBe(CoverageAdapter::Xdebug);
-            expect((new CoverageEngines(null, $php, ''))->forChildren())->toBe(CoverageAdapter::Pcov);
+            expect((new CoverageEngines(CoverageAdapter::Xdebug, $php, ''))->forChildren())->toBe(CoverageAdapter::Xdebug)
+                ->and((new CoverageEngines(null, $php, ''))->forChildren())->toBe(CoverageAdapter::Pcov);
         });
 
         it('names no engine for a child when none is loaded', function (PhpRuntime $php) use ($runtime) {

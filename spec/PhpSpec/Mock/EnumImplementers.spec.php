@@ -82,8 +82,8 @@ describe(EnumImplementers::class, function () {
         ], ['' => 'contracts/', 'Domain' => 'domain/']);
 
         try {
-            expect((new EnumImplementers())->firstCaseOf($namespace . '\\Labelled'))->toBeNull();
-            expect((new EnumImplementers([$root . '/missing', $root . '/domain']))->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Domain\\Status::Sent'));
+            expect((new EnumImplementers())->firstCaseOf($namespace . '\\Labelled'))->toBeNull()
+                ->and((new EnumImplementers([$root . '/missing', $root . '/domain']))->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Domain\\Status::Sent'));
         } finally {
             ($this->cleanUp)($root, $loader);
         }
@@ -104,9 +104,9 @@ describe(EnumImplementers::class, function () {
             $configured = new ProjectAutoloader(new SourceLayout('contracts', [$namespace . 'Alt' => 'alt']), $root);
             $own = new OwnCode(ProjectRoot::at($root), [ProjectRoot::at($root . '/vendor')]);
 
-            expect(EnumImplementers::of([[$composer, 'loadClass']], $own)->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Domain\\Zeta::Last'));
-            expect(EnumImplementers::of([[$composer, 'loadClass'], $configured], $own)->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Alt\\Alpha::First'));
-            expect(enum_exists($namespace . 'Lib\\Aaron', false))->toBeFalse();
+            expect(EnumImplementers::of([[$composer, 'loadClass']], $own)->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Domain\\Zeta::Last'))
+                ->and(EnumImplementers::of([[$composer, 'loadClass'], $configured], $own)->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Alt\\Alpha::First'))
+                ->and(enum_exists($namespace . 'Lib\\Aaron', false))->toBeFalse();
         } finally {
             ($this->cleanUp)($root, $loader);
         }
@@ -127,8 +127,8 @@ describe(EnumImplementers::class, function () {
         try {
             $own = new OwnCode(ProjectRoot::at($root), [ProjectRoot::at($root . '/vendor')]);
 
-            expect(EnumImplementers::of([[$composer, 'loadClass']], $own)->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Domain\\Status::Sent'));
-            expect(enum_exists($namespace . 'Lib\\Aaron', false))->toBeFalse();
+            expect(EnumImplementers::of([[$composer, 'loadClass']], $own)->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . 'Domain\\Status::Sent'))
+                ->and(enum_exists($namespace . 'Lib\\Aaron', false))->toBeFalse();
         } finally {
             $composer->unregister();
             ($this->cleanUp)($root, $loader);
@@ -145,8 +145,8 @@ describe(EnumImplementers::class, function () {
             $configured = new ProjectAutoloader(new SourceLayout('contracts', [$namespace . 'Out' => '../outside']), $root . '/project');
             $own = new OwnCode(ProjectRoot::at($root . '/project'), []);
 
-            expect(EnumImplementers::of([$configured], $own)->firstCaseOf($namespace . '\\Labelled'))->toBeNull();
-            expect(enum_exists($namespace . 'Out\\Status', false))->toBeFalse();
+            expect(EnumImplementers::of([$configured], $own)->firstCaseOf($namespace . '\\Labelled'))->toBeNull()
+                ->and(enum_exists($namespace . 'Out\\Status', false))->toBeFalse();
         } finally {
             ($this->cleanUp)($root, $loader);
         }
@@ -165,8 +165,8 @@ describe(EnumImplementers::class, function () {
         chmod($root . '/src/Locked', 0);
 
         try {
-            expect((new EnumImplementers())->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . '\\Status::Sent'));
-            expect((new EnumImplementers([$root . '/src/Locked']))->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . '\\Status::Sent'));
+            expect((new EnumImplementers())->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . '\\Status::Sent'))
+                ->and((new EnumImplementers([$root . '/src/Locked']))->firstCaseOf($namespace . '\\Labelled'))->toBe(constant($namespace . '\\Status::Sent'));
         } finally {
             chmod($root . '/src/Locked', 0o755);
             ($this->cleanUp)($root, $loader);
@@ -202,8 +202,8 @@ describe(EnumImplementers::class, function () {
         ]);
 
         try {
-            expect((new EnumImplementers([], [$root . '/src/Lib']))->firstCaseOf($namespace . '\\Labelled'))->toBeNull();
-            expect(enum_exists($namespace . '\\Lib\\Hidden', false))->toBeFalse();
+            expect((new EnumImplementers([], [$root . '/src/Lib']))->firstCaseOf($namespace . '\\Labelled'))->toBeNull()
+                ->and(enum_exists($namespace . '\\Lib\\Hidden', false))->toBeFalse();
         } finally {
             ($this->cleanUp)($root, $loader);
         }

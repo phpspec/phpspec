@@ -61,16 +61,16 @@ describe('E8/E9 pair next advises in prose, never leaking the JSON contract', fu
     it('strips a leaked JSON suggestion while keeping the advice (E8)', function (Filesystem $fs) {
         $output = evalNextOutput($fs, 'next-json-leak');
 
-        expect($output)->not()->toContain('{"type"');
-        expect($output)->not()->toContain('"reason"');
-        expect($output)->toContain('scenario');
+        expect($output)->not()->toContain('{"type"')
+            ->and($output)->not()->toContain('"reason"')
+            ->and($output)->toContain('scenario');
     });
 
     it('renders a clean advisory reply unchanged (E9)', function (Filesystem $fs) {
         $output = evalNextOutput($fs, 'next-advises-in-prose');
 
-        expect($output)->not()->toContain('{"type"');
-        expect($output)->toContain('refactor');
+        expect($output)->not()->toContain('{"type"')
+            ->and($output)->toContain('refactor');
     });
 
 });

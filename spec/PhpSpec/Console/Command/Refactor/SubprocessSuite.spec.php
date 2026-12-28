@@ -36,9 +36,9 @@ describe(SubprocessSuite::class, function () {
 
         $check = (new SubprocessSuite($this->project, new Configuration()))->check();
 
-        expect($check->green())->toBeFalse();
-        expect($check->confinedTo(['spec/Red.spec.php']))->toBeTrue();
-        expect($check->failures()[0])->toContain('spec/Red.spec.php:3');
+        expect($check->green())->toBeFalse()
+            ->and($check->confinedTo(['spec/Red.spec.php']))->toBeTrue()
+            ->and($check->failures()[0])->toContain('spec/Red.spec.php:3');
     });
 
     it('runs every example, whatever the configuration stops on', function () {
@@ -48,8 +48,8 @@ describe(SubprocessSuite::class, function () {
 
         $check = (new SubprocessSuite($this->project, Configuration::load($this->project)))->check();
 
-        expect($check->green())->toBeFalse();
-        expect($check->failures()[0])->toContain('spec/Red.spec.php:3');
+        expect($check->green())->toBeFalse()
+            ->and($check->failures()[0])->toContain('spec/Red.spec.php:3');
     });
 
     it('keeps none of the offers the run could make: nobody will accept them', function () {
@@ -77,7 +77,7 @@ describe(SubprocessSuite::class, function () {
         }
         file_put_contents($this->project . '/spec/Green.spec.php', "<?php\ndescribe('Green', function () {\n    it('runs under coverage', fn() => expect(filter_var(ini_get('pcov.enabled'), FILTER_VALIDATE_BOOL) || ini_get('xdebug.mode') === 'coverage' || filter_var(ini_get('turbocov.enabled'), FILTER_VALIDATE_BOOL))->toBeTrue());\n});\n");
 
-        expect((new SubprocessSuite($this->project, new Configuration(['guard' => ['status' => 'active']])))->check()->failures())->toBe([]);
-        expect((new SubprocessSuite($this->project, new Configuration()))->check()->failures()[0])->toContain('Green > runs under coverage');
+        expect((new SubprocessSuite($this->project, new Configuration(['guard' => ['status' => 'active']])))->check()->failures())->toBe([])
+            ->and((new SubprocessSuite($this->project, new Configuration()))->check()->failures()[0])->toContain('Green > runs under coverage');
     });
 });

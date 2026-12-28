@@ -18,10 +18,10 @@ describe(Json::class, function () {
 
         $line = json_decode(Json::line(['v' => 2, 'event' => 'example', 'id' => 'abc', 'odd' => $stream]), true);
 
-        expect($line['v'])->toBe(2);
-        expect($line['event'])->toBe('example');
-        expect($line['id'])->toBe('abc');
-        expect($line['encoding'])->toContain('Type is not supported');
+        expect($line['v'])->toBe(2)
+            ->and($line['event'])->toBe('example')
+            ->and($line['id'])->toBe('abc')
+            ->and($line['encoding'])->toContain('Type is not supported');
 
         fclose($stream);
     });

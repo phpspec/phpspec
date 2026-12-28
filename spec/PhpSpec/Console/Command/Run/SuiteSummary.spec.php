@@ -20,9 +20,9 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->status())->toBe('green');
-        expect($summary->isGreen())->toBe(true);
-        expect($summary->isRed())->toBe(false);
+        expect($summary->status())->toBe('green')
+            ->and($summary->isGreen())->toBe(true)
+            ->and($summary->isRed())->toBe(false);
     });
 
     it('reports red status and names the failing example with its subject', function () {
@@ -34,10 +34,10 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->isRed())->toBe(true);
-        expect($summary->failing())->toBe([
-            ['subject' => 'App\\Calculator', 'example' => 'adds numbers', 'error' => ''],
-        ]);
+        expect($summary->isRed())->toBe(true)
+            ->and($summary->failing())->toBe([
+                ['subject' => 'App\\Calculator', 'example' => 'adds numbers', 'error' => ''],
+            ]);
     });
 
     it('carries the error message of a failing example so the navigator sees why', function () {
@@ -70,9 +70,9 @@ describe(SuiteSummary::class, function () {
 
         $error = SuiteSummary::fromSuiteResult($suite)->failing()[0]['error'];
 
-        expect(mb_strlen($error))->toBe(300);
-        expect($error)->toContain('line one very long');
-        expect($error)->toEndWith('…');
+        expect(mb_strlen($error))->toBe(300)
+            ->and($error)->toContain('line one very long')
+            ->and($error)->toEndWith('…');
     });
 
     it('round-trips the error field through toArray/fromArray', function () {
@@ -96,10 +96,10 @@ describe(SuiteSummary::class, function () {
             'pending' => ['a scalar item', ['subject' => 'App\\X', 'example' => 'works', 'error' => 'boom']],
         ]);
 
-        expect($summary->failing())->toBe([]);
-        expect($summary->pending())->toBe([
-            ['subject' => 'App\\X', 'example' => 'works', 'error' => 'boom'],
-        ]);
+        expect($summary->failing())->toBe([])
+            ->and($summary->pending())->toBe([
+                ['subject' => 'App\\X', 'example' => 'works', 'error' => 'boom'],
+            ]);
     });
 
     it('defaults the error field when a legacy report omits it', function () {
@@ -143,15 +143,15 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->isGreen())->toBe(true);
-        expect($summary->pending())->toBe([
-            ['subject' => 'App\\Basket', 'example' => 'applies a discount code', 'error' => ''],
-        ]);
-        expect($summary->nearestPendingGap())->toBe([
-            'subject' => 'App\\Basket',
-            'example' => 'applies a discount code',
-            'error' => '',
-        ]);
+        expect($summary->isGreen())->toBe(true)
+            ->and($summary->pending())->toBe([
+                ['subject' => 'App\\Basket', 'example' => 'applies a discount code', 'error' => ''],
+            ])
+            ->and($summary->nearestPendingGap())->toBe([
+                'subject' => 'App\\Basket',
+                'example' => 'applies a discount code',
+                'error' => '',
+            ]);
     });
 
     it('summarises features: hasFeatures, per-feature red/todo status, and featuresAreGreen', function () {
@@ -171,13 +171,13 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->hasFeatures())->toBe(true);
-        expect($summary->featuresAreGreen())->toBe(false);
-        expect($summary->features())->toBe([
-            ['path' => 'features/adding.feature', 'status' => 'red', 'undefined' => 0],
-            ['path' => 'features/subtracting.feature', 'status' => 'todo', 'undefined' => 1],
-        ]);
-        expect($summary->redFeature())->toBe(['path' => 'features/adding.feature', 'status' => 'red', 'undefined' => 0]);
+        expect($summary->hasFeatures())->toBe(true)
+            ->and($summary->featuresAreGreen())->toBe(false)
+            ->and($summary->features())->toBe([
+                ['path' => 'features/adding.feature', 'status' => 'red', 'undefined' => 0],
+                ['path' => 'features/subtracting.feature', 'status' => 'todo', 'undefined' => 1],
+            ])
+            ->and($summary->redFeature())->toBe(['path' => 'features/adding.feature', 'status' => 'red', 'undefined' => 0]);
     });
 
     it('reports features as green when every step passes', function () {
@@ -192,9 +192,9 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->hasFeatures())->toBe(true);
-        expect($summary->featuresAreGreen())->toBe(true);
-        expect($summary->redFeature())->toBeNull();
+        expect($summary->hasFeatures())->toBe(true)
+            ->and($summary->featuresAreGreen())->toBe(true)
+            ->and($summary->redFeature())->toBeNull();
     });
 
     it('marks a feature with pending steps as pending, never green', function () {
@@ -209,8 +209,8 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->features()[0]['status'])->toBe('pending');
-        expect($summary->featuresAreGreen())->toBe(false);
+        expect($summary->features()[0]['status'])->toBe('pending')
+            ->and($summary->featuresAreGreen())->toBe(false);
     });
 
     it('keeps undefined steps ranked above pending ones in the feature verdict', function () {
@@ -244,9 +244,9 @@ describe(SuiteSummary::class, function () {
 
         $summary = SuiteSummary::fromSuiteResult($suite);
 
-        expect($summary->hasFeatures())->toBe(false);
-        expect($summary->featuresAreGreen())->toBe(false);
-        expect($summary->features())->toBe([]);
+        expect($summary->hasFeatures())->toBe(false)
+            ->and($summary->featuresAreGreen())->toBe(false)
+            ->and($summary->features())->toBe([]);
     });
 
     it('round-trips feature data through toArray/fromArray', function () {
@@ -259,9 +259,9 @@ describe(SuiteSummary::class, function () {
 
         $restored = SuiteSummary::fromArray($summary->toArray());
 
-        expect($restored->hasFeatures())->toBe(true);
-        expect($restored->features())->toBe($summary->features());
-        expect($restored->featureCounts())->toBe($summary->featureCounts());
+        expect($restored->hasFeatures())->toBe(true)
+            ->and($restored->features())->toBe($summary->features())
+            ->and($restored->featureCounts())->toBe($summary->featureCounts());
     });
 
     it('treats a legacy report without feature data as having no features', function () {
@@ -272,8 +272,8 @@ describe(SuiteSummary::class, function () {
             'pending' => [],
         ]);
 
-        expect($summary->hasFeatures())->toBe(false);
-        expect($summary->features())->toBe([]);
+        expect($summary->hasFeatures())->toBe(false)
+            ->and($summary->features())->toBe([]);
     });
 
     it('keeps the subject when examples are nested in a context', function () {

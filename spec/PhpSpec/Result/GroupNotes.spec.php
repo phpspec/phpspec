@@ -17,9 +17,9 @@ describe(GroupNotes::class, function () {
 
         (new GroupNotes([($this->note)('set up')], [($this->note)('torn down')]))->settleOn([new ContextResult('inner', [$first, $middle]), $last]);
 
-        expect(array_column($first->getWarnings(), 'message'))->toBe(['set up']);
-        expect($middle->getWarnings())->toBe([]);
-        expect(array_column($last->getWarnings(), 'message'))->toBe(['torn down']);
+        expect(array_column($first->getWarnings(), 'message'))->toBe(['set up'])
+            ->and($middle->getWarnings())->toBe([])
+            ->and(array_column($last->getWarnings(), 'message'))->toBe(['torn down']);
     });
 
     it('puts a scenario group\'s notes on the first step that ran and on the last', function () {
@@ -28,8 +28,8 @@ describe(GroupNotes::class, function () {
 
         (new GroupNotes([($this->note)('set up')], [($this->note)('torn down')]))->settleOn([new ScenarioResult('Paying', [$opening, $closing], 3)]);
 
-        expect(array_column($opening->getWarnings(), 'message'))->toBe(['set up']);
-        expect(array_column($closing->getWarnings(), 'message'))->toBe(['torn down']);
+        expect(array_column($opening->getWarnings(), 'message'))->toBe(['set up'])
+            ->and(array_column($closing->getWarnings(), 'message'))->toBe(['torn down']);
     });
 
     it('puts both on the one result a group holds, and nowhere when it holds none', function () {

@@ -41,8 +41,8 @@ describe(Members::class, function () {
             $type = Entry::class;
             PHP;
 
-        expect(Members::in($source)->classes())->toBe(['Acme\\Ledger\\Entry', 'Acme\\Ledger\\Posting']);
-        expect(Members::in("<?php\nfunction helper(): void {}\n")->classes())->toBe([]);
+        expect(Members::in($source)->classes())->toBe(['Acme\\Ledger\\Entry', 'Acme\\Ledger\\Posting'])
+            ->and(Members::in("<?php\nfunction helper(): void {}\n")->classes())->toBe([]);
     });
 
     it('names the member a line sits in', function () {
@@ -119,8 +119,8 @@ describe(Members::class, function () {
     it('says nothing about a source with no classes in it', function () {
         $members = Members::in("<?php\n\n\$total = 1 + 1;\n");
 
-        expect($members->spans())->toBe([]);
-        expect($members->at(3))->toBeNull();
+        expect($members->spans())->toBe([])
+            ->and($members->at(3))->toBeNull();
     });
 
 });

@@ -19,9 +19,9 @@ describe(FirstDifference::class, function () {
 
         $difference = FirstDifference::between($expected, $actual);
 
-        expect($difference['offset'])->toBe(50);
-        expect($difference['expected'])->toBe('EXPECTED-' . str_repeat('x', 31));
-        expect($difference['actual'])->toBe('ACTUAL-' . str_repeat('x', 33));
+        expect($difference['offset'])->toBe(50)
+            ->and($difference['expected'])->toBe('EXPECTED-' . str_repeat('x', 31))
+            ->and($difference['actual'])->toBe('ACTUAL-' . str_repeat('x', 33));
     });
 
     it('names the path where two arrays part', function () {
@@ -37,13 +37,13 @@ describe(FirstDifference::class, function () {
     });
 
     it('leaves two arrays of different shape alone at the top, and names the key that holds them deeper down', function () {
-        expect(FirstDifference::between(['a' => 1, 'b' => 2], ['a' => 1]))->toBeNull();
-        expect(FirstDifference::between(['a' => ['x' => 1]], ['a' => ['y' => 1]]))->toBe(['path' => 'a', 'expected' => ['x' => 1], 'actual' => ['y' => 1]]);
+        expect(FirstDifference::between(['a' => 1, 'b' => 2], ['a' => 1]))->toBeNull()
+            ->and(FirstDifference::between(['a' => ['x' => 1]], ['a' => ['y' => 1]]))->toBe(['path' => 'a', 'expected' => ['x' => 1], 'actual' => ['y' => 1]]);
     });
 
     it('has nothing to say about equal values, or values that are not both strings or both arrays', function () {
-        expect(FirstDifference::between('same', 'same'))->toBeNull();
-        expect(FirstDifference::between(1, 2))->toBeNull();
-        expect(FirstDifference::between('1', 1))->toBeNull();
+        expect(FirstDifference::between('same', 'same'))->toBeNull()
+            ->and(FirstDifference::between(1, 2))->toBeNull()
+            ->and(FirstDifference::between('1', 1))->toBeNull();
     });
 });

@@ -21,8 +21,8 @@ describe(WireFormatter::class, function () {
 
         $lines = explode("\n", rtrim($output->fetch(), "\n"));
 
-        expect($lines)->toHaveCount(2);
-        expect((new Wire())->decode($lines[0]))->toBeAnInstanceOf(SpecificationResult::class);
+        expect($lines)->toHaveCount(2)
+            ->and((new Wire())->decode($lines[0]))->toBeAnInstanceOf(SpecificationResult::class);
     });
 
     it('ends the report with the line that tells the parent the worker finished', function () {
@@ -55,8 +55,8 @@ describe(WireFormatter::class, function () {
 
             $formatter->ran();
 
-            expect($this->counted->writes)->toBe(1);
-            expect(substr_count($this->counted->fetch(), "\n"))->toBe(2);
+            expect($this->counted->writes)->toBe(1)
+                ->and(substr_count($this->counted->fetch(), "\n"))->toBe(2);
         });
 
         it('sends a result still held with the line that ends the report', function () {
@@ -65,8 +65,8 @@ describe(WireFormatter::class, function () {
             $formatter->printResult($this->result);
             $formatter->end(new SuiteResult([]));
 
-            expect($this->counted->writes)->toBe(1);
-            expect(substr_count($this->counted->fetch(), "\n"))->toBe(2);
+            expect($this->counted->writes)->toBe(1)
+                ->and(substr_count($this->counted->fetch(), "\n"))->toBe(2);
         });
 
         it('sends a result held already when another comes', function () {
@@ -75,8 +75,8 @@ describe(WireFormatter::class, function () {
             $formatter->printResult($this->result);
             $formatter->printResult($this->result);
 
-            expect($this->counted->writes)->toBe(1);
-            expect(substr_count($this->counted->fetch(), "\n"))->toBe(1);
+            expect($this->counted->writes)->toBe(1)
+                ->and(substr_count($this->counted->fetch(), "\n"))->toBe(1);
         });
     });
 

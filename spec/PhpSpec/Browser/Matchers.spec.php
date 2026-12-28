@@ -132,8 +132,8 @@ describe('Response matchers', function () {
 
         it('finds a header whatever case the server named it in', function () {
             $response = new Response(200, '', ['content-type' => 'application/json', 'X-REQUEST-ID' => 'abc']);
-            expect($response)->toHaveHeader('Content-Type', 'application/json');
-            expect($response)->toHaveHeader('x-request-id');
+            expect($response)->toHaveHeader('Content-Type', 'application/json')
+                ->and($response)->toHaveHeader('x-request-id');
         });
     });
 

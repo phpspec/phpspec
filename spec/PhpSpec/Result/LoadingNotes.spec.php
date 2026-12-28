@@ -27,8 +27,8 @@ describe(LoadingNotes::class, function () {
         $notes->keepFirstIn(new SpecificationResult('A', [new ContextResult('A', [$first])], 'a.spec.php'));
         $notes->keepFirstIn(new SpecificationResult('B', [new ContextResult('B', [$second])], 'b.spec.php'));
 
-        expect($first->getWarnings())->toHaveCount(1);
-        expect($second->getWarnings())->toBe([]);
+        expect($first->getWarnings())->toHaveCount(1)
+            ->and($second->getWarnings())->toBe([]);
     });
 
     it('finds it on a step of a feature as well', function () {
@@ -41,8 +41,8 @@ describe(LoadingNotes::class, function () {
         $notes->keepFirstIn(new FeatureResult('One', [new ScenarioResult('First', [$step], 2)], 'one.feature'));
         $notes->keepFirstIn(new FeatureResult('Two', [new ScenarioResult('Second', [$later], 2)], 'two.feature'));
 
-        expect($step->getWarnings())->toHaveCount(1);
-        expect($later->getWarnings())->toBe([]);
+        expect($step->getWarnings())->toHaveCount(1)
+            ->and($later->getWarnings())->toBe([]);
     });
 
     it('leaves alone what code raised when called, however often', function () {

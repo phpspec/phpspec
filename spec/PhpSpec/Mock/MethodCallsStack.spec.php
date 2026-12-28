@@ -22,29 +22,29 @@ describe(MethodCallsStack::class, function() {
         $stack = new MethodCallsStack();
         $method = new MockedMethod(new \stdClass(), "doSomething", []);
         $stack->push($method);
-        expect($stack->pop())->toBe($method);
-        expect($stack->peek())->toBe(null);
+        expect($stack->pop())->toBe($method)
+            ->and($stack->peek())->toBe(null);
     });
 
     it("names the arguments the last call was written with, none being none, for that method alone", function() {
         $this->stack->push(new MockedMethod(new \stdClass(), "pay", [10, "EUR"]));
 
-        expect($this->stack->writtenFor("pay"))->toBe([10, "EUR"]);
-        expect($this->stack->writtenFor("refund"))->toBeNull();
+        expect($this->stack->writtenFor("pay"))->toBe([10, "EUR"])
+            ->and($this->stack->writtenFor("refund"))->toBeNull();
 
         $this->stack->push(new MockedMethod(new \stdClass(), "refund", []));
 
-        expect($this->stack->writtenFor("refund"))->toBe([]);
-        expect((new MethodCallsStack())->writtenFor("pay"))->toBeNull();
+        expect($this->stack->writtenFor("refund"))->toBe([])
+            ->and((new MethodCallsStack())->writtenFor("pay"))->toBeNull();
     });
 
     it("checks if a method call exists", function() {
         $stack = new MethodCallsStack();
         $method = new MockedMethod(new \stdClass(), "doSomething", ["arg1"]);
         $stack->push($method);
-        expect($stack->exist("doSomething", ["arg1"]))->toBe(true);
-        expect($stack->exist("doSomething", ["arg2"]))->toBe(false);
-        expect($stack->exist("otherMethod", []))->toBe(false);
+        expect($stack->exist("doSomething", ["arg1"]))->toBe(true)
+            ->and($stack->exist("doSomething", ["arg2"]))->toBe(false)
+            ->and($stack->exist("otherMethod", []))->toBe(false);
     });
 
     it("uncalls only the targeted method", function() {
@@ -57,8 +57,8 @@ describe(MethodCallsStack::class, function() {
 
         $stack->unCall($doSomething);
 
-        expect($doSomething->wasCalled(0))->toBe(true);
-        expect($doOther->wasCalled(1))->toBe(true);
+        expect($doSomething->wasCalled(0))->toBe(true)
+            ->and($doOther->wasCalled(1))->toBe(true);
     });
 
     it("counts calls to a method with countCallsTo", function() {
@@ -67,9 +67,9 @@ describe(MethodCallsStack::class, function() {
         $stack->push(new MockedMethod($subject, "save", []));
         $stack->push(new MockedMethod($subject, "save", []));
         $stack->push(new MockedMethod($subject, "other", []));
-        expect($stack->countCallsTo("save"))->toBe(2);
-        expect($stack->countCallsTo("other"))->toBe(1);
-        expect($stack->countCallsTo("missing"))->toBe(0);
+        expect($stack->countCallsTo("save"))->toBe(2)
+            ->and($stack->countCallsTo("other"))->toBe(1)
+            ->and($stack->countCallsTo("missing"))->toBe(0);
     });
 
     it("counts calls filtered by args with countCallsToWithArgs", function() {
@@ -78,9 +78,9 @@ describe(MethodCallsStack::class, function() {
         $stack->push(new MockedMethod($subject, "find", [1]));
         $stack->push(new MockedMethod($subject, "find", [2]));
         $stack->push(new MockedMethod($subject, "find", [1]));
-        expect($stack->countCallsToWithArgs("find", [1]))->toBe(2);
-        expect($stack->countCallsToWithArgs("find", [2]))->toBe(1);
-        expect($stack->countCallsToWithArgs("find", [3]))->toBe(0);
+        expect($stack->countCallsToWithArgs("find", [1]))->toBe(2)
+            ->and($stack->countCallsToWithArgs("find", [2]))->toBe(1)
+            ->and($stack->countCallsToWithArgs("find", [3]))->toBe(0);
     });
 
     it("countCallsToWithArgs with null pattern counts all", function() {
@@ -95,8 +95,8 @@ describe(MethodCallsStack::class, function() {
         $stack = new MethodCallsStack();
         $subject = new \stdClass();
         $stack->push(new MockedMethod($subject, "save", []));
-        expect($stack->wasMethodCalled("save"))->toBe(true);
-        expect($stack->wasMethodCalled("missing"))->toBe(false);
+        expect($stack->wasMethodCalled("save"))->toBe(true)
+            ->and($stack->wasMethodCalled("missing"))->toBe(false);
     });
 
     it("wasMethodCalled returns false after uncall", function() {

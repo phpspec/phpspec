@@ -30,8 +30,8 @@ describe(Request::class, function () {
 
         $request = Request::compose($this->profile, $step, Grounding::empty(), 'the steps', new PromptLibrary(null, $fs));
 
-        expect($request->system)->toMatch('~THE-BODY.*THE-CYCLE.*STEPS-GUIDE~s');
-        expect($request->composedFrom)->toBe(['commands/generate', 'instructions/tdd-cycle', 'instructions/write-steps']);
+        expect($request->system)->toMatch('~THE-BODY.*THE-CYCLE.*STEPS-GUIDE~s')
+            ->and($request->composedFrom)->toBe(['commands/generate', 'instructions/tdd-cycle', 'instructions/write-steps']);
     });
 
     it('names the current step and its because, so the model knows where we are', function (Filesystem $fs) {
@@ -39,16 +39,16 @@ describe(Request::class, function () {
 
         $request = Request::compose($this->profile, $step, Grounding::empty(), 'the steps', new PromptLibrary(null, $fs));
 
-        expect($request->system)->toContain('write-steps');
-        expect($request->system)->toContain('steps are undefined');
+        expect($request->system)->toContain('write-steps')
+            ->and($request->system)->toContain('steps are undefined');
     });
 
     it('composes without a step section when no step resolved', function (Filesystem $fs) {
         $request = Request::compose($this->profile, null, Grounding::empty(), 'help me', new PromptLibrary(null, $fs));
 
-        expect($request->system)->toMatch('~THE-BODY.*THE-CYCLE~s');
-        expect($request->system)->not()->toContain('STEPS-GUIDE');
-        expect($request->system)->not()->toContain('Current step');
+        expect($request->system)->toMatch('~THE-BODY.*THE-CYCLE~s')
+            ->and($request->system)->not()->toContain('STEPS-GUIDE')
+            ->and($request->system)->not()->toContain('Current step');
     });
 
     it('grounds the context with the tree and named files, the instruction last', function (Filesystem $fs) {
@@ -59,8 +59,8 @@ describe(Request::class, function () {
 
         $request = Request::compose($this->profile, null, $grounding, 'the steps', new PromptLibrary(null, $fs));
 
-        expect($request->context)->toMatch('~# Project files.*# src/TodoList\.php.*# Instruction\nthe steps~s');
-        expect($request->context)->toContain('class TodoList');
+        expect($request->context)->toMatch('~# Project files.*# src/TodoList\.php.*# Instruction\nthe steps~s')
+            ->and($request->context)->toContain('class TodoList');
     });
 
     it('keeps the context to just the instruction when the grounding is empty', function (Filesystem $fs) {
@@ -77,8 +77,8 @@ describe(Request::class, function () {
 
         $request = Request::compose($profile, $step, Grounding::empty(), 'the steps', new PromptLibrary($project, $fs));
 
-        expect($request->system)->toContain('OUR-CYCLE');
-        expect($request->composedFrom)->toBe(['commands/generate (project)', 'instructions/tdd-cycle (project)', 'instructions/write-steps']);
+        expect($request->system)->toContain('OUR-CYCLE')
+            ->and($request->composedFrom)->toBe(['commands/generate (project)', 'instructions/tdd-cycle (project)', 'instructions/write-steps']);
     });
 
     it('renders the journal grounding so polish already done is visible to the model', function (Filesystem $fs) {
@@ -86,8 +86,8 @@ describe(Request::class, function () {
 
         $request = Request::compose($this->profile, null, $grounding, '', new PromptLibrary(null, $fs));
 
-        expect($request->context)->toContain('# Refactoring journal');
-        expect($request->context)->toContain('Already refactored and unchanged since: App\\TodoList, App\\TaskQueue.');
+        expect($request->context)->toContain('# Refactoring journal')
+            ->and($request->context)->toContain('Already refactored and unchanged since: App\\TodoList, App\\TaskQueue.');
     });
 
     it('renders the suite state block ahead of everything when the grounding carries one', function (Filesystem $fs) {
@@ -103,10 +103,10 @@ describe(Request::class, function () {
 
         $request = Request::compose($this->profile, null, $grounding, '', new PromptLibrary(null, $fs));
 
-        expect($request->context)->toMatch('~# Suite state.*# Instruction~s');
-        expect($request->context)->toContain('FEATURES: 1 features, 1 scenarios, 3 steps (0 failing, 3 undefined)');
-        expect($request->context)->toContain('- todo: features/adding.feature');
-        expect($request->context)->toContain('Last-touched feature: features/adding.feature');
+        expect($request->context)->toMatch('~# Suite state.*# Instruction~s')
+            ->and($request->context)->toContain('FEATURES: 1 features, 1 scenarios, 3 steps (0 failing, 3 undefined)')
+            ->and($request->context)->toContain('- todo: features/adding.feature')
+            ->and($request->context)->toContain('Last-touched feature: features/adding.feature');
     });
 
 });

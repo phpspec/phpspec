@@ -9,9 +9,9 @@ describe(Diff::class, function () {
         it('returns empty for identical content', function () {
             $result = Diff::compute(['line1', 'line2'], ['line1', 'line2']);
 
-            expect($result)->toHaveCount(2);
-            expect($result[0]['type'])->toBe(' ');
-            expect($result[1]['type'])->toBe(' ');
+            expect($result)->toHaveCount(2)
+                ->and($result[0]['type'])->toBe(' ')
+                ->and($result[1]['type'])->toBe(' ');
         });
 
         it('detects added lines', function () {
@@ -33,24 +33,24 @@ describe(Diff::class, function () {
 
             expect($result)->toHaveCount(2);
             $types = array_column($result, 'type');
-            expect($types)->toContain('-');
-            expect($types)->toContain('+');
+            expect($types)->toContain('-')
+                ->and($types)->toContain('+');
         });
 
         it('handles empty old content', function () {
             $result = Diff::compute([], ['line1', 'line2']);
 
-            expect($result)->toHaveCount(2);
-            expect($result[0]['type'])->toBe('+');
-            expect($result[1]['type'])->toBe('+');
+            expect($result)->toHaveCount(2)
+                ->and($result[0]['type'])->toBe('+')
+                ->and($result[1]['type'])->toBe('+');
         });
 
         it('handles empty new content', function () {
             $result = Diff::compute(['line1', 'line2'], []);
 
-            expect($result)->toHaveCount(2);
-            expect($result[0]['type'])->toBe('-');
-            expect($result[1]['type'])->toBe('-');
+            expect($result)->toHaveCount(2)
+                ->and($result[0]['type'])->toBe('-')
+                ->and($result[1]['type'])->toBe('-');
         });
 
         it('handles both empty', function () {
@@ -97,8 +97,8 @@ describe(Diff::class, function () {
                 '    public function total()',
                 '    {',
                 '    }',
-            ]);
-            expect($addedLines)->toBe([6, 7, 8, 9]);
+            ])
+                ->and($addedLines)->toBe([6, 7, 8, 9]);
         });
 
         it('reconstructs the new file from context and added lines after sliding', function () {
@@ -111,9 +111,9 @@ describe(Diff::class, function () {
                 fn($e) => $e['text'],
                 array_filter($result, fn($e) => $e['type'] !== '-'),
             );
-            expect(array_values($rebuilt))->toBe($new);
-            // no spurious deletions when purely appending
-            expect(array_column($result, 'type'))->not()->toContain('-');
+            expect(array_values($rebuilt))->toBe($new)
+                // no spurious deletions when purely appending
+                ->and(array_column($result, 'type'))->not()->toContain('-');
         });
     });
 
@@ -123,16 +123,16 @@ describe(Diff::class, function () {
             $diff = [['type' => '+', 'line' => 1, 'text' => 'new line']];
             $output = Diff::format($diff);
 
-            expect($output)->toContain('<fg=green>');
-            expect($output)->toContain('+ new line');
+            expect($output)->toContain('<fg=green>')
+                ->and($output)->toContain('+ new line');
         });
 
         it('formats removed lines in red', function () {
             $diff = [['type' => '-', 'line' => 1, 'text' => 'old line']];
             $output = Diff::format($diff);
 
-            expect($output)->toContain('<fg=red>');
-            expect($output)->toContain('- old line');
+            expect($output)->toContain('<fg=red>')
+                ->and($output)->toContain('- old line');
         });
 
         it('formats unchanged lines near a change in gray', function () {
@@ -142,8 +142,8 @@ describe(Diff::class, function () {
             ];
             $output = Diff::format($diff);
 
-            expect($output)->toContain('<fg=gray>');
-            expect($output)->toContain('same line');
+            expect($output)->toContain('<fg=gray>')
+                ->and($output)->toContain('same line');
         });
 
         it('shows only three unchanged lines around a change, never the whole file', function () {
@@ -153,13 +153,13 @@ describe(Diff::class, function () {
 
             $output = Diff::format(Diff::compute($old, $new));
 
-            expect($output)->not()->toContain('line 01');
-            expect($output)->not()->toContain('line 08');
-            expect($output)->toContain('line 09');    // three before the insertion
-            expect($output)->toContain('+ inserted a');
-            expect($output)->toContain('line 14');    // three after
-            expect($output)->not()->toContain('line 15');
-            expect($output)->not()->toContain('...');
+            expect($output)->not()->toContain('line 01')
+                ->and($output)->not()->toContain('line 08')
+                ->and($output)->toContain('line 09');    // three before the insertion
+            expect($output)->toContain('+ inserted a')
+                ->and($output)->toContain('line 14');    // three after
+            expect($output)->not()->toContain('line 15')
+                ->and($output)->not()->toContain('...');
         });
 
         it('elides the stretch between distant changes to a single line', function () {
@@ -170,10 +170,10 @@ describe(Diff::class, function () {
 
             $output = Diff::format(Diff::compute($old, $new));
 
-            expect($output)->toContain('changed near the top');
-            expect($output)->toContain('changed near the bottom');
-            expect($output)->not()->toContain('line 20');
-            expect(substr_count($output, '...'))->toBe(1);
+            expect($output)->toContain('changed near the top')
+                ->and($output)->toContain('changed near the bottom')
+                ->and($output)->not()->toContain('line 20')
+                ->and(substr_count($output, '...'))->toBe(1);
         });
 
         it('keeps nearby changes in one uninterrupted stretch', function () {
@@ -184,9 +184,9 @@ describe(Diff::class, function () {
 
             $output = Diff::format(Diff::compute($old, $new));
 
-            expect($output)->toContain('first change');
-            expect($output)->toContain('second change');
-            expect($output)->toContain('line 06');     // the short gap stays visible
+            expect($output)->toContain('first change')
+                ->and($output)->toContain('second change')
+                ->and($output)->toContain('line 06');     // the short gap stays visible
             expect($output)->not()->toContain('...');
         });
 
@@ -195,9 +195,9 @@ describe(Diff::class, function () {
 
             $output = Diff::format(Diff::compute([], $new));
 
-            expect($output)->toContain('+ line 1');
-            expect($output)->toContain('+ line 10');
-            expect($output)->not()->toContain('...');
+            expect($output)->toContain('+ line 1')
+                ->and($output)->toContain('+ line 10')
+                ->and($output)->not()->toContain('...');
         });
 
         it('numbers the lines of the file as it will be, a removed line having none', function () {

@@ -99,13 +99,13 @@ describe(StepTypes::class, function () {
         });
 
         it('makes a typed parameter whose function takes no capture, with none left and after the last one', function () {
-            expect($this->types->arguments(fn(StepTypesSpecShelf $shelf) => null, [], null, null))->toBeLike([new StepTypesSpecShelf()]);
-            expect($this->types->arguments(fn(string $who, StepTypesSpecShelf $shelf) => null, ['Ann'], null, null))->toBeLike(['Ann', new StepTypesSpecShelf()]);
+            expect($this->types->arguments(fn(StepTypesSpecShelf $shelf) => null, [], null, null))->toBeLike([new StepTypesSpecShelf()])
+                ->and($this->types->arguments(fn(string $who, StepTypesSpecShelf $shelf) => null, ['Ann'], null, null))->toBeLike(['Ann', new StepTypesSpecShelf()]);
         });
 
         it('passes captures no parameter takes, and those a variadic takes, as they are', function () {
-            expect($this->types->arguments(fn(string ...$all) => null, ['a', 'b'], null, null))->toBe(['a', 'b']);
-            expect($this->types->arguments(fn(string $first) => null, ['a', 'b'], null, null))->toBe(['a', 'b']);
+            expect($this->types->arguments(fn(string ...$all) => null, ['a', 'b'], null, null))->toBe(['a', 'b'])
+                ->and($this->types->arguments(fn(string $first) => null, ['a', 'b'], null, null))->toBe(['a', 'b']);
         });
 
         it('passes the doc string through the type its parameter is named after, then the table', function () {

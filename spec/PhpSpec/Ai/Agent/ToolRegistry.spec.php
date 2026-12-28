@@ -28,8 +28,8 @@ describe(ToolRegistry::class, function () {
 
             $tools = $this->registry->definitions($profile);
 
-            expect(array_map(fn($tool) => $tool->getName(), $tools))->toBe(['write_feature', 'write_steps']);
-            expect($tools[1]->getDescription())->toBe('STEPS TOOL DESC');
+            expect(array_map(fn($tool) => $tool->getName(), $tools))->toBe(['write_feature', 'write_steps'])
+                ->and($tools[1]->getDescription())->toBe('STEPS TOOL DESC');
         });
 
         it('rejects a tool name the registry does not know', function () {
@@ -53,9 +53,9 @@ describe(ToolRegistry::class, function () {
             foreach (['describe', 'add_example', 'generate_feature', 'generate_steps', 'write_file', 'update_file', 'offer_change'] as $write) {
                 expect($schemas[$write]['properties']['intent']['type'] ?? null)->toBe('string');
             }
-            expect(in_array('path', $schemas['run_specs']['required'] ?? [], true))->toBe(false);
-            expect($schemas['inspect_symbol']['properties']['fqcn']['type'] ?? null)->toBe('string');
-            expect($schemas['ask_user']['properties']['question']['type'] ?? null)->toBe('string');
+            expect(in_array('path', $schemas['run_specs']['required'] ?? [], true))->toBe(false)
+                ->and($schemas['inspect_symbol']['properties']['fqcn']['type'] ?? null)->toBe('string')
+                ->and($schemas['ask_user']['properties']['question']['type'] ?? null)->toBe('string');
         });
 
         it('binds a provided handler in place of the propose-only no-op', function (Filesystem $fs) {
@@ -83,8 +83,8 @@ describe(ToolRegistry::class, function () {
 
             $proposal = $this->registry->featureFallback($step);
 
-            expect($proposal->path)->toBe('features/user_adds_tasks.feature');
-            expect($proposal->new)->toContain('Scenario:');
+            expect($proposal->path)->toBe('features/user_adds_tasks.feature')
+                ->and($proposal->new)->toContain('Scenario:');
         });
 
         it('has no feature fallback for other steps', function () {
@@ -99,10 +99,10 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->deterministic($step, Grounding::empty(), $this->genProfile);
 
-            expect($proposals[0]->path)->toBe('features/steps/steps.php');
-            expect($proposals[0]->new)->toContain('given("I have a todo list"');
-            expect($proposals[0]->new)->toContain('when("I add the task {string}"');
-            expect($proposals[0]->isNew)->toBe(true);
+            expect($proposals[0]->path)->toBe('features/steps/steps.php')
+                ->and($proposals[0]->new)->toContain('given("I have a todo list"')
+                ->and($proposals[0]->new)->toContain('when("I add the task {string}"')
+                ->and($proposals[0]->isNew)->toBe(true);
         });
 
         it('appends only the missing steps when the steps file already exists', function (Filesystem $fs) {
@@ -115,9 +115,9 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->deterministic($step, Grounding::empty(), $this->genProfile);
 
-            expect($proposals[0]->isNew)->toBe(false);
-            expect(substr_count($proposals[0]->new, 'I have a todo list'))->toBe(1);
-            expect($proposals[0]->new)->toContain('then("I should have {int} task on my list"');
+            expect($proposals[0]->isNew)->toBe(false)
+                ->and(substr_count($proposals[0]->new, 'I have a todo list'))->toBe(1)
+                ->and($proposals[0]->new)->toContain('then("I should have {int} task on my list"');
         });
 
         it('declines the steps short-circuit when every step is already defined', function (Filesystem $fs) {
@@ -148,10 +148,10 @@ describe(ToolRegistry::class, function () {
         });
 
         it('leaves write-spec, write-code, and unresolved steps to the model', function () {
-            expect($this->registry->deterministic(new Step(Phase::WriteSpec, null, 'Coupon', 'spec intent'), Grounding::empty(), $this->genProfile))->toBeNull();
-            expect($this->registry->deterministic(new Step(Phase::WriteCode, null, 'Coupon', 'code intent'), Grounding::empty(), $this->genProfile))->toBeNull();
-            expect($this->registry->deterministic(new Step(Phase::WriteSteps, null, null, 'no feature found'), Grounding::empty(), $this->genProfile))->toBeNull();
-            expect($this->registry->deterministic(null, Grounding::empty(), $this->genProfile))->toBeNull();
+            expect($this->registry->deterministic(new Step(Phase::WriteSpec, null, 'Coupon', 'spec intent'), Grounding::empty(), $this->genProfile))->toBeNull()
+                ->and($this->registry->deterministic(new Step(Phase::WriteCode, null, 'Coupon', 'code intent'), Grounding::empty(), $this->genProfile))->toBeNull()
+                ->and($this->registry->deterministic(new Step(Phase::WriteSteps, null, null, 'no feature found'), Grounding::empty(), $this->genProfile))->toBeNull()
+                ->and($this->registry->deterministic(null, Grounding::empty(), $this->genProfile))->toBeNull();
         });
 
         it('never short-circuits a tool the command did not declare', function () {
@@ -188,8 +188,8 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->fromCalls([$call], $step);
 
-            expect($proposals[0]->path)->toBe('spec/Coupon.spec.php');
-            expect($proposals[0]->new)->toContain('Coupon');
+            expect($proposals[0]->path)->toBe('spec/Coupon.spec.php')
+                ->and($proposals[0]->new)->toContain('Coupon');
         });
 
         it('places a bare spec filename from the step under the spec path', function (Filesystem $fs) {
@@ -226,9 +226,9 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->fromCalls([$call], null);
 
-            expect($proposals[0]->path)->toBe('src/App/Calc.php');
-            expect($proposals[0]->old)->toBe("<?php\n// old");
-            expect($proposals[0]->isNew)->toBe(false);
+            expect($proposals[0]->path)->toBe('src/App/Calc.php')
+                ->and($proposals[0]->old)->toBe("<?php\n// old")
+                ->and($proposals[0]->isNew)->toBe(false);
         });
 
         it('skips a write_steps call when every step is already defined', function (Filesystem $fs) {
@@ -259,8 +259,8 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->fromCalls([$call], $step);
 
-            expect($proposals[0]->path)->toBe('features/user_adds_tasks.feature');
-            expect($proposals[0]->new)->toContain('Feature:');
+            expect($proposals[0]->path)->toBe('features/user_adds_tasks.feature')
+                ->and($proposals[0]->new)->toContain('Feature:');
         });
 
         it('writes the model Gherkin at the explicit step path', function (Filesystem $fs) {
@@ -270,9 +270,9 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->fromCalls([$call], $step);
 
-            expect($proposals[0]->path)->toBe('features/user_adds_tasks.feature');
-            expect($proposals[0]->new)->toContain('When I add "milk"');
-            expect($proposals[0]->origin)->toBe('write_feature');
+            expect($proposals[0]->path)->toBe('features/user_adds_tasks.feature')
+                ->and($proposals[0]->new)->toContain('When I add "milk"')
+                ->and($proposals[0]->origin)->toBe('write_feature');
         });
 
         it('places a bare feature filename under the configured features path, never the project root', function (Filesystem $fs) {
@@ -292,9 +292,9 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->fromCalls([$call], $step);
 
-            expect($proposals[0]->path)->toBe('features/user_adds_tasks.feature');
-            expect($proposals[0]->new)->toContain('Feature:');
-            expect($proposals[0]->new)->toContain('Scenario:');
+            expect($proposals[0]->path)->toBe('features/user_adds_tasks.feature')
+                ->and($proposals[0]->new)->toContain('Feature:')
+                ->and($proposals[0]->new)->toContain('Scenario:');
         });
 
         it('rejects a steps edit that redefines a title another steps file owns', function (Filesystem $fs) {
@@ -358,8 +358,8 @@ describe(ToolRegistry::class, function () {
             $step = new Step(Phase::WriteSteps, null, 'features/clearing.feature', 'steps are undefined');
             $proposals = $this->registry->deterministic($step, Grounding::empty(), $this->genProfile);
 
-            expect($proposals[0]->new)->not()->toContain('I have a todo list');
-            expect($proposals[0]->new)->toContain('I clear the list');
+            expect($proposals[0]->new)->not()->toContain('I have a todo list')
+                ->and($proposals[0]->new)->toContain('I clear the list');
         });
 
         it('drafts the steps into the steps file the step names, for the last-touched feature', function (Filesystem $fs) {
@@ -370,8 +370,8 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->deterministic($step, new Grounding(recentFeature: 'features/adding.feature'), $this->genProfile);
 
-            expect($proposals[0]->path)->toBe('features/steps/web.steps.php');
-            expect($proposals[0]->new)->toContain('given("a list"');
+            expect($proposals[0]->path)->toBe('features/steps/web.steps.php')
+                ->and($proposals[0]->new)->toContain('given("a list"');
         });
 
         it('writes a write_steps call into the steps file it names', function (Filesystem $fs) {
@@ -417,8 +417,8 @@ describe(ToolRegistry::class, function () {
 
             $proposals = $this->registry->fromCalls([new ToolCall('1', 'write_steps', ['feature_path' => 'features/adding.feature'])], null);
 
-            expect($proposals[0]->path)->toBe('features/steps/steps.php');
-            expect($proposals[0]->new)->toContain('given("a list"');
+            expect($proposals[0]->path)->toBe('features/steps/steps.php')
+                ->and($proposals[0]->new)->toContain('given("a list"');
         });
 
     });

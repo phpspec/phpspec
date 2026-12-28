@@ -39,9 +39,9 @@ describe(ProjectAutoloader::class, function () {
             $loader($namespace . 'Free\\Laid');
             $loader($namespace . '\\Missing');
 
-            expect(class_exists($namespace . '\\Mapped', false))->toBeTrue();
-            expect(class_exists($namespace . 'Free\\Laid', false))->toBeTrue();
-            expect(class_exists($namespace . '\\Missing', false))->toBeFalse();
+            expect(class_exists($namespace . '\\Mapped', false))->toBeTrue()
+                ->and(class_exists($namespace . 'Free\\Laid', false))->toBeTrue()
+                ->and(class_exists($namespace . '\\Missing', false))->toBeFalse();
         } finally {
             ($this->cleanUp)($root);
         }

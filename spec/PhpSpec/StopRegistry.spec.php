@@ -11,17 +11,17 @@ describe(StopRegistry::class, function () {
     });
 
     it('never halts until conditions are activated', function () {
-        expect(StopRegistry::reached(new ExampleResult('breaks', [], true)))->toBeFalse();
-        expect(StopRegistry::halted())->toBeFalse();
+        expect(StopRegistry::reached(new ExampleResult('breaks', [], true)))->toBeFalse()
+            ->and(StopRegistry::halted())->toBeFalse();
     });
 
     it('halts at the first result meeting the conditions and stays halted', function () {
         StopRegistry::activate(new StopConditions(onError: true));
 
-        expect(StopRegistry::reached(new ExampleResult('passes', [])))->toBeFalse();
-        expect(StopRegistry::reached(new ExampleResult('breaks', [], true)))->toBeTrue();
-        expect(StopRegistry::reached(new ExampleResult('passes again', [])))->toBeTrue();
-        expect(StopRegistry::halted())->toBeTrue();
+        expect(StopRegistry::reached(new ExampleResult('passes', [])))->toBeFalse()
+            ->and(StopRegistry::reached(new ExampleResult('breaks', [], true)))->toBeTrue()
+            ->and(StopRegistry::reached(new ExampleResult('passes again', [])))->toBeTrue()
+            ->and(StopRegistry::halted())->toBeTrue();
     });
 
     it('starts afresh when activated again', function () {
@@ -39,7 +39,7 @@ describe(StopRegistry::class, function () {
 
         StopRegistry::reset();
 
-        expect(StopRegistry::halted())->toBeFalse();
-        expect(StopRegistry::reached(new ExampleResult('breaks', [], true)))->toBeFalse();
+        expect(StopRegistry::halted())->toBeFalse()
+            ->and(StopRegistry::reached(new ExampleResult('breaks', [], true)))->toBeFalse();
     });
 });

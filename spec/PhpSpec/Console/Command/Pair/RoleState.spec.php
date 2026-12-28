@@ -12,10 +12,10 @@ describe(RoleState::class, function () {
     it('swaps to the other role and returns the new one', function () {
         $state = new RoleState();
 
-        expect($state->swap())->toBe(PairRole::AiDrives);
-        expect($state->current())->toBe(PairRole::AiDrives);
-        expect($state->swap())->toBe(PairRole::HumanDrives);
-        expect($state->current())->toBe(PairRole::HumanDrives);
+        expect($state->swap())->toBe(PairRole::AiDrives)
+            ->and($state->current())->toBe(PairRole::AiDrives)
+            ->and($state->swap())->toBe(PairRole::HumanDrives)
+            ->and($state->current())->toBe(PairRole::HumanDrives);
     });
 
 });

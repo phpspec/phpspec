@@ -18,14 +18,14 @@ describe(RunTargets::class, function () {
     it('names the targets a run of one file alone is given: its selectors, or the file itself', function () {
         $targets = RunTargets::of('spec/A.spec.php:4,spec/A.spec.php@e0953166a73b,spec/B.spec.php,features');
 
-        expect($targets->targetsFor('spec/A.spec.php'))->toBe(['spec/A.spec.php:4', 'spec/A.spec.php@e0953166a73b']);
-        expect($targets->targetsFor('spec/B.spec.php'))->toBe(['spec/B.spec.php']);
-        expect($targets->targetsFor('spec/App/Found.spec.php'))->toBe(['spec/App/Found.spec.php']);
+        expect($targets->targetsFor('spec/A.spec.php'))->toBe(['spec/A.spec.php:4', 'spec/A.spec.php@e0953166a73b'])
+            ->and($targets->targetsFor('spec/B.spec.php'))->toBe(['spec/B.spec.php'])
+            ->and($targets->targetsFor('spec/App/Found.spec.php'))->toBe(['spec/App/Found.spec.php']);
     });
 
     it('runs a file whole when it is given whole as well, however the two are spelled', function () use ($whole) {
-        expect(RunTargets::of('./spec/A.spec.php:4,spec/A.spec.php')->each())->toBe(['./spec/A.spec.php' => $whole]);
-        expect(RunTargets::of('spec/A.spec.php,./spec/A.spec.php:4')->each())->toBe(['spec/A.spec.php' => $whole]);
+        expect(RunTargets::of('./spec/A.spec.php:4,spec/A.spec.php')->each())->toBe(['./spec/A.spec.php' => $whole])
+            ->and(RunTargets::of('spec/A.spec.php,./spec/A.spec.php:4')->each())->toBe(['spec/A.spec.php' => $whole]);
     });
 
     it('leaves a path inside a directory given whole to the directory', function () use ($whole) {
@@ -34,8 +34,8 @@ describe(RunTargets::class, function () {
         expect($targets->each())->toBe([
             'spec/Billing' => $whole,
             'spec/Bill/Pay.spec.php' => ['lines' => [3], 'ids' => []],
-        ]);
-        expect(RunTargets::of('.,spec/A.spec.php:4')->each())->toBe(['.' => $whole]);
+        ])
+            ->and(RunTargets::of('.,spec/A.spec.php:4')->each())->toBe(['.' => $whole]);
     });
 
     it('names the file each target names, a selector after any file left off', function () {
@@ -47,10 +47,10 @@ describe(RunTargets::class, function () {
     });
 
     it('tells whether it runs part of a file, and whether every target given does', function () {
-        expect(RunTargets::of('spec/A.spec.php@e0953166a73b,features')->selectsWithin())->toBeTrue();
-        expect(RunTargets::of('spec,features')->selectsWithin())->toBeFalse();
-        expect(RunTargets::of('spec/A.spec.php:4,spec/B.spec.php@e0953166a73b')->onlySelects())->toBeTrue();
-        expect(RunTargets::of('spec/A.spec.php:4,spec/B.spec.php')->onlySelects())->toBeFalse();
-        expect(RunTargets::of('')->onlySelects())->toBeFalse();
+        expect(RunTargets::of('spec/A.spec.php@e0953166a73b,features')->selectsWithin())->toBeTrue()
+            ->and(RunTargets::of('spec,features')->selectsWithin())->toBeFalse()
+            ->and(RunTargets::of('spec/A.spec.php:4,spec/B.spec.php@e0953166a73b')->onlySelects())->toBeTrue()
+            ->and(RunTargets::of('spec/A.spec.php:4,spec/B.spec.php')->onlySelects())->toBeFalse()
+            ->and(RunTargets::of('')->onlySelects())->toBeFalse();
     });
 });

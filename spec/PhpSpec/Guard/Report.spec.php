@@ -43,13 +43,13 @@ describe(Report::class, function () {
         (new Report($fs, '/app'))->render($verdict, $output);
         $written = $output->fetch();
 
-        expect($written)->toContain('Guard Violation');
-        expect($written)->toContain('if ($coupon->expired()) {');
-        // Marked as added, and shown with a little of what came before.
-        expect($written)->toContain('   7 +');
-        expect($written)->toContain('   5  ');
-        expect($written)->toContain('New logic in Basket::applyCoupon is untested.');
-        expect($written)->toContain('Write an example for Basket::applyCoupon, then make it pass.');
+        expect($written)->toContain('Guard Violation')
+            ->and($written)->toContain('if ($coupon->expired()) {')
+            // Marked as added, and shown with a little of what came before.
+            ->and($written)->toContain('   7 +')
+                ->and($written)->toContain('   5  ')
+                ->and($written)->toContain('New logic in Basket::applyCoupon is untested.')
+                ->and($written)->toContain('Write an example for Basket::applyCoupon, then make it pass.');
     });
 
     it('still says what went wrong when the file it named has gone', function (Filesystem $fs) {

@@ -11,18 +11,18 @@ describe(HookOutcome::class, function () {
         $skipped = (new HookOutcome(new SkippedException('no service'), 'beforeScenario'))->instead('Given a step');
         $pending = (new HookOutcome(new PendingException('later'), 'beforeStep'))->instead('Given a step');
 
-        expect($skipped->isSkipped())->toBeTrue();
-        expect($skipped->getReason())->toBe('no service');
-        expect($pending->isPending())->toBeTrue();
-        expect($pending->getReason())->toBe('later');
+        expect($skipped->isSkipped())->toBeTrue()
+            ->and($skipped->getReason())->toBe('no service')
+            ->and($pending->isPending())->toBeTrue()
+            ->and($pending->getReason())->toBe('later');
     });
 
     it('errors the step a before-hook kept from running, naming the hook', function () {
         $step = (new HookOutcome(new RuntimeException('database down'), 'beforeScenario'))->instead('Given a step');
 
-        expect($step->isError())->toBeTrue();
-        expect($step->getError()->getMessage())->toBe('database down (in beforeScenario)');
-        expect($step->getError()->getType())->toBe(RuntimeException::class);
+        expect($step->isError())->toBeTrue()
+            ->and($step->getError()->getMessage())->toBe('database down (in beforeScenario)')
+            ->and($step->getError()->getType())->toBe(RuntimeException::class);
     });
 
     it('errors the step an after-hook followed, keeping what the step printed and how long it took', function () {
@@ -33,11 +33,11 @@ describe(HookOutcome::class, function () {
 
         $step = (new HookOutcome(new RuntimeException('log full'), 'afterStep'))->after($passed);
 
-        expect($step->isError())->toBeTrue();
-        expect($step->getError()->getMessage())->toBe('log full (in afterStep)');
-        expect($step->getOutput())->toBe('printed');
-        expect($step->getDuration())->toBe(0.5);
-        expect($step->getDeprecations()[0]['message'])->toBe('old');
+        expect($step->isError())->toBeTrue()
+            ->and($step->getError()->getMessage())->toBe('log full (in afterStep)')
+            ->and($step->getOutput())->toBe('printed')
+            ->and($step->getDuration())->toBe(0.5)
+            ->and($step->getDeprecations()[0]['message'])->toBe('old');
     });
 
     it('keeps the failure of a step that had already failed, warning with the hook error under it', function () {
@@ -45,8 +45,8 @@ describe(HookOutcome::class, function () {
 
         $step = (new HookOutcome(new RuntimeException('log full'), 'afterStep'))->after($failed);
 
-        expect($step->isFailure())->toBeTrue();
-        expect($step->getWarnings()[0]['message'])->toBe('log full (in afterStep)');
+        expect($step->isFailure())->toBeTrue()
+            ->and($step->getWarnings()[0]['message'])->toBe('log full (in afterStep)');
     });
 
     it('says an after-hook signal came too late', function () {

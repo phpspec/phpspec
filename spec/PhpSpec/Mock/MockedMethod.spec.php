@@ -39,19 +39,19 @@ describe(MockedMethod::class, function() {
 
     it("withoutCall starts at zero and can be called", function() {
         $method = MockedMethod::withoutCall(new \stdClass(), "test", ["a", "b"]);
-        expect($method->getTimesCalled())->toBe(0);
-        expect($method->wasCalled(0))->toBe(true);
+        expect($method->getTimesCalled())->toBe(0)
+            ->and($method->wasCalled(0))->toBe(true);
         $method->call();
-        expect($method->getTimesCalled())->toBe(1);
-        expect($method->wasCalled(1))->toBe(true);
+        expect($method->getTimesCalled())->toBe(1)
+            ->and($method->wasCalled(1))->toBe(true);
     });
 
     it("exposes method name and arguments", function() {
         $subject = new \stdClass();
         $method = new MockedMethod($subject, "doSomething", ["a", 1]);
-        expect($method->method)->toBe("doSomething");
-        expect($method->arguments)->toBe(["a", 1]);
-        expect($method->subject)->toBe($subject);
+        expect($method->method)->toBe("doSomething")
+            ->and($method->arguments)->toBe(["a", 1])
+            ->and($method->subject)->toBe($subject);
     });
 
 });

@@ -45,8 +45,8 @@ describe(ContextResult::class, function() {
         $result = new ContextResult("ctx", []);
         $error = new ExampleError("broke", new \RuntimeException("broke"));
         $result->setError($error);
-        expect($result->getError())->toBeAnInstanceOf(ExampleError::class);
-        expect($result->getError()->getMessage())->toBe("broke");
+        expect($result->getError())->toBeAnInstanceOf(ExampleError::class)
+            ->and($result->getError()->getMessage())->toBe("broke");
     });
 
 });

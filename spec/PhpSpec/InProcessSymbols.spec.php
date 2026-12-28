@@ -52,10 +52,10 @@ describe(InProcessSymbols::class, function () {
         $first = ($this->project)(['src/Basket.php' => ($this->declaring)("{$namespace}\\Basket")]);
         $symbols->record($first, fn() => require $first . '/src/Basket.php');
 
-        expect($symbols->conflictIn(($this->project)(['spec/Basket.spec.php' => "<?php expect({$namespace}\\Basket::class);"]), 'run'))->toContain("{$namespace}\\Basket");
-        expect($symbols->conflictIn(($this->project)(['spec/Basket.spec.php' => "<?php mock('{$namespace}\\\\Basket');"]), 'run'))->not()->toBeNull();
-        expect($symbols->conflictIn(($this->project)([]), "describe {$namespace}/Basket"))->not()->toBeNull();
-        expect($symbols->conflictIn(($this->project)(['src/Till.php' => "<?php\nnamespace {$namespace};\nclass Till { public function take(Basket \$basket) {} }\n"]), 'run'))->not()->toBeNull();
+        expect($symbols->conflictIn(($this->project)(['spec/Basket.spec.php' => "<?php expect({$namespace}\\Basket::class);"]), 'run'))->toContain("{$namespace}\\Basket")
+            ->and($symbols->conflictIn(($this->project)(['spec/Basket.spec.php' => "<?php mock('{$namespace}\\\\Basket');"]), 'run'))->not()->toBeNull()
+            ->and($symbols->conflictIn(($this->project)([]), "describe {$namespace}/Basket"))->not()->toBeNull()
+            ->and($symbols->conflictIn(($this->project)(['src/Till.php' => "<?php\nnamespace {$namespace};\nclass Till { public function take(Basket \$basket) {} }\n"]), 'run'))->not()->toBeNull();
     });
 
     it('leaves alone a short name in another namespace, or one that names a variable, a property or a method', function () {

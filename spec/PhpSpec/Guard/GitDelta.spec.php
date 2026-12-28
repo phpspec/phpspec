@@ -27,8 +27,8 @@ describe(GitDelta::class, function () {
         $delta = (new GitDelta($git, $fs, new Scope(['src']), '/app'))
             ->since(['kind' => 'commit', 'commit' => 'abc123']);
 
-        expect($asked)->toBe(['commit' => 'abc123', 'paths' => ['src']]);
-        expect($delta->lines('src/App/Basket.php'))->toBe([11, 12]);
+        expect($asked)->toBe(['commit' => 'abc123', 'paths' => ['src']])
+            ->and($delta->lines('src/App/Basket.php'))->toBe([11, 12]);
     });
 
     // A file git has never been told about is new from its first line to its

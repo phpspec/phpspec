@@ -25,18 +25,18 @@ describe(Chooser::class, function () {
         $chooser->choose('Do you want me to create class App\Wanted for you?', 'create-class', 'create classes');
 
         $text = $this->buffer->fetch();
-        expect($text)->toContain('Do you want me to create class');
-        expect($text)->toContain('1. Yes');
-        expect($text)->toContain("2. Yes, and don't ask again: always create classes");
-        expect($text)->toContain('3. No');
+        expect($text)->toContain('Do you want me to create class')
+            ->and($text)->toContain('1. Yes')
+            ->and($text)->toContain("2. Yes, and don't ask again: always create classes")
+            ->and($text)->toContain('3. No');
     });
 
     it('says what a no would do, when it would do something', function () {
         $this->answers = ['3'];
         $chooser = new Chooser($this->output, true, $this->reader);
 
-        expect($chooser->choose('Apply this step?', 'refactor-step', 'apply the steps', 'this will undo all changes until the last green state'))->toBeFalse();
-        expect($this->buffer->fetch())->toContain('3. No (this will undo all changes until the last green state)');
+        expect($chooser->choose('Apply this step?', 'refactor-step', 'apply the steps', 'this will undo all changes until the last green state'))->toBeFalse()
+            ->and($this->buffer->fetch())->toContain('3. No (this will undo all changes until the last green state)');
     });
 
     it('accepts on 1, empty input and y', function () {
@@ -69,29 +69,29 @@ describe(Chooser::class, function () {
         $this->answers = ['maybe'];
         expect($chooser->choose('Generate?', 'k3', 'do it'))->toBeFalse();
         $this->answers = ['always'];
-        expect($chooser->choose('Generate?', 'k4', 'do it'))->toBeTrue();
-        expect($chooser->hasAlways('k4'))->toBeTrue();
+        expect($chooser->choose('Generate?', 'k4', 'do it'))->toBeTrue()
+            ->and($chooser->hasAlways('k4'))->toBeTrue();
     });
 
     it('takes input that ends for nobody answering: nothing is done, and it says so', function () {
         $line = new Chooser($this->output, true, fn(): ?string => null);
         $keys = new Chooser($this->output, true, null, fn(): ?string => null);
 
-        expect($line->choose('Apply this step?', 'refactor-step', 'apply the steps'))->toBeFalse();
-        expect($keys->choose('Apply this step?', 'refactor-step', 'apply the steps'))->toBeFalse();
-        expect(substr_count($this->buffer->fetch(), 'Nothing was written: there is nobody to answer.'))->toBe(2);
+        expect($line->choose('Apply this step?', 'refactor-step', 'apply the steps'))->toBeFalse()
+            ->and($keys->choose('Apply this step?', 'refactor-step', 'apply the steps'))->toBeFalse()
+            ->and(substr_count($this->buffer->fetch(), 'Nothing was written: there is nobody to answer.'))->toBe(2);
     });
 
     it('remembers always per question kind and stops asking', function () {
         $chooser = new Chooser($this->output, true, $this->reader);
 
         $this->answers = ['2'];
-        expect($chooser->choose('Create class App\First?', 'create-class', 'create classes'))->toBeTrue();
-        expect($this->reads)->toBe(1);
+        expect($chooser->choose('Create class App\First?', 'create-class', 'create classes'))->toBeTrue()
+            ->and($this->reads)->toBe(1);
 
-        expect($chooser->choose('Create class App\Second?', 'create-class', 'create classes'))->toBeTrue();
-        expect($this->reads)->toBe(1);
-        expect($this->buffer->fetch())->not()->toContain('App\Second');
+        expect($chooser->choose('Create class App\Second?', 'create-class', 'create classes'))->toBeTrue()
+            ->and($this->reads)->toBe(1)
+            ->and($this->buffer->fetch())->not()->toContain('App\Second');
     });
 
     it('still asks for a different question kind after always', function () {
@@ -100,8 +100,8 @@ describe(Chooser::class, function () {
         $this->answers = ['2', '3'];
         $chooser->choose('Create class?', 'create-class', 'create classes');
 
-        expect($chooser->choose('Run specs now?', 'run-specs', 'run specs'))->toBeFalse();
-        expect($this->reads)->toBe(2);
+        expect($chooser->choose('Run specs now?', 'run-specs', 'run specs'))->toBeFalse()
+            ->and($this->reads)->toBe(2);
     });
 
     it('selects instantly on a single key without enter', function () {
@@ -110,9 +110,9 @@ describe(Chooser::class, function () {
             return array_shift($keys) ?? "\n";
         });
 
-        expect($chooser->choose('Generate?', 'k', 'do it'))->toBeFalse();
-        expect($keys)->toBe([]);
-        expect($this->buffer->fetch())->toContain('▸ 1. Yes');
+        expect($chooser->choose('Generate?', 'k', 'do it'))->toBeFalse()
+            ->and($keys)->toBe([])
+            ->and($this->buffer->fetch())->toContain('▸ 1. Yes');
     });
 
     it('selects yes with y and always with a instantly', function () {
@@ -121,9 +121,9 @@ describe(Chooser::class, function () {
             return array_shift($keys) ?? "\n";
         });
 
-        expect($chooser->choose('Generate?', 'k', 'do it'))->toBeTrue();
-        expect($chooser->choose('Generate?', 'k2', 'do it'))->toBeTrue();
-        expect($chooser->hasAlways('k2'))->toBeTrue();
+        expect($chooser->choose('Generate?', 'k', 'do it'))->toBeTrue()
+            ->and($chooser->choose('Generate?', 'k2', 'do it'))->toBeTrue()
+            ->and($chooser->hasAlways('k2'))->toBeTrue();
     });
 
     it('moves the selection with arrow keys and confirms with enter', function () {
@@ -132,8 +132,8 @@ describe(Chooser::class, function () {
             return array_shift($keys) ?? "\n";
         });
 
-        expect($chooser->choose('Generate?', 'k', 'do it'))->toBeFalse();
-        expect($this->buffer->fetch())->toContain('▸ 3. No');
+        expect($chooser->choose('Generate?', 'k', 'do it'))->toBeFalse()
+            ->and($this->buffer->fetch())->toContain('▸ 3. No');
     });
 
     it('clamps arrow movement at the first and last option', function () {
@@ -165,16 +165,16 @@ describe(Chooser::class, function () {
         $this->answers = ['2'];
         $chooser->choose('Create class?', 'create-class', 'create classes');
 
-        expect($chooser->hasAlways('create-class'))->toBeTrue();
-        expect($chooser->hasAlways('run-specs'))->toBeFalse();
+        expect($chooser->hasAlways('create-class'))->toBeTrue()
+            ->and($chooser->hasAlways('run-specs'))->toBeFalse();
     });
 
     it('prints the question and auto-accepts when not interactive', function () {
         $chooser = new Chooser($this->output, false, $this->reader);
 
-        expect($chooser->choose('Create class App\Auto?', 'create-class', 'create classes'))->toBeTrue();
-        expect($this->reads)->toBe(0);
-        expect($this->buffer->fetch())->toContain('Create class App\Auto?');
+        expect($chooser->choose('Create class App\Auto?', 'create-class', 'create classes'))->toBeTrue()
+            ->and($this->reads)->toBe(0)
+            ->and($this->buffer->fetch())->toContain('Create class App\Auto?');
     });
 
     context('Tab annotates the answer with a note', function () {
@@ -184,9 +184,9 @@ describe(Chooser::class, function () {
                 return array_shift($keys) ?? "\n";
             });
 
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue();
-            expect($chooser->notes()->take())->toBe('rename');
-            expect($this->buffer->fetch())->toContain('1. Yes, rename');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue()
+                ->and($chooser->notes()->take())->toBe('rename')
+                ->and($this->buffer->fetch())->toContain('1. Yes, rename');
         });
 
         it('captures a note after Tab on No', function () {
@@ -195,9 +195,9 @@ describe(Chooser::class, function () {
                 return array_shift($keys) ?? "\n";
             });
 
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeFalse();
-            expect($chooser->notes()->take())->toBe('use X');
-            expect($this->buffer->fetch())->toContain('3. No, use X');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeFalse()
+                ->and($chooser->notes()->take())->toBe('use X')
+                ->and($this->buffer->fetch())->toContain('3. No, use X');
         });
 
         it('edits the note with backspace', function () {
@@ -206,8 +206,8 @@ describe(Chooser::class, function () {
                 return array_shift($keys) ?? "\n";
             });
 
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue();
-            expect($chooser->notes()->take())->toBe('a');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue()
+                ->and($chooser->notes()->take())->toBe('a');
         });
 
         it('cancels the note on escape but keeps the selection', function () {
@@ -216,8 +216,8 @@ describe(Chooser::class, function () {
                 return array_shift($keys) ?? "\n";
             });
 
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue();
-            expect($chooser->notes()->take())->toBe('');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue()
+                ->and($chooser->notes()->take())->toBe('');
         });
 
         it('ignores Tab on the always option', function () {
@@ -226,9 +226,9 @@ describe(Chooser::class, function () {
                 return array_shift($keys) ?? "\n";
             });
 
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue();
-            expect($chooser->hasAlways('k'))->toBeTrue();
-            expect($chooser->notes()->take())->toBe('');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue()
+                ->and($chooser->hasAlways('k'))->toBeTrue()
+                ->and($chooser->notes()->take())->toBe('');
         });
 
         it('resets the note between questions', function () {
@@ -248,24 +248,24 @@ describe(Chooser::class, function () {
             $chooser = new Chooser($this->output, true, $this->reader);
 
             $this->answers = ['1, rename it to tasks'];
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue();
-            expect($chooser->notes()->take())->toBe('rename it to tasks');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeTrue()
+                ->and($chooser->notes()->take())->toBe('rename it to tasks');
         });
 
         it('reads a decline note after a comma in line mode', function () {
             $chooser = new Chooser($this->output, true, $this->reader);
 
             $this->answers = ['n, make it a Feature instead'];
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeFalse();
-            expect($chooser->notes()->take())->toBe('make it a Feature instead');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeFalse()
+                ->and($chooser->notes()->take())->toBe('make it a Feature instead');
         });
 
         it('leaves the note empty for a plain line answer', function () {
             $chooser = new Chooser($this->output, true, $this->reader);
 
             $this->answers = ['3'];
-            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeFalse();
-            expect($chooser->notes()->take())->toBe('');
+            expect($chooser->choose('Apply?', 'k', 'do it'))->toBeFalse()
+                ->and($chooser->notes()->take())->toBe('');
         });
 
         it('reports every answered question to the session note book', function () {

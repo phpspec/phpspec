@@ -10,10 +10,10 @@ describe(StepError::class, function () {
             ['file' => '/project/features/steps/basket.steps.php', 'line' => 9],
         ]);
 
-        expect($error->getFile())->toBe('/project/src/App/Catalogue.php');
-        expect($error->getLine())->toBe(30);
-        expect($error->getType())->toBe('RuntimeException');
-        expect($error->lineIn('/project/features/steps/basket.steps.php'))->toBe(9);
+        expect($error->getFile())->toBe('/project/src/App/Catalogue.php')
+            ->and($error->getLine())->toBe(30)
+            ->and($error->getType())->toBe('RuntimeException')
+            ->and($error->lineIn('/project/features/steps/basket.steps.php'))->toBe(9);
     });
 
     it("wraps an exception message", function () {
@@ -25,8 +25,8 @@ describe(StepError::class, function () {
     it("preserves file and line from original exception", function () {
         $ex = new \RuntimeException("err");
         $error = new StepError("err", $ex);
-        expect($error->getFile())->toBe($ex->getFile());
-        expect($error->getLine())->toBe($ex->getLine());
+        expect($error->getFile())->toBe($ex->getFile())
+            ->and($error->getLine())->toBe($ex->getLine());
     });
 
     it("returns the error type", function () {
@@ -58,18 +58,18 @@ describe(StepError::class, function () {
         $trace = $error->getFilteredTrace();
         expect($trace)->toBeOfType('array');
         foreach ($trace as $frame) {
-            expect($frame['file'])->not()->toContain('src/PhpSpec/');
-            expect($frame['file'])->not()->toContain('vendor/');
+            expect($frame['file'])->not()->toContain('src/PhpSpec/')
+                ->and($frame['file'])->not()->toContain('vendor/');
         }
     });
 
     it("carries no site when rebuilt from a report that had none", function() {
         $error = StepError::fromReport("step went wrong", "LogicException");
 
-        expect($error->getType())->toBe("LogicException");
-        expect($error->getFile())->toBe('');
-        expect($error->getLine())->toBe(0);
-        expect($error->getSurroundingCode())->toBe([]);
+        expect($error->getType())->toBe("LogicException")
+            ->and($error->getFile())->toBe('')
+            ->and($error->getLine())->toBe(0)
+            ->and($error->getSurroundingCode())->toBe([]);
     });
 
 });

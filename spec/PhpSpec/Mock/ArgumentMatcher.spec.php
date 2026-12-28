@@ -17,30 +17,30 @@ describe(ArgumentMatcher::class, function () {
     describe('any()', function () {
         it('matches any value', function () {
             $m = ArgumentMatcher::any();
-            expect($m->matches('hello'))->toBeTrue();
-            expect($m->matches(42))->toBeTrue();
-            expect($m->matches(null))->toBeTrue();
+            expect($m->matches('hello'))->toBeTrue()
+                ->and($m->matches(42))->toBeTrue()
+                ->and($m->matches(null))->toBeTrue();
         });
     });
 
     describe('type()', function () {
         it('matches by built-in type name', function () {
-            expect(ArgumentMatcher::type('string')->matches('hello'))->toBeTrue();
-            expect(ArgumentMatcher::type('int')->matches(42))->toBeTrue();
-            expect(ArgumentMatcher::type('string')->matches(42))->toBeFalse();
+            expect(ArgumentMatcher::type('string')->matches('hello'))->toBeTrue()
+                ->and(ArgumentMatcher::type('int')->matches(42))->toBeTrue()
+                ->and(ArgumentMatcher::type('string')->matches(42))->toBeFalse();
         });
 
         it('matches by class name', function () {
-            expect(ArgumentMatcher::type('stdClass')->matches(new stdClass()))->toBeTrue();
-            expect(ArgumentMatcher::type('stdClass')->matches('nope'))->toBeFalse();
+            expect(ArgumentMatcher::type('stdClass')->matches(new stdClass()))->toBeTrue()
+                ->and(ArgumentMatcher::type('stdClass')->matches('nope'))->toBeFalse();
         });
     });
 
     describe('callback()', function () {
         it('matches when callback returns true', function () {
             $m = ArgumentMatcher::callback(fn($v) => $v > 10);
-            expect($m->matches(20))->toBeTrue();
-            expect($m->matches(5))->toBeFalse();
+            expect($m->matches(20))->toBeTrue()
+                ->and($m->matches(5))->toBeFalse();
         });
     });
 
@@ -91,16 +91,16 @@ describe(ArgumentMatcher::class, function () {
 
         it('tells two doubles of one type apart', function (ArgumentMatcherSpecPage $first, ArgumentMatcherSpecPage $second) {
             $m = ArgumentMatcher::arrayIncluding(['page' => $first]);
-            expect($m->matches(['page' => $second, 'at' => 1]))->toBeFalse();
-            expect($m->matches(['page' => $first, 'at' => 1]))->toBeTrue();
+            expect($m->matches(['page' => $second, 'at' => 1]))->toBeFalse()
+                ->and($m->matches(['page' => $first, 'at' => 1]))->toBeTrue();
         });
     });
 
     describe('satisfy()', function () {
         it('works like callback', function () {
             $m = ArgumentMatcher::satisfy(fn($v) => $v === 'yes');
-            expect($m->matches('yes'))->toBeTrue();
-            expect($m->matches('no'))->toBeFalse();
+            expect($m->matches('yes'))->toBeTrue()
+                ->and($m->matches('no'))->toBeFalse();
         });
     });
 
@@ -146,22 +146,22 @@ describe(ArgumentMatcher::class, function () {
         });
 
         it('tells two doubles of one type apart inside an array argument', function (ArgumentMatcherSpecPage $first, ArgumentMatcherSpecPage $second) {
-            expect(ArgumentMatcher::matchArgs([['page' => $second]], [['page' => $first]]))->toBeFalse();
-            expect(ArgumentMatcher::matchArgs([['page' => $first]], [['page' => $first]]))->toBeTrue();
+            expect(ArgumentMatcher::matchArgs([['page' => $second]], [['page' => $first]]))->toBeFalse()
+                ->and(ArgumentMatcher::matchArgs([['page' => $first]], [['page' => $first]]))->toBeTrue();
         });
 
         it('tells apart two dummies, and two answers of doubles, of one type', function () {
-            expect(ArgumentMatcher::matchArgs([dummy(ArgumentMatcherSpecPage::class)], [dummy(ArgumentMatcherSpecPage::class)]))->toBeFalse();
-            expect(ArgumentMatcher::matchArgs([dummy(ArgumentMatcherSpecBook::class)->first()], [dummy(ArgumentMatcherSpecBook::class)->first()]))->toBeFalse();
-            expect(ArgumentMatcher::matchArgs([mock(ArgumentMatcherSpecBook::class)->first()], [mock(ArgumentMatcherSpecBook::class)->first()]))->toBeFalse();
+            expect(ArgumentMatcher::matchArgs([dummy(ArgumentMatcherSpecPage::class)], [dummy(ArgumentMatcherSpecPage::class)]))->toBeFalse()
+                ->and(ArgumentMatcher::matchArgs([dummy(ArgumentMatcherSpecBook::class)->first()], [dummy(ArgumentMatcherSpecBook::class)->first()]))->toBeFalse()
+                ->and(ArgumentMatcher::matchArgs([mock(ArgumentMatcherSpecBook::class)->first()], [mock(ArgumentMatcherSpecBook::class)->first()]))->toBeFalse();
         });
 
         it('matches what a double answered to a method with what it answers to that method again', function () {
             $dummy = dummy(ArgumentMatcherSpecBook::class);
             $mock = mock(ArgumentMatcherSpecBook::class);
 
-            expect(ArgumentMatcher::matchArgs([$dummy->first()], [$dummy->first()]))->toBeTrue();
-            expect(ArgumentMatcher::matchArgs([$mock->first()], [$mock->first()]))->toBeTrue();
+            expect(ArgumentMatcher::matchArgs([$dummy->first()], [$dummy->first()]))->toBeTrue()
+                ->and(ArgumentMatcher::matchArgs([$mock->first()], [$mock->first()]))->toBeTrue();
         });
 
         it('tells apart what a double answered to two methods', function () {
@@ -173,16 +173,16 @@ describe(ArgumentMatcher::class, function () {
         it('follows a chain of answers back to the double it started from', function () {
             $book = dummy(ArgumentMatcherSpecBook::class);
 
-            expect(ArgumentMatcher::matchArgs([$book->first()->next()], [$book->first()->next()]))->toBeTrue();
-            expect(ArgumentMatcher::matchArgs([$book->first()->next()], [dummy(ArgumentMatcherSpecBook::class)->first()->next()]))->toBeFalse();
-            expect(ArgumentMatcher::matchArgs([$book->first()->next()], [$book->last()->next()]))->toBeFalse();
+            expect(ArgumentMatcher::matchArgs([$book->first()->next()], [$book->first()->next()]))->toBeTrue()
+                ->and(ArgumentMatcher::matchArgs([$book->first()->next()], [dummy(ArgumentMatcherSpecBook::class)->first()->next()]))->toBeFalse()
+                ->and(ArgumentMatcher::matchArgs([$book->first()->next()], [$book->last()->next()]))->toBeFalse();
         });
 
         it('takes what a double answered for no double the spec made', function (ArgumentMatcherSpecPage $page) {
             $book = dummy(ArgumentMatcherSpecBook::class);
 
-            expect(ArgumentMatcher::matchArgs([$book->first()], [$page]))->toBeFalse();
-            expect(ArgumentMatcher::matchArgs([$page], [$book->first()]))->toBeFalse();
+            expect(ArgumentMatcher::matchArgs([$book->first()], [$page]))->toBeFalse()
+                ->and(ArgumentMatcher::matchArgs([$page], [$book->first()]))->toBeFalse();
         });
     });
 
@@ -230,13 +230,13 @@ describe(ArgumentMatcher::class, function () {
 
     describe('describe()', function () {
         it('describes itself the way it is written in a spec', function () {
-            expect(ArgumentMatcher::any()->describe())->toBe('any()');
-            expect(ArgumentMatcher::type('string')->describe())->toBe('type(string)');
-            expect(ArgumentMatcher::instanceOf('App\\Task')->describe())->toBe('anInstanceOf(App\\Task)');
-            expect(ArgumentMatcher::startWith('pre')->describe())->toBe('startWith("pre")');
-            expect(ArgumentMatcher::arrayIncluding(['a' => 1])->describe())->toBe('arrayIncluding({"a":1})');
-            expect(ArgumentMatcher::callback(fn() => true)->describe())->toBe('callback(...)');
-            expect(ArgumentMatcher::cetera()->describe())->toBe('cetera()');
+            expect(ArgumentMatcher::any()->describe())->toBe('any()')
+                ->and(ArgumentMatcher::type('string')->describe())->toBe('type(string)')
+                ->and(ArgumentMatcher::instanceOf('App\\Task')->describe())->toBe('anInstanceOf(App\\Task)')
+                ->and(ArgumentMatcher::startWith('pre')->describe())->toBe('startWith("pre")')
+                ->and(ArgumentMatcher::arrayIncluding(['a' => 1])->describe())->toBe('arrayIncluding({"a":1})')
+                ->and(ArgumentMatcher::callback(fn() => true)->describe())->toBe('callback(...)')
+                ->and(ArgumentMatcher::cetera()->describe())->toBe('cetera()');
         });
     });
 
@@ -244,26 +244,26 @@ describe(ArgumentMatcher::class, function () {
     it('matches a matcher given as an argument only when it is the same matcher, never running its predicate', function () {
         $typed = ArgumentMatcher::satisfy(fn (int $value) => $value > 1);
 
-        expect($typed->matches(ArgumentMatcher::satisfy(fn (int $value) => $value > 2)))->toBeFalse();
-        expect($typed->matches($typed))->toBeTrue();
-        expect(ArgumentMatcher::type('string')->matches(ArgumentMatcher::type('string')))->toBeTrue();
-        expect(ArgumentMatcher::any()->matches(ArgumentMatcher::type('string')))->toBeFalse();
+        expect($typed->matches(ArgumentMatcher::satisfy(fn (int $value) => $value > 2)))->toBeFalse()
+            ->and($typed->matches($typed))->toBeTrue()
+            ->and(ArgumentMatcher::type('string')->matches(ArgumentMatcher::type('string')))->toBeTrue()
+            ->and(ArgumentMatcher::any()->matches(ArgumentMatcher::type('string')))->toBeFalse();
     });
 
     it('matches a matcher given as an argument only when it holds the very doubles it holds', function (ArgumentMatcherSpecPage $first, ArgumentMatcherSpecPage $second) {
         $including = ArgumentMatcher::arrayIncluding(['page' => $first]);
 
-        expect($including->matches(ArgumentMatcher::arrayIncluding(['page' => $second])))->toBeFalse();
-        expect($including->matches(ArgumentMatcher::arrayIncluding(['page' => $first])))->toBeTrue();
+        expect($including->matches(ArgumentMatcher::arrayIncluding(['page' => $second])))->toBeFalse()
+            ->and($including->matches(ArgumentMatcher::arrayIncluding(['page' => $first])))->toBeTrue();
     });
 
     it('compares matchers nested in a matcher by the same rules, never running a predicate', function (ArgumentMatcherSpecPage $first, ArgumentMatcherSpecPage $second) {
         $positive = fn (int $value) => $value > 0;
         $nested = ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $first]), 'check' => ArgumentMatcher::satisfy($positive)]);
 
-        expect($nested->matches(ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $second]), 'check' => ArgumentMatcher::satisfy($positive)])))->toBeFalse();
-        expect($nested->matches(ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $first]), 'check' => ArgumentMatcher::satisfy($positive)])))->toBeTrue();
-        expect($nested->matches(ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $first]), 'check' => ArgumentMatcher::satisfy(fn (int $value) => $value > 1)])))->toBeFalse();
-        expect(ArgumentMatcher::type('stdClass')->matches(ArgumentMatcher::instanceOf('stdClass')))->toBeFalse();
+        expect($nested->matches(ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $second]), 'check' => ArgumentMatcher::satisfy($positive)])))->toBeFalse()
+            ->and($nested->matches(ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $first]), 'check' => ArgumentMatcher::satisfy($positive)])))->toBeTrue()
+            ->and($nested->matches(ArgumentMatcher::arrayIncluding(['in' => ArgumentMatcher::arrayIncluding(['page' => $first]), 'check' => ArgumentMatcher::satisfy(fn (int $value) => $value > 1)])))->toBeFalse()
+            ->and(ArgumentMatcher::type('stdClass')->matches(ArgumentMatcher::instanceOf('stdClass')))->toBeFalse();
     });
 });

@@ -61,10 +61,10 @@ describe(GenerationCandidates::class, function () {
         );
 
         $only = $candidates->only('create_steps', 'features/steps/steps.php');
-        expect($only->undefinedSteps)->toBe([['keyword' => 'Given', 'text' => 'a step']]);
-        expect($only->stepsFile)->toBe('features/steps/steps.php');
-        expect($only->missingStepClasses)->toBe([]);
-        expect($candidates->only('create_steps', 'features/steps/web.steps.php')->isEmpty())->toBeTrue();
+        expect($only->undefinedSteps)->toBe([['keyword' => 'Given', 'text' => 'a step']])
+            ->and($only->stepsFile)->toBe('features/steps/steps.php')
+            ->and($only->missingStepClasses)->toBe([])
+            ->and($candidates->only('create_steps', 'features/steps/web.steps.php')->isEmpty())->toBeTrue();
     });
 
     it('reads undefined steps recorded per feature as one list', function () {
@@ -73,8 +73,8 @@ describe(GenerationCandidates::class, function () {
             'features/y.feature' => [['keyword' => 'When', 'text' => 'two']],
         ]]);
 
-        expect($candidates->undefinedSteps)->toBe([['keyword' => 'Given', 'text' => 'one'], ['keyword' => 'When', 'text' => 'two']]);
-        expect($candidates->stepsFile)->toBe('features/steps/steps.php');
+        expect($candidates->undefinedSteps)->toBe([['keyword' => 'Given', 'text' => 'one'], ['keyword' => 'When', 'text' => 'two']])
+            ->and($candidates->stepsFile)->toBe('features/steps/steps.php');
     });
 
     it('tolerates missing keys in fromArray', function () {

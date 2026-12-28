@@ -50,11 +50,11 @@ describe(Expectation::class, function() {
         $service->store('a', 1);
         $service->save();
 
-        expect($service->save())->toHaveBeenCalled()->once();
-        expect($service->store('a', 1))->toHaveBeenCalled()->twice();
-        expect($service->store('a', 1))->toHaveBeenCalled()->exactly(2)->times();
-        expect($service->store(cetera()))->toHaveBeenCalled()->atLeast(1)->times();
-        expect($service->store(cetera()))->toHaveBeenCalled()->atMost(2)->times();
+        expect($service->save())->toHaveBeenCalled()->once()
+            ->and($service->store('a', 1))->toHaveBeenCalled()->twice()
+            ->and($service->store('a', 1))->toHaveBeenCalled()->exactly(2)->times()
+            ->and($service->store(cetera()))->toHaveBeenCalled()->atLeast(1)->times()
+            ->and($service->store(cetera()))->toHaveBeenCalled()->atMost(2)->times();
     });
 
     it("joins another expectation after a call check and after each of its counts", function(ExpectationSpecService $service) {
@@ -73,10 +73,10 @@ describe(Expectation::class, function() {
     it("holds toHaveBeenCalled to the arguments it was written with, cetera() standing for any", function(ExpectationSpecService $service) {
         $service->store('a', 1);
 
-        expect($service->store('a', 1))->toHaveBeenCalled();
-        expect($service->store('b', 2))->not()->toHaveBeenCalled();
-        expect($service->store(cetera()))->toHaveBeenCalled();
-        expect($service->save())->not()->toHaveBeenCalled();
+        expect($service->store('a', 1))->toHaveBeenCalled()
+            ->and($service->store('b', 2))->not()->toHaveBeenCalled()
+            ->and($service->store(cetera()))->toHaveBeenCalled()
+            ->and($service->save())->not()->toHaveBeenCalled();
     });
 
     it("verifies a call written with an any() matcher", function(ExpectationSpecService $service) {
@@ -95,10 +95,10 @@ describe(Expectation::class, function() {
     });
 
     it("has no second way to say what the call and toBeCalled() already say", function(ExpectationSpecService $service) {
-        expect(fn() => expect($service->store('a', 1))->toBeCalledWith('a', 1))->toThrow(\BadMethodCallException::class);
-        expect(method_exists(Expectation::class, 'toBeCalledTimes'))->toBeFalse();
-        expect(method_exists(\PhpSpec\Mock\CallCountExpectation::class, 'never'))->toBeFalse();
-        expect(function_exists('noArgs'))->toBeFalse();
+        expect(fn() => expect($service->store('a', 1))->toBeCalledWith('a', 1))->toThrow(\BadMethodCallException::class)
+            ->and(method_exists(Expectation::class, 'toBeCalledTimes'))->toBeFalse()
+            ->and(method_exists(\PhpSpec\Mock\CallCountExpectation::class, 'never'))->toBeFalse()
+            ->and(function_exists('noArgs'))->toBeFalse();
     });
 
     it("stubs return value with allow", function(ExpectationSpecService $service) {
@@ -111,29 +111,29 @@ describe(Expectation::class, function() {
         expect($service->price('tea'))->andReturn(9);
         $service->store('a', 1)->andReturn('stored');
 
-        expect($service->process())->toBe('hello');
-        expect($service->price('tea'))->toBe(9);
-        expect($service->store('a', 1))->toBe('stored');
+        expect($service->process())->toBe('hello')
+            ->and($service->price('tea'))->toBe(9)
+            ->and($service->store('a', 1))->toBe('stored');
     });
 
     it("holds a value set through expect() to the arguments it was written with", function(ExpectationSpecService $service) {
-        expect($service->price('tea'))->toReturn(9);
-        expect($service->store('a', 1))->toReturn('stored');
+        expect($service->price('tea'))->toReturn(9)
+            ->and($service->store('a', 1))->toReturn('stored');
 
-        expect($service->price('tea'))->toBe(9);
-        expect($service->price('coffee'))->toBe(0);
-        expect($service->store('a', 1))->toBe('stored');
-        expect($service->store('b', 2))->not()->toBe('stored');
+        expect($service->price('tea'))->toBe(9)
+            ->and($service->price('coffee'))->toBe(0)
+            ->and($service->store('a', 1))->toBe('stored')
+            ->and($service->store('b', 2))->not()->toBe('stored');
     });
 
     it("holds a throw set through expect() to the arguments it was written with", function(ExpectationSpecService $service) {
-        expect($service->price('gold'))->toThrow(new \RuntimeException('Not for sale'));
-        expect($service->store('locked', 0))->toThrow(new \RuntimeException('Locked'));
+        expect($service->price('gold'))->toThrow(new \RuntimeException('Not for sale'))
+            ->and($service->store('locked', 0))->toThrow(new \RuntimeException('Locked'));
 
-        expect(fn() => $service->price('gold'))->toThrow(\RuntimeException::class, 'Not for sale');
-        expect($service->price('tea'))->toBe(0);
-        expect(fn() => $service->store('locked', 0))->toThrow(\RuntimeException::class, 'Locked');
-        expect(fn() => $service->store('open', 0))->not()->toThrow();
+        expect(fn() => $service->price('gold'))->toThrow(\RuntimeException::class, 'Not for sale')
+            ->and($service->price('tea'))->toBe(0)
+            ->and(fn() => $service->store('locked', 0))->toThrow(\RuntimeException::class, 'Locked')
+            ->and(fn() => $service->store('open', 0))->not()->toThrow();
     });
 
     it("holds a stub set on the call itself to the arguments it was written with", function(ExpectationSpecService $service) {
@@ -141,12 +141,12 @@ describe(Expectation::class, function() {
         $service->store('twice', 5)->toReturnUsing(fn(string $key, int $value) => $value * 2);
         $service->store('locked', 0)->toThrow(\RuntimeException::class, 'Locked');
 
-        expect($service->store('a', 1))->toBe('stored');
-        expect($service->store('b', 2))->not()->toBe('stored');
-        expect($service->store('twice', 5))->toBe(10);
-        expect($service->store('once', 5))->not()->toBe(10);
-        expect(fn() => $service->store('locked', 0))->toThrow(\RuntimeException::class, 'Locked');
-        expect(fn() => $service->store('open', 0))->not()->toThrow();
+        expect($service->store('a', 1))->toBe('stored')
+            ->and($service->store('b', 2))->not()->toBe('stored')
+            ->and($service->store('twice', 5))->toBe(10)
+            ->and($service->store('once', 5))->not()->toBe(10)
+            ->and(fn() => $service->store('locked', 0))->toThrow(\RuntimeException::class, 'Locked')
+            ->and(fn() => $service->store('open', 0))->not()->toThrow();
     });
     it("stubs exception with allow", function(ExpectationSpecService $service) {
         allow($service->save())->toThrow(\RuntimeException::class, "boom");
@@ -169,9 +169,9 @@ describe(Expectation::class, function() {
     });
 
     it("holds a call written without arguments to the call made with none, its defaults filled in", function(ExpectationSpecService $service) {
-        expect($service->processWith())->not()->toBeCalled();
-        expect($service->processWith(""))->not()->toBeCalled();
-        expect($service->processWith(cetera()))->toBeCalled();
+        expect($service->processWith())->not()->toBeCalled()
+            ->and($service->processWith(""))->not()->toBeCalled()
+            ->and($service->processWith(cetera()))->toBeCalled();
 
         $service->processWith("anything");
     });
@@ -306,13 +306,13 @@ describe(Expectation::class, function() {
     });
 
     it("stubs return value via expect()->toReturn()", function(ExpectationSpecService $service) {
-        expect($service->process())->toReturn("stubbed-via-expect");
-        expect($service->process())->toBe("stubbed-via-expect");
+        expect($service->process())->toReturn("stubbed-via-expect")
+            ->and($service->process())->toBe("stubbed-via-expect");
     });
 
     it("stubs exception via expect()->toThrow()", function(ExpectationSpecService $service) {
-        expect($service->save())->toThrow(\RuntimeException::class, "expect-throw");
-        expect(fn() => $service->save())->toThrow(\RuntimeException::class, "expect-throw");
+        expect($service->save())->toThrow(\RuntimeException::class, "expect-throw")
+            ->and(fn() => $service->save())->toThrow(\RuntimeException::class, "expect-throw");
     });
 
     it("toBeCalled()->once() passes with one call", function(ExpectationSpecService $service) {

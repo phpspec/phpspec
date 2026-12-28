@@ -46,9 +46,9 @@ describe('E14 refactor: a parameter object, spec first, replayed from a live ses
     it('carries the plan out to the end, every step standing', function () {
         $tester = ($this->refactor)();
 
-        expect($tester->getStatusCode())->toBe(0);
-        expect($tester->getDisplay())->toContain('Refactoring done: Introduce Parameter Object ✓');
-        expect(substr_count($tester->getDisplay(), 'Specs still pass ✓'))->toBe(4);
+        expect($tester->getStatusCode())->toBe(0)
+            ->and($tester->getDisplay())->toContain('Refactoring done: Introduce Parameter Object ✓')
+            ->and(substr_count($tester->getDisplay(), 'Specs still pass ✓'))->toBe(4);
     });
 
     it('describes the new collaborator before it exists, red only in its own spec', function () {
@@ -56,24 +56,24 @@ describe('E14 refactor: a parameter object, spec first, replayed from a live ses
 
         expect($tester->getDisplay())->toContain('Red, as this step meant: spec/Brew/Drink.spec.php');
         $firstStep = $this->recording['turns'][0]['rounds'][1]['response']['tool_calls'][0]['arguments'];
-        expect(array_column($firstStep['files'], 'path'))->toBe(['spec/Brew/Drink.spec.php']);
-        expect($firstStep['red'])->toBeTrue();
+        expect(array_column($firstStep['files'], 'path'))->toBe(['spec/Brew/Drink.spec.php'])
+            ->and($firstStep['red'])->toBeTrue();
     });
 
     it('writes nothing outside the source and spec paths, and loses no example on the way', function () {
         ($this->refactor)();
 
         $written = array_map(fn(string $path): string => substr($path, strlen($this->root) + 1), array_keys($this->world->files));
-        expect(array_values(array_filter($written, fn(string $path): bool => !str_starts_with($path, 'src/') && !str_starts_with($path, 'spec/') && !str_starts_with($path, '.phpspec/'))))->toBe([]);
-        expect($this->suite->examples)->toBe([4, 5, 5, 5, 6, 6]);
+        expect(array_values(array_filter($written, fn(string $path): bool => !str_starts_with($path, 'src/') && !str_starts_with($path, 'spec/') && !str_starts_with($path, '.phpspec/'))))->toBe([])
+            ->and($this->suite->examples)->toBe([4, 5, 5, 5, 6, 6]);
     });
 
     it('leaves the subject delegating to the parameter object, its old signature gone', function () {
         ($this->refactor)();
 
-        expect(($this->code)('src/Brew/DrinkPricer.php'))->not()->toContain('function priceOf(');
-        expect(($this->code)('src/Brew/DrinkPricer.php'))->toContain('return $drink->price();');
-        expect(($this->code)('src/Brew/Drink.php'))->toContain('public function price(): Money');
+        expect(($this->code)('src/Brew/DrinkPricer.php'))->not()->toContain('function priceOf(')
+            ->and(($this->code)('src/Brew/DrinkPricer.php'))->toContain('return $drink->price();')
+            ->and(($this->code)('src/Brew/Drink.php'))->toContain('public function price(): Money');
     });
 
     it('asks for the plan and for each step through a tool call, never a forced one', function () {

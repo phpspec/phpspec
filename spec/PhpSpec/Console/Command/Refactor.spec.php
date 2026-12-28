@@ -83,23 +83,23 @@ describe(Refactor::class, function () {
             $tester = ($this->run)([($this->plan)('Introduce a DiscountPolicy abstraction', 'Describe LoyaltyDiscount')], [$this->green], ['n']);
             $display = $tester->getDisplay(true);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($display)->toContain('  Checking the specs...');
-            expect($display)->toMatch('/Planning the refactoring… \(\d+s · ↓ 1\.2k tokens\)/');
-            expect($display)->toContain("Replace Conditional with Polymorphism\n\nCheckoutService decides every discount itself.\n\nA DiscountPolicy takes each rule:\n  - loyalty customers\n  - seasonal campaigns\n\nPlan:\n\n  ◻ Introduce a DiscountPolicy abstraction\n  ◻ Describe LoyaltyDiscount\n\nPhpSpec has written a refactoring plan and is ready to start.\n");
-            expect($display)->toContain('Would you like to proceed? [Y/n]');
-            expect($display)->toContain('Left unchanged.');
-            expect(($this->code)())->toBe($before);
-            expect($this->replay->requests)->toHaveCount(1);
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($display)->toContain('  Checking the specs...')
+                ->and($display)->toMatch('/Planning the refactoring… \(\d+s · ↓ 1\.2k tokens\)/')
+                ->and($display)->toContain("Replace Conditional with Polymorphism\n\nCheckoutService decides every discount itself.\n\nA DiscountPolicy takes each rule:\n  - loyalty customers\n  - seasonal campaigns\n\nPlan:\n\n  ◻ Introduce a DiscountPolicy abstraction\n  ◻ Describe LoyaltyDiscount\n\nPhpSpec has written a refactoring plan and is ready to start.\n")
+                ->and($display)->toContain('Would you like to proceed? [Y/n]')
+                ->and($display)->toContain('Left unchanged.')
+                ->and(($this->code)())->toBe($before)
+                ->and($this->replay->requests)->toHaveCount(1);
         });
 
         it('prints the plan and writes nothing when nobody answers, saying how to have it carried out unattended', function () {
             $tester = ($this->run)([($this->plan)('Introduce a DiscountPolicy abstraction')], [$this->green], interactive: false);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('Nothing was written: there is nobody to answer. Run with --no-interaction to carry out the plan.');
-            expect($tester->getDisplay())->not()->toContain('Left unchanged.');
-            expect($this->replay->requests)->toHaveCount(1);
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('Nothing was written: there is nobody to answer. Run with --no-interaction to carry out the plan.')
+                ->and($tester->getDisplay())->not()->toContain('Left unchanged.')
+                ->and($this->replay->requests)->toHaveCount(1);
         });
 
         it('shows the plan and writes nothing with no terminal to ask, a missing terminal being no consent', function () {
@@ -108,10 +108,10 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/DiscountPolicy.php' => "<?php\nnamespace App\\Checkout;\n\ninterface DiscountPolicy {}\n"]),
             ], [$this->green, $this->green], interactive: false, attended: false);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('Introduce a DiscountPolicy abstraction');
-            expect($tester->getDisplay())->toContain('Nothing was written: there is nobody to answer. Run with --no-interaction to carry out the plan.');
-            expect($this->project->files)->not()->toHaveKey($this->cwd . '/src/App/Checkout/DiscountPolicy.php');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('Introduce a DiscountPolicy abstraction')
+                ->and($tester->getDisplay())->toContain('Nothing was written: there is nobody to answer. Run with --no-interaction to carry out the plan.')
+                ->and($this->project->files)->not()->toHaveKey($this->cwd . '/src/App/Checkout/DiscountPolicy.php');
         });
 
         it('wraps the model\'s reason to decline as it wraps the plan\'s', function () {
@@ -119,15 +119,15 @@ describe(Refactor::class, function () {
             $tester = ($this->run)([new Response('', [new ToolCall('d', 'decline_refactoring', ['reason' => $reason])])], [$this->green]);
 
             $declined = substr($tester->getDisplay(true), (int) strpos($tester->getDisplay(true), '  Nothing to refactor'));
-            expect(max(array_map('mb_strlen', explode("\n", $declined))))->toBeLessThan(80);
-            expect(preg_replace('/\s+/', ' ', $declined))->toContain('Nothing to refactor in App\\Checkout\\CheckoutService: ' . $reason);
+            expect(max(array_map('mb_strlen', explode("\n", $declined))))->toBeLessThan(80)
+                ->and(preg_replace('/\s+/', ' ', $declined))->toContain('Nothing to refactor in App\\Checkout\\CheckoutService: ' . $reason);
         });
 
         it('says there is nothing to refactor in the class, in the model\'s words, when it declines', function () {
             $tester = ($this->run)([new Response('', [new ToolCall('d', 'decline_refactoring', ['reason' => 'It does one thing.'])])], [$this->green]);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('  Nothing to refactor in App\\Checkout\\CheckoutService: It does one thing.');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('  Nothing to refactor in App\\Checkout\\CheckoutService: It does one thing.');
         });
     });
 
@@ -162,9 +162,9 @@ describe(Refactor::class, function () {
                 pcntl_signal(SIGINT, $previous);
             }
 
-            expect($tester->getStatusCode())->toBe(130);
-            expect($tester->getDisplay())->toContain('Stopped by an interrupt at step 1: step 1 is undone.');
-            expect(($this->code)())->toBe($before);
+            expect($tester->getStatusCode())->toBe(130)
+                ->and($tester->getDisplay())->toContain('Stopped by an interrupt at step 1: step 1 is undone.')
+                ->and(($this->code)())->toBe($before);
         });
     });
 
@@ -178,16 +178,16 @@ describe(Refactor::class, function () {
             ], [$this->green, $this->green, $this->green], options: ['--no-interaction' => true], attended: false);
             $display = $tester->getDisplay(true);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($display)->not()->toContain('Plan:');
-            expect($display)->not()->toContain('◻');
-            expect($display)->not()->toContain('[Y/n]');
-            expect($display)->not()->toContain('interface DiscountPolicy');
-            expect($display)->toMatch('/Doing Introduce a DiscountPolicy abstraction… \(\d+s · ↓ 900 tokens\)\n  src\/App\/Checkout\/DiscountPolicy\.php \(new\)\n  Specs still pass ✓\n/');
-            expect($display)->toMatch('/Doing Use it in CheckoutService… \(\d+s · ↓ 900 tokens\)\n  src\/App\/Checkout\/CheckoutService\.php\n  Specs still pass ✓\n/');
-            expect($display)->toContain('  Refactoring done: Replace Conditional with Polymorphism ✓');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toContain('/* policy */');
-            expect($this->project->files[$this->cwd . '/.phpspec/ai/journal.jsonl'] ?? '')->toContain('Introduce a DiscountPolicy abstraction; Use it in CheckoutService');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($display)->not()->toContain('Plan:')
+                ->and($display)->not()->toContain('◻')
+                ->and($display)->not()->toContain('[Y/n]')
+                ->and($display)->not()->toContain('interface DiscountPolicy')
+                ->and($display)->toMatch('/Doing Introduce a DiscountPolicy abstraction… \(\d+s · ↓ 900 tokens\)\n  src\/App\/Checkout\/DiscountPolicy\.php \(new\)\n  Specs still pass ✓\n/')
+                ->and($display)->toMatch('/Doing Use it in CheckoutService… \(\d+s · ↓ 900 tokens\)\n  src\/App\/Checkout\/CheckoutService\.php\n  Specs still pass ✓\n/')
+                ->and($display)->toContain('  Refactoring done: Replace Conditional with Polymorphism ✓')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toContain('/* policy */')
+                ->and($this->project->files[$this->cwd . '/.phpspec/ai/journal.jsonl'] ?? '')->toContain('Introduce a DiscountPolicy abstraction; Use it in CheckoutService');
         });
 
         it('fixes a step once and undoes it when the fix does not hold, asking nothing', function () {
@@ -200,11 +200,11 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/CheckoutService.php' => "<?php // still broken\n"]),
             ], [$this->green, $broken, $broken], options: ['--no-interaction' => true], attended: false);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('Specs failed ✘, asking for a fix...');
-            expect($tester->getDisplay())->not()->toContain('[Y/n]');
-            expect($tester->getDisplay())->toContain('Stopped at step 1: step 1 is undone.');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('Specs failed ✘, asking for a fix...')
+                ->and($tester->getDisplay())->not()->toContain('[Y/n]')
+                ->and($tester->getDisplay())->toContain('Stopped at step 1: step 1 is undone.')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
         });
     });
 
@@ -218,16 +218,16 @@ describe(Refactor::class, function () {
             ], [$this->green, $this->green, $this->green], ['', '', '']);
             $display = $tester->getDisplay(true);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($display)->toMatch('/Doing Introduce a DiscountPolicy abstraction… \(\d+s · ↓ 900 tokens\)\n  ◼ Introduce a DiscountPolicy abstraction\n  ◻ Use it in CheckoutService\n/');
-            expect($display)->toContain("  ✔ Introduce a DiscountPolicy abstraction\n  ◼ Use it in CheckoutService\n");
-            expect($display)->toContain('  src/App/Checkout/DiscountPolicy.php (new)');
-            expect(substr_count($display, 'Apply this step? [Y/n]'))->toBe(2);
-            expect(substr_count($display, '  Specs still pass ✓'))->toBe(2);
-            expect($display)->toContain('  Refactoring done: Replace Conditional with Polymorphism ✓');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toContain('interface DiscountPolicy');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toContain('/* policy */');
-            expect($this->project->files[$this->cwd . '/.phpspec/ai/journal.jsonl'] ?? '')->toContain('Replace Conditional with Polymorphism');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($display)->toMatch('/Doing Introduce a DiscountPolicy abstraction… \(\d+s · ↓ 900 tokens\)\n  ◼ Introduce a DiscountPolicy abstraction\n  ◻ Use it in CheckoutService\n/')
+                ->and($display)->toContain("  ✔ Introduce a DiscountPolicy abstraction\n  ◼ Use it in CheckoutService\n")
+                ->and($display)->toContain('  src/App/Checkout/DiscountPolicy.php (new)')
+                ->and(substr_count($display, 'Apply this step? [Y/n]'))->toBe(2)
+                ->and(substr_count($display, '  Specs still pass ✓'))->toBe(2)
+                ->and($display)->toContain('  Refactoring done: Replace Conditional with Polymorphism ✓')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toContain('interface DiscountPolicy')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toContain('/* policy */')
+                ->and($this->project->files[$this->cwd . '/.phpspec/ai/journal.jsonl'] ?? '')->toContain('Replace Conditional with Polymorphism');
         });
 
         it('notes the steps kept under the class refactored, whatever the source path is spelled', function () {
@@ -247,9 +247,9 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/LoyaltyDiscount.php' => "<?php // green\n"]),
             ], [$this->green, ($this->redIn)('spec/App/Checkout/LoyaltyDiscount.spec.php:3', 'Class "App\\Checkout\\LoyaltyDiscount" not found'), $this->green], ['', '', '']);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('  Red, as this step meant: spec/App/Checkout/LoyaltyDiscount.spec.php');
-            expect($tester->getDisplay())->toContain('Refactoring done');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('  Red, as this step meant: spec/App/Checkout/LoyaltyDiscount.spec.php')
+                ->and($tester->getDisplay())->toContain('Refactoring done');
         });
 
         it('asks for one fix when a step breaks a spec it did not mean to, and keeps the fix when it holds', function () {
@@ -260,12 +260,12 @@ describe(Refactor::class, function () {
             ], [$this->green, ($this->redIn)('spec/App/Checkout/CheckoutService.spec.php:7', 'Expected 90 to be 100'), $this->green], ['', '', '']);
             $display = $tester->getDisplay(true);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($display)->toContain('  Specs failed ✘, asking for a fix...');
-            expect($display)->toContain('spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100');
-            expect($display)->toContain("  Apply this fix?\n    1. Yes\n    2. No (this will undo all changes until the last green state)\n");
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe("<?php // fixed\n");
-            expect(end($this->replay->requests[2]['messages'])->content)->toContain('Expected 90 to be 100');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($display)->toContain('  Specs failed ✘, asking for a fix...')
+                ->and($display)->toContain('spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100')
+                ->and($display)->toContain("  Apply this fix?\n    1. Yes\n    2. No (this will undo all changes until the last green state)\n")
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe("<?php // fixed\n")
+                ->and(end($this->replay->requests[2]['messages'])->content)->toContain('Expected 90 to be 100');
         });
 
         it('asks for one fix when a step leaves fewer examples than it found, and undoes it when the fix does too', function () {
@@ -279,12 +279,12 @@ describe(Refactor::class, function () {
             ], [$examples(4), $examples(3), $examples(3)], ['', '', '']);
             $display = $tester->getDisplay(true);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($display)->toContain('  Examples lost ✘, asking for a fix...');
-            expect($display)->toContain('3 examples ran where 4 did: a refactoring moves or rewrites an example, never drops, skips or leaves one pending.');
-            expect($display)->toContain('Stopped at step 1: step 1 is undone.');
-            expect(end($this->replay->requests[2]['messages'])->content)->toContain('3 examples ran where 4 did');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($display)->toContain('  Examples lost ✘, asking for a fix...')
+                ->and($display)->toContain('3 examples ran where 4 did: a refactoring moves or rewrites an example, never drops, skips or leaves one pending.')
+                ->and($display)->toContain('Stopped at step 1: step 1 is undone.')
+                ->and(end($this->replay->requests[2]['messages'])->content)->toContain('3 examples ran where 4 did')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
         });
 
         it('takes an example the step skips for one it lost', function () {
@@ -296,8 +296,8 @@ describe(Refactor::class, function () {
                 ($this->step)(['spec/App/Checkout/CheckoutService.spec.php' => "<?php // still skipped\n"]),
             ], [$ran(4, 0), $ran(4, 1), $ran(4, 1)], ['', '', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay(true))->toContain('3 examples ran where 4 did');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay(true))->toContain('3 examples ran where 4 did');
         });
 
         it('keeps a step that moves examples, the count holding', function () {
@@ -309,8 +309,8 @@ describe(Refactor::class, function () {
                 ($this->step)(['spec/App/Checkout/CheckoutService.spec.php' => "<?php // one moved out\n"]),
             ], [$examples(4), $examples(6), $examples(6)], ['', '', '']);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->not()->toContain('Examples lost');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->not()->toContain('Examples lost');
         });
 
         it('undoes the step and stops when its fix does not hold, keeping the steps before it', function () {
@@ -324,11 +324,11 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/CheckoutService.php' => "<?php // still broken\n"]),
             ], [$this->green, $this->green, $broken, $broken], ['', '', '', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('Stopped at step 2: step 2 is undone; step 1 is kept.');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toBe("<?php // kept\n");
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
-            expect($this->project->files)->not()->toHaveKey($this->cwd . '/src/App/Checkout/LoyaltyDiscount.php');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('Stopped at step 2: step 2 is undone; step 1 is kept.')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toBe("<?php // kept\n")
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original)
+                ->and($this->project->files)->not()->toHaveKey($this->cwd . '/src/App/Checkout/LoyaltyDiscount.php');
         });
 
         it('undoes the step when its fix cannot be written, keeping the steps before it', function () {
@@ -340,10 +340,10 @@ describe(Refactor::class, function () {
                 ($this->step)(['vendor/acme/Policy.php' => "<?php\n"]),
             ], [$this->green, ($this->redIn)('spec/App/Checkout/CheckoutService.spec.php:7', 'Expected 90 to be 100')], ['', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('The step writes vendor/acme/Policy.php, which is not a PHP file under src or spec: nothing of it was written.');
-            expect($tester->getDisplay())->toContain('Stopped at step 1: step 1 is undone.');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('The step writes vendor/acme/Policy.php, which is not a PHP file under src or spec: nothing of it was written.')
+                ->and($tester->getDisplay())->toContain('Stopped at step 1: step 1 is undone.')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
         });
 
         it('lets a step write PHP in any directory the project\'s classes are in, and names them all when it writes elsewhere', function () {
@@ -368,8 +368,8 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/DiscountPolicy.php' => "<?php\n"]),
             ], [$this->green], ['', 'n']);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('Stopped before step 1: nothing was written.');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('Stopped before step 1: nothing was written.');
         });
 
         it('undoes a spec written red first when the step that greens it is turned down, saying so in the No it offers', function () {
@@ -382,11 +382,11 @@ describe(Refactor::class, function () {
             ], [$this->green, ($this->redIn)('spec/App/Checkout/LoyaltyDiscount.spec.php:3', 'Class not found')], ['', '', '2']);
             $display = $tester->getDisplay(true);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($display)->toContain("  Apply this step?\n    1. Yes\n    2. No (this will undo all changes until the last green state)\n");
-            expect($display)->toContain('Stopped before step 2: step 1 is undone, back to the last green state.');
-            expect(($this->code)())->toBe($before);
-            expect($this->project->files)->not()->toHaveKey($this->cwd . '/.phpspec/ai/journal.jsonl');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($display)->toContain("  Apply this step?\n    1. Yes\n    2. No (this will undo all changes until the last green state)\n")
+                ->and($display)->toContain('Stopped before step 2: step 1 is undone, back to the last green state.')
+                ->and(($this->code)())->toBe($before)
+                ->and($this->project->files)->not()->toHaveKey($this->cwd . '/.phpspec/ai/journal.jsonl');
         });
 
         it('undoes a spec written red first when the model fails on the step that greens it', function () {
@@ -398,9 +398,9 @@ describe(Refactor::class, function () {
                 $this->outage,
             ], [$this->green, ($this->redIn)('spec/App/Checkout/LoyaltyDiscount.spec.php:3', 'Class not found')], ['', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('Stopped at step 2: step 1 is undone, back to the last green state.');
-            expect(($this->code)())->toBe($before);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('Stopped at step 2: step 1 is undone, back to the last green state.')
+                ->and(($this->code)())->toBe($before);
         });
 
         it('stops before a step the developer turns down, keeping the steps before it', function () {
@@ -410,10 +410,10 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/CheckoutService.php' => "<?php // not wanted\n"]),
             ], [$this->green, $this->green], ['', '', 'n']);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('Stopped before step 2: step 1 is kept.');
-            expect($this->project->files)->toHaveKey($this->cwd . '/src/App/Checkout/DiscountPolicy.php');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->not()->toContain('not wanted');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('Stopped before step 2: step 1 is kept.')
+                ->and($this->project->files)->toHaveKey($this->cwd . '/src/App/Checkout/DiscountPolicy.php')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->not()->toContain('not wanted');
         });
 
         it('stops on a step it cannot write, undoing what of it was written', function () {
@@ -425,10 +425,10 @@ describe(Refactor::class, function () {
                 ($this->step)(['src/App/Checkout/DiscountPolicy.php' => "<?php\n", 'src/App/Checkout/Locked.php' => "<?php\n"]),
             ], [$this->green], ['', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain(sprintf('Cannot write %s/src/App/Checkout/Locked.php: permission denied: nothing of the step was written.', $this->cwd));
-            expect($tester->getDisplay())->toContain('Stopped at step 1: nothing was written.');
-            expect(($this->code)())->toBe($before);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain(sprintf('Cannot write %s/src/App/Checkout/Locked.php: permission denied: nothing of the step was written.', $this->cwd))
+                ->and($tester->getDisplay())->toContain('Stopped at step 1: nothing was written.')
+                ->and(($this->code)())->toBe($before);
         });
 
         it('stops on a step that writes outside the source and spec paths, writing nothing of it', function () {
@@ -439,10 +439,10 @@ describe(Refactor::class, function () {
                 ($this->step)(['vendor/acme/Policy.php' => "<?php\n"]),
             ], [$this->green], ['']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('The step writes vendor/acme/Policy.php, which is not a PHP file under src or spec: nothing of it was written.');
-            expect($tester->getDisplay())->toContain('Stopped at step 1: nothing was written.');
-            expect(($this->code)())->toBe($before);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('The step writes vendor/acme/Policy.php, which is not a PHP file under src or spec: nothing of it was written.')
+                ->and($tester->getDisplay())->toContain('Stopped at step 1: nothing was written.')
+                ->and(($this->code)())->toBe($before);
         });
     });
 
@@ -451,8 +451,8 @@ describe(Refactor::class, function () {
         it('says so and stops when it fails on the plan', function () {
             $tester = ($this->run)([$this->outage], [$this->green]);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('The model did not answer: Google API error (400): API key not valid.');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('The model did not answer: Google API error (400): API key not valid.');
         });
 
         it('stops at a step it fails to write, keeping the steps before it', function () {
@@ -462,10 +462,10 @@ describe(Refactor::class, function () {
                 $this->outage,
             ], [$this->green, $this->green], ['', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('The model did not answer: Google API error (400): API key not valid.');
-            expect($tester->getDisplay())->toContain('Stopped at step 2: step 1 is kept.');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toBe("<?php // kept\n");
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('The model did not answer: Google API error (400): API key not valid.')
+                ->and($tester->getDisplay())->toContain('Stopped at step 2: step 1 is kept.')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toBe("<?php // kept\n");
         });
 
         it('undoes a step it fails to fix, keeping the steps before it', function () {
@@ -478,11 +478,11 @@ describe(Refactor::class, function () {
                 $this->outage,
             ], [$this->green, $this->green, ($this->redIn)('spec/App/Checkout/CheckoutService.spec.php:7', 'Expected 90 to be 100')], ['', '', '']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('The model did not answer: Google API error (400): API key not valid.');
-            expect($tester->getDisplay())->toContain('Stopped at step 2: step 2 is undone; step 1 is kept.');
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original);
-            expect($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toBe("<?php // kept\n");
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('The model did not answer: Google API error (400): API key not valid.')
+                ->and($tester->getDisplay())->toContain('Stopped at step 2: step 2 is undone; step 1 is kept.')
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/CheckoutService.php'])->toBe($original)
+                ->and($this->project->files[$this->cwd . '/src/App/Checkout/DiscountPolicy.php'])->toBe("<?php // kept\n");
         });
     });
 
@@ -495,22 +495,22 @@ describe(Refactor::class, function () {
             $receipt = ($this->receipt)($tester);
             $offer = (new OfferBook($this->project, $this->cwd))->find($receipt['offer']['id'] ?? '');
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect(substr_count($tester->getDisplay(), "\n"))->toBe(1);
-            expect(array_diff_key($receipt, ['offer' => true]))->toBe([
-                'v' => 2,
-                'action' => 'refactor',
-                'class' => 'App\\Checkout\\CheckoutService',
-                'source' => 'src/App/Checkout/CheckoutService.php',
-                'spec' => 'spec/App/Checkout/CheckoutService.spec.php',
-                'technique' => 'Replace Conditional with Polymorphism',
-                'rationale' => "CheckoutService decides every discount itself.\n\nA DiscountPolicy takes each rule:\n  - loyalty customers\n  - seasonal campaigns",
-                'steps' => ['Introduce a DiscountPolicy abstraction', 'Use it in CheckoutService'],
-            ]);
-            expect($receipt['offer'])->toBe(['id' => $offer?->id, 'action' => 'refactor', 'target' => 'App\\Checkout\\CheckoutService']);
-            expect($offer?->data['plan']['steps'][1]['title'])->toBe('Use it in CheckoutService');
-            expect(($this->code)())->toBe($before);
-            expect($this->replay->requests)->toHaveCount(1);
+            expect($tester->getStatusCode())->toBe(0)
+                ->and(substr_count($tester->getDisplay(), "\n"))->toBe(1)
+                ->and(array_diff_key($receipt, ['offer' => true]))->toBe([
+                    'v' => 2,
+                    'action' => 'refactor',
+                    'class' => 'App\\Checkout\\CheckoutService',
+                    'source' => 'src/App/Checkout/CheckoutService.php',
+                    'spec' => 'spec/App/Checkout/CheckoutService.spec.php',
+                    'technique' => 'Replace Conditional with Polymorphism',
+                    'rationale' => "CheckoutService decides every discount itself.\n\nA DiscountPolicy takes each rule:\n  - loyalty customers\n  - seasonal campaigns",
+                    'steps' => ['Introduce a DiscountPolicy abstraction', 'Use it in CheckoutService'],
+                ])
+                ->and($receipt['offer'])->toBe(['id' => $offer?->id, 'action' => 'refactor', 'target' => 'App\\Checkout\\CheckoutService'])
+                ->and($offer?->data['plan']['steps'][1]['title'])->toBe('Use it in CheckoutService')
+                ->and(($this->code)())->toBe($before)
+                ->and($this->replay->requests)->toHaveCount(1);
         });
 
         it('refuses as a receipt when the offer cannot be kept, no id given that was never stored', function () {
@@ -518,22 +518,22 @@ describe(Refactor::class, function () {
 
             $tester = ($this->run)([($this->plan)('Introduce a DiscountPolicy abstraction')], [$this->green], options: ['--format' => 'agent']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect(($this->receipt)($tester))->toBe(['v' => 2, 'action' => 'refactor', 'error' => sprintf('Cannot write %s/.phpspec/offers.json: permission denied.', $this->cwd)]);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and(($this->receipt)($tester))->toBe(['v' => 2, 'action' => 'refactor', 'error' => sprintf('Cannot write %s/.phpspec/offers.json: permission denied.', $this->cwd)]);
         });
 
         it('answers with the model\'s reason when it declines', function () {
             $tester = ($this->run)([new Response('', [new ToolCall('d', 'decline_refactoring', ['reason' => 'Clean.'])])], [$this->green], options: ['--format' => 'agent']);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect(($this->receipt)($tester))->toBe([
-                'v' => 2,
-                'action' => 'refactor',
-                'class' => 'App\\Checkout\\CheckoutService',
-                'source' => 'src/App/Checkout/CheckoutService.php',
-                'spec' => 'spec/App/Checkout/CheckoutService.spec.php',
-                'declined' => 'Clean.',
-            ]);
+            expect($tester->getStatusCode())->toBe(0)
+                ->and(($this->receipt)($tester))->toBe([
+                    'v' => 2,
+                    'action' => 'refactor',
+                    'class' => 'App\\Checkout\\CheckoutService',
+                    'source' => 'src/App/Checkout/CheckoutService.php',
+                    'spec' => 'spec/App/Checkout/CheckoutService.spec.php',
+                    'declined' => 'Clean.',
+                ]);
         });
 
         it('refuses with the problem and what to do about it', function () {
@@ -541,26 +541,26 @@ describe(Refactor::class, function () {
 
             $tester = ($this->run)([], [], options: ['--format' => 'agent']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect(($this->receipt)($tester))->toBe([
-                'v' => 2,
-                'action' => 'refactor',
-                'error' => 'App\\Checkout\\CheckoutService has no spec, so nothing would catch a refactoring that broke it.',
-                'remedy' => 'Describe it first: phpspec describe App/Checkout/CheckoutService',
-            ]);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and(($this->receipt)($tester))->toBe([
+                    'v' => 2,
+                    'action' => 'refactor',
+                    'error' => 'App\\Checkout\\CheckoutService has no spec, so nothing would catch a refactoring that broke it.',
+                    'remedy' => 'Describe it first: phpspec describe App/Checkout/CheckoutService',
+                ]);
         });
 
         it('refuses over failing specs, naming each failure', function () {
             $tester = ($this->run)([], [($this->redIn)('spec/App/Checkout/CheckoutService.spec.php:7', 'Expected 90 to be 100')], options: ['--format' => 'agent']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect(($this->receipt)($tester))->toBe([
-                'v' => 2,
-                'action' => 'refactor',
-                'error' => 'Specs must pass before refactoring.',
-                'remedy' => 'Fix what the run left first.',
-                'failures' => ['spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100'],
-            ]);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and(($this->receipt)($tester))->toBe([
+                    'v' => 2,
+                    'action' => 'refactor',
+                    'error' => 'Specs must pass before refactoring.',
+                    'remedy' => 'Fix what the run left first.',
+                    'failures' => ['spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100'],
+                ]);
         });
 
         it('refuses when the model does not answer, and when there is no model to ask', function () {
@@ -568,11 +568,11 @@ describe(Refactor::class, function () {
             $unconfigured = new CommandTester(new Refactor(new Configuration(), $this->project));
             $unconfigured->execute(['target' => 'App\\Checkout\\CheckoutService', '--format' => 'agent']);
 
-            expect($unanswered->getStatusCode())->toBe(1);
-            expect(($this->receipt)($unanswered))->toBe(['v' => 2, 'action' => 'refactor', 'error' => 'The model did not answer: Google API error (400): API key not valid.']);
-            expect($unconfigured->getStatusCode())->toBe(1);
-            expect(($this->receipt)($unconfigured)['error'])->toBe('AI configuration required. Create phpspec.yml with an "ai" section.');
-            expect(($this->receipt)($unconfigured)['remedy'])->toContain('api_key: YOUR_API_KEY');
+            expect($unanswered->getStatusCode())->toBe(1)
+                ->and(($this->receipt)($unanswered))->toBe(['v' => 2, 'action' => 'refactor', 'error' => 'The model did not answer: Google API error (400): API key not valid.'])
+                ->and($unconfigured->getStatusCode())->toBe(1)
+                ->and(($this->receipt)($unconfigured)['error'])->toBe('AI configuration required. Create phpspec.yml with an "ai" section.')
+                ->and(($this->receipt)($unconfigured)['remedy'])->toContain('api_key: YOUR_API_KEY');
         });
     });
 
@@ -581,10 +581,10 @@ describe(Refactor::class, function () {
         it('refuses to start when the specs are not green, saying what failed', function () {
             $tester = ($this->run)([], [($this->redIn)('spec/App/Checkout/CheckoutService.spec.php:7', 'Expected 90 to be 100')]);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('Specs must pass before refactoring.');
-            expect($tester->getDisplay())->toContain('spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100');
-            expect($this->replay->requests)->toBe([]);
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('Specs must pass before refactoring.')
+                ->and($tester->getDisplay())->toContain('spec/App/Checkout/CheckoutService.spec.php:7  Expected 90 to be 100')
+                ->and($this->replay->requests)->toBe([]);
         });
 
         it('refuses a class with no spec, saying how to give it one', function () {
@@ -592,30 +592,30 @@ describe(Refactor::class, function () {
 
             $tester = ($this->run)([], []);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('App\\Checkout\\CheckoutService has no spec, so nothing would catch a refactoring that broke it. Describe it first: phpspec describe App/Checkout/CheckoutService');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('App\\Checkout\\CheckoutService has no spec, so nothing would catch a refactoring that broke it. Describe it first: phpspec describe App/Checkout/CheckoutService');
         });
 
         it('takes the source modified last when given no target, without announcing it', function () {
             $tester = ($this->run)([new Response('', [new ToolCall('d', 'decline_refactoring', ['reason' => 'Clean.'])])], [$this->green], target: '');
 
-            expect($tester->getDisplay())->toContain('Nothing to refactor in App\\Checkout\\CheckoutService: Clean.');
-            expect($tester->getDisplay())->not()->toContain('Refactoring App');
+            expect($tester->getDisplay())->toContain('Nothing to refactor in App\\Checkout\\CheckoutService: Clean.')
+                ->and($tester->getDisplay())->not()->toContain('Refactoring App');
         });
 
         it('never loads the project\'s bootstrap, which nothing in its own process needs', function () {
             $tester = ($this->run)([new Response('', [new ToolCall('d', 'decline_refactoring', ['reason' => 'Clean.'])])], [$this->green], settings: ['bootstrap' => 'nowhere/autoload.php']);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect($tester->getDisplay())->toContain('Nothing to refactor in App\\Checkout\\CheckoutService: Clean.');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and($tester->getDisplay())->toContain('Nothing to refactor in App\\Checkout\\CheckoutService: Clean.');
         });
 
         it('asks for AI configuration when there is none', function () {
             $tester = new CommandTester(new Refactor(new Configuration(), $this->project));
             $tester->execute(['target' => 'App\\Checkout\\CheckoutService']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('AI configuration required');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('AI configuration required');
         });
 
         it('stops on a model it cannot reach, before checking the specs', function () {
@@ -633,9 +633,9 @@ describe(Refactor::class, function () {
             $tester = new CommandTester(new Refactor(new Configuration(['ai' => ['provider' => 'anthropic', 'api_key' => 'k']]), $this->project, $suite));
             $tester->execute(['target' => 'App\\Checkout\\CheckoutService']);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('Provider "anthropic" is not installed');
-            expect($checked)->toBeFalse();
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('Provider "anthropic" is not installed')
+                ->and($checked)->toBeFalse();
         });
     });
 });

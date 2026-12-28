@@ -10,12 +10,12 @@ describe(StatusBar::class, function () {
 
         [$status, $role] = $bar->lines(120);
 
-        expect($status)->toContain('~/lab/test-phpspec-9');
-        expect($status)->toContain('ai: on');
-        expect($status)->toContain('provider: google');
-        expect($status)->toContain('model: gemini-3.1-pro-preview');
-        expect($role)->toContain('ai is navigator');
-        expect($role)->toContain('/swap');
+        expect($status)->toContain('~/lab/test-phpspec-9')
+            ->and($status)->toContain('ai: on')
+            ->and($status)->toContain('provider: google')
+            ->and($status)->toContain('model: gemini-3.1-pro-preview')
+            ->and($role)->toContain('ai is navigator')
+            ->and($role)->toContain('/swap');
     });
 
     it('leaves the model segment out when no model is known', function () {
@@ -23,8 +23,8 @@ describe(StatusBar::class, function () {
 
         [$status] = $bar->lines(80);
 
-        expect($status)->toContain('provider: google');
-        expect($status)->not()->toContain('model:');
+        expect($status)->toContain('provider: google')
+            ->and($status)->not()->toContain('model:');
     });
 
     it('reflects the AI driving after a swap', function () {
@@ -43,10 +43,10 @@ describe(StatusBar::class, function () {
 
         [$status, $role] = $bar->lines(80);
 
-        expect($status)->toContain('ai: off');
-        expect($status)->not()->toContain('provider');
-        expect($role)->toContain('ai: section');
-        expect($role)->not()->toContain('navigator');
+        expect($status)->toContain('ai: off')
+            ->and($status)->not()->toContain('provider')
+            ->and($role)->toContain('ai: section')
+            ->and($role)->not()->toContain('navigator');
     });
 
     it('shows ai unavailable when a configured provider could not start', function () {
@@ -54,15 +54,15 @@ describe(StatusBar::class, function () {
 
         [$status, $role] = $bar->lines(80);
 
-        expect($status)->toContain('ai: unavailable');
-        expect($role)->toContain('could not start');
-        expect($role)->not()->toContain('navigator');
+        expect($status)->toContain('ai: unavailable')
+            ->and($role)->toContain('could not start')
+            ->and($role)->not()->toContain('navigator');
     });
 
     it('abbreviates the home-directory prefix to ~', function () {
-        expect(StatusBar::abbreviateHome('/home/md/lab/proj', '/home/md'))->toBe('~/lab/proj');
-        expect(StatusBar::abbreviateHome('/var/www', '/home/md'))->toBe('/var/www');
-        expect(StatusBar::abbreviateHome('/home/md/x', ''))->toBe('/home/md/x');
+        expect(StatusBar::abbreviateHome('/home/md/lab/proj', '/home/md'))->toBe('~/lab/proj')
+            ->and(StatusBar::abbreviateHome('/var/www', '/home/md'))->toBe('/var/www')
+            ->and(StatusBar::abbreviateHome('/home/md/x', ''))->toBe('/home/md/x');
     });
 
     it('right-aligns the provider info within the given width', function () {

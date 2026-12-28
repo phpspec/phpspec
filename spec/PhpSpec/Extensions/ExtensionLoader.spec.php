@@ -252,9 +252,9 @@ describe(ExtensionLoader::class, function () {
         $loader = new ExtensionLoader($config, $fs);
         $loader->load();
 
-        expect($loader->hasFormatter('anything'))->toBeFalse();
-        expect($loader->getCommands())->toHaveCount(0);
-        expect($loader->getToolProviders())->toHaveCount(0);
+        expect($loader->hasFormatter('anything'))->toBeFalse()
+            ->and($loader->getCommands())->toHaveCount(0)
+            ->and($loader->getToolProviders())->toHaveCount(0);
     });
 
     it('skips classes that do not exist', function (Filesystem $fs) {
@@ -357,11 +357,11 @@ describe(ExtensionLoader::class, function () {
         it('hands an extension listed under load its settings, and takes the parts it registers', function (Filesystem $fs) use ($loaded) {
             $loader = $loaded($fs, ['load' => [StubSettingsExtension::class], 'acme_db' => ['dsn' => 'mysql://db']]);
 
-            expect(StubSettingsExtension::$given)->toBe(['dsn' => 'mysql://db']);
-            expect($loader->getBrowser())->toBeAnInstanceOf(StubBrowser::class);
-            expect($loader->getResolvers())->toHaveCount(1);
-            expect($loader->getHooks())->toHaveCount(1);
-            expect(array_map(fn(ListenerExtension $listener) => $listener::class, $loader->getListeners()))->toBe([StubListener::class]);
+            expect(StubSettingsExtension::$given)->toBe(['dsn' => 'mysql://db'])
+                ->and($loader->getBrowser())->toBeAnInstanceOf(StubBrowser::class)
+                ->and($loader->getResolvers())->toHaveCount(1)
+                ->and($loader->getHooks())->toHaveCount(1)
+                ->and(array_map(fn(ListenerExtension $listener) => $listener::class, $loader->getListeners()))->toBe([StubListener::class]);
         });
 
         it('hands an extension no settings when its key is absent', function (Filesystem $fs) use ($loaded) {
@@ -424,8 +424,8 @@ describe(ExtensionLoader::class, function () {
         $loader = new ExtensionLoader(new Configuration(['extensions' => ['resolvers' => [StubResolver::class], 'hooks' => [StubHooks::class]]], '/app'), $fs);
         $loader->load();
 
-        expect($loader->getResolvers()[0])->toBeAnInstanceOf(StubResolver::class);
-        expect($loader->getHooks()[0])->toBeAnInstanceOf(StubHooks::class);
+        expect($loader->getResolvers()[0])->toBeAnInstanceOf(StubResolver::class)
+            ->and($loader->getHooks()[0])->toBeAnInstanceOf(StubHooks::class);
     });
 });
 

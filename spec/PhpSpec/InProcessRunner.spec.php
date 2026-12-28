@@ -25,8 +25,8 @@ describe(InProcessRunner::class, function () {
         try {
             InProcessRunner::run($project, 'run -q');
 
-            expect(getenv('SHELL_VERBOSITY'))->toBe(false);
-            expect(isset($_ENV['SHELL_VERBOSITY']) || isset($_SERVER['SHELL_VERBOSITY']))->toBe(false);
+            expect(getenv('SHELL_VERBOSITY'))->toBe(false)
+                ->and(isset($_ENV['SHELL_VERBOSITY']) || isset($_SERVER['SHELL_VERBOSITY']))->toBe(false);
         } finally {
             unlink($project . '/spec/Quiet.spec.php');
             rmdir($project . '/spec');
@@ -45,9 +45,9 @@ describe(InProcessRunner::class, function () {
 
             $inner = InProcessRunner::run($project, 'run');
 
-            expect($inner->output)->toContain('Expected InnerSpecClock double #2 to be InnerSpecClock double #1 ($clock)');
-            expect(DoubleLabels::of($outer))->toBe('InProcessRunnerSpecClock double #1');
-            expect(DoubleLabels::of(mock(InProcessRunnerSpecClock::class)))->toBe('InProcessRunnerSpecClock double #2');
+            expect($inner->output)->toContain('Expected InnerSpecClock double #2 to be InnerSpecClock double #1 ($clock)')
+                ->and(DoubleLabels::of($outer))->toBe('InProcessRunnerSpecClock double #1')
+                ->and(DoubleLabels::of(mock(InProcessRunnerSpecClock::class)))->toBe('InProcessRunnerSpecClock double #2');
         } finally {
             DoubleLabels::restore($saved);
             unlink($project . '/spec/Inner.spec.php');
@@ -67,9 +67,9 @@ describe(InProcessRunner::class, function () {
         try {
             InProcessRunner::run($project, 'run');
 
-            expect(HeldCalls::take())->toBeNull();
-            expect(DoubleLabels::of($outer))->toBe($named);
-            expect(DoubleLabels::of(mock(InProcessRunnerSpecClock::class)))->toBe(str_replace('#1', '#2', $named));
+            expect(HeldCalls::take())->toBeNull()
+                ->and(DoubleLabels::of($outer))->toBe($named)
+                ->and(DoubleLabels::of(mock(InProcessRunnerSpecClock::class)))->toBe(str_replace('#1', '#2', $named));
         } finally {
             unlink($project . '/spec/Inner.spec.php');
             unlink($project . '/src/Caller.php');
@@ -88,8 +88,8 @@ describe(InProcessRunner::class, function () {
         });
 
         it('keeps a quoted value as one argument, so an expression with spaces reaches its option whole', function () {
-            expect(InProcessRunner::argv("run --tags='@smoke and not @wip' \"features/\"  spec/"))->toBe(['run', '--tags=@smoke and not @wip', 'features/', 'spec/']);
-            expect(($this->parseArgs)("run --tags='@smoke and not @wip'"))->toBe(['command' => 'run', '--tags' => '@smoke and not @wip']);
+            expect(InProcessRunner::argv("run --tags='@smoke and not @wip' \"features/\"  spec/"))->toBe(['run', '--tags=@smoke and not @wip', 'features/', 'spec/'])
+                ->and(($this->parseArgs)("run --tags='@smoke and not @wip'"))->toBe(['command' => 'run', '--tags' => '@smoke and not @wip']);
         });
 
         it('parses a simple run command', function () {
@@ -217,9 +217,9 @@ describe(InProcessRunner::class, function () {
 
             $result = InProcessRunner::run($dir, 'run');
 
-            expect($result)->toBeAnInstanceOf(InProcessResult::class);
-            expect($result->exitCode)->toBeOfType('int');
-            expect($result->output)->toBeOfType('string');
+            expect($result)->toBeAnInstanceOf(InProcessResult::class)
+                ->and($result->exitCode)->toBeOfType('int')
+                ->and($result->output)->toBeOfType('string');
 
             // Cleanup
             @unlink($dir . '/phpspec.json');
@@ -275,8 +275,8 @@ describe(InProcessRunner::class, function () {
             try {
                 InProcessRunner::run($dir, 'run');
 
-                expect(CoverageRegistry::collector())->toBe($outerCollector);
-                expect($cycles)->toBe([]);
+                expect(CoverageRegistry::collector())->toBe($outerCollector)
+                    ->and($cycles)->toBe([]);
             } finally {
                 $collecting === null ? CoverageRegistry::reset() : CoverageRegistry::activate($collecting);
                 @unlink($dir . '/spec/App/Inner.spec.php');

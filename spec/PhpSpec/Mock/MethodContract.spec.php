@@ -48,28 +48,28 @@ describe(MethodContract::class, function () {
     it('takes a method with one declaration as it is declared', function () {
         $contract = MethodContract::of(MethodContractSpecLong::class, [new ReflectionMethod(MethodContractSpecLong::class, 'put')], [MethodContractSpecLong::class]);
 
-        expect(array_map(fn(ContractParameter $parameter) => $parameter->name, $contract->parameters))->toBe(['key', 'value']);
-        expect($contract->required)->toBe(1);
-        expect($contract->takes())->toBe(2);
+        expect(array_map(fn(ContractParameter $parameter) => $parameter->name, $contract->parameters))->toBe(['key', 'value'])
+            ->and($contract->required)->toBe(1)
+            ->and($contract->takes())->toBe(2);
     });
 
     it('takes every call each declaration takes, held to every type one of them takes', function () {
         $contract = ($this->of)('put');
         [$key, $value] = $contract->parameters;
 
-        expect($contract->required)->toBe(1);
-        expect($contract->takes())->toBe(2);
-        expect($key->takes)->toBe('string|int');
-        expect($value->optional)->toBeTrue();
-        expect($value->default())->toBe('none');
+        expect($contract->required)->toBe(1)
+            ->and($contract->takes())->toBe(2)
+            ->and($key->takes)->toBe('string|int')
+            ->and($value->optional)->toBeTrue()
+            ->and($value->default())->toBe('none');
     });
 
     it('is variadic where a declaration is, after every parameter the longest declares', function () {
         $contract = ($this->of)('log');
 
-        expect(array_map(fn(ContractParameter $parameter) => $parameter->name, $contract->parameters))->toBe(['message', 'level', 'channel', 'context']);
-        expect($contract->takes())->toBeNull();
-        expect($contract->required)->toBe(1);
+        expect(array_map(fn(ContractParameter $parameter) => $parameter->name, $contract->parameters))->toBe(['message', 'level', 'channel', 'context'])
+            ->and($contract->takes())->toBeNull()
+            ->and($contract->required)->toBe(1);
     });
 
     it('refuses declarations that take a parameter one by value and one by reference, which no class can implement', function () {
@@ -83,8 +83,8 @@ describe(MethodContract::class, function () {
     it('is declared never where no value is admitted by every return type, saying why', function () {
         $contract = ($this->of)('size');
 
-        expect($contract->returnCode)->toBe(': never');
-        expect($contract->noValue)->toBe('MethodContractSpecShort::size() returns int and MethodContractSpecLong::size() returns string, so no value can be returned for both.');
+        expect($contract->returnCode)->toBe(': never')
+            ->and($contract->noValue)->toBe('MethodContractSpecShort::size() returns int and MethodContractSpecLong::size() returns string, so no value can be returned for both.');
     });
 
     it('returns by reference where a declaration does', function () {
@@ -94,16 +94,16 @@ describe(MethodContract::class, function () {
     it('knows whether a method a class declares final satisfies a declaration', function () {
         $previous = new ReflectionMethod(Exception::class, 'getPrevious');
 
-        expect(MethodContract::satisfies($previous, new ReflectionMethod(Throwable::class, 'getPrevious'), []))->toBeTrue();
-        expect(MethodContract::satisfies($previous, new ReflectionMethod(MethodContractSpecFailure::class, 'getPrevious'), []))->toBeFalse();
+        expect(MethodContract::satisfies($previous, new ReflectionMethod(Throwable::class, 'getPrevious'), []))->toBeTrue()
+            ->and(MethodContract::satisfies($previous, new ReflectionMethod(MethodContractSpecFailure::class, 'getPrevious'), []))->toBeFalse();
     });
 
     it('writes a static method refusing to be called, since a double answers on an object', function () {
         $contract = MethodContract::of(MethodContractSpecMade::class, [new ReflectionMethod(MethodContractSpecMade::class, 'made')], [MethodContractSpecMade::class]);
 
-        expect($contract->static)->toBeTrue();
-        expect($contract->staticCode())->toContain('public static function made(mixed $name = null): static');
-        expect($contract->staticCode())->toContain("'MethodContractSpecMade::made() is static, so no double can answer it.'");
+        expect($contract->static)->toBeTrue()
+            ->and($contract->staticCode())->toContain('public static function made(mixed $name = null): static')
+            ->and($contract->staticCode())->toContain("'MethodContractSpecMade::made() is static, so no double can answer it.'");
     });
 
     it('refuses declarations of one method static and on an object, which no class can implement', function () {

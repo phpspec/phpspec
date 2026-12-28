@@ -55,8 +55,8 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(1);
-            expect($tester->getDisplay())->toContain('AI configuration required');
+            expect($exitCode)->toBe(1)
+                ->and($tester->getDisplay())->toContain('AI configuration required');
         });
 
         it('refuses in JSON under the agent format when AI config is missing', function (Filesystem $fs) {
@@ -66,11 +66,11 @@ describe(Next::class, function () {
             $exitCode = $tester->execute(['--format' => 'agent']);
 
             $document = json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR);
-            expect($document['action'])->toBe('next');
-            expect($document['error'])->toStartWith('AI configuration required.');
-            expect($document['error'])->not()->toContain('api_key');
-            expect($document['remedy'])->toContain('api_key: YOUR_API_KEY');
-            expect($exitCode)->toBe(1);
+            expect($document['action'])->toBe('next')
+                ->and($document['error'])->toStartWith('AI configuration required.')
+                ->and($document['error'])->not()->toContain('api_key')
+                ->and($document['remedy'])->toContain('api_key: YOUR_API_KEY')
+                ->and($exitCode)->toBe(1);
         });
 
         it('names the bootstrap it cannot find, on the channel its reader reads', function (Filesystem $fs) {
@@ -81,9 +81,9 @@ describe(Next::class, function () {
         $pretty->execute([], ['interactive' => false]);
         $agent->execute(['--format' => 'agent'], ['interactive' => false]);
 
-        expect($pretty->getStatusCode())->toBe(1);
-        expect($pretty->getDisplay())->toContain('Bootstrap file not found: nowhere/autoload.php');
-        expect(json_decode(trim($agent->getDisplay()), true)['error'] ?? null)->toBe('Bootstrap file not found: nowhere/autoload.php');
+        expect($pretty->getStatusCode())->toBe(1)
+            ->and($pretty->getDisplay())->toContain('Bootstrap file not found: nowhere/autoload.php')
+            ->and(json_decode(trim($agent->getDisplay()), true)['error'] ?? null)->toBe('Bootstrap file not found: nowhere/autoload.php');
     });
 
     it('displays a spec suggestion with target and reason', function (Filesystem $fs) {
@@ -113,12 +113,12 @@ describe(Next::class, function () {
             $tester->setInputs(['n']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Analysing');
-            expect($tester->getDisplay())->toContain('Describe a spec for');
-            expect($tester->getDisplay())->toContain('App\\UserRepository');
-            expect($tester->getDisplay())->toContain('persist users');
-            expect($tester->getDisplay())->toContain('Would you like me to create that for you?');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Analysing')
+                ->and($tester->getDisplay())->toContain('Describe a spec for')
+                ->and($tester->getDisplay())->toContain('App\\UserRepository')
+                ->and($tester->getDisplay())->toContain('persist users')
+                ->and($tester->getDisplay())->toContain('Would you like me to create that for you?');
         });
 
         it('does not re-describe a spec that already exists, coaching to run instead', function (Filesystem $fs) {
@@ -143,9 +143,9 @@ describe(Next::class, function () {
             $tester = new CommandTester($app->find('next'));
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('already exists');
-            expect($tester->getDisplay())->not()->toContain('Would you like me to create');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('already exists')
+                ->and($tester->getDisplay())->not()->toContain('Would you like me to create');
         });
 
         it('displays a feature suggestion with confirmation', function (Filesystem $fs) {
@@ -175,10 +175,10 @@ describe(Next::class, function () {
             $tester->setInputs(['n']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Write a feature scenario for');
-            expect($tester->getDisplay())->toContain('user registration');
-            expect($tester->getDisplay())->toContain('Would you like me to create that for you?');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Write a feature scenario for')
+                ->and($tester->getDisplay())->toContain('user registration')
+                ->and($tester->getDisplay())->toContain('Would you like me to create that for you?');
         });
 
         it('actuates an accepted feature suggestion through generate, never describe', function (Filesystem $fs) {
@@ -230,10 +230,10 @@ describe(Next::class, function () {
             $tester->setInputs(['Y']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($fakeGenerate->received)->toBe('a feature for deleting_a_task');
-            expect($tester->getDisplay())->toContain('feature written');
-            expect($tester->getDisplay())->not()->toContain('Specification');
+            expect($exitCode)->toBe(0)
+                ->and($fakeGenerate->received)->toBe('a feature for deleting_a_task')
+                ->and($tester->getDisplay())->toContain('feature written')
+                ->and($tester->getDisplay())->not()->toContain('Specification');
         });
 
         it('hints the command, running nothing, when nobody answers', function (Filesystem $fs, Prompt $prompt) {
@@ -251,10 +251,10 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Would you like me to create that for you?');
-            expect($tester->getDisplay())->toContain('Run:');
-            expect($tester->getDisplay())->toContain("generate 'a feature for deleting_a_task'");
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Would you like me to create that for you?')
+                ->and($tester->getDisplay())->toContain('Run:')
+                ->and($tester->getDisplay())->toContain("generate 'a feature for deleting_a_task'");
         });
 
         it('hints generate for a feature suggestion when not interactive', function (Filesystem $fs) {
@@ -273,9 +273,9 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([], ['interactive' => false]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain("generate 'a feature for deleting_a_task'");
-            expect($tester->getDisplay())->not()->toContain('describe');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain("generate 'a feature for deleting_a_task'")
+                ->and($tester->getDisplay())->not()->toContain('describe');
         });
 
         it('steers to growth instead of re-refactoring a target unchanged since the last refactoring', function (Filesystem $fs) {
@@ -305,9 +305,9 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('already refactored');
-            expect($tester->getDisplay())->not()->toContain('refactor App/TodoList');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('already refactored')
+                ->and($tester->getDisplay())->not()->toContain('refactor App/TodoList');
         });
 
         it('keeps the refactor suggestion when the target changed after the last refactoring', function (Filesystem $fs) {
@@ -337,8 +337,8 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([], ['interactive' => false]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('refactor App/TodoList');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('refactor App/TodoList');
         });
 
         it('keeps a refactor suggestion for a class the journal never recorded', function (Filesystem $fs) {
@@ -368,8 +368,8 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([], ['interactive' => false]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('refactor App/TaskQueue');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('refactor App/TaskQueue');
         });
 
         it('tells the model which classes are already polished, so it proposes growth itself', function (Filesystem $fs) {
@@ -414,10 +414,10 @@ describe(Next::class, function () {
             $tester->setInputs(['n']);
             $tester->execute([]);
 
-            expect($replay->requests[0]['messages'][0]->content)->toContain('journal');
-            expect($replay->requests[0]['messages'][1]->content)->toContain('Already refactored and unchanged since: App\\TodoList');
-            expect($tester->getDisplay())->toContain('Write a feature scenario for');
-            expect($tester->getDisplay())->toContain('clearing completed tasks');
+            expect($replay->requests[0]['messages'][0]->content)->toContain('journal')
+                ->and($replay->requests[0]['messages'][1]->content)->toContain('Already refactored and unchanged since: App\\TodoList')
+                ->and($tester->getDisplay())->toContain('Write a feature scenario for')
+                ->and($tester->getDisplay())->toContain('clearing completed tasks');
         });
 
         it('actuates an accepted refactor suggestion by running the refactor command', function (Filesystem $fs) {
@@ -456,10 +456,10 @@ describe(Next::class, function () {
             $tester->setInputs(['Y']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Refactor');
-            expect($tester->getDisplay())->toContain('Would you like me to run it now?');
-            expect($fakeRefactor->received)->toBe('App/TodoList');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Refactor')
+                ->and($tester->getDisplay())->toContain('Would you like me to run it now?')
+                ->and($fakeRefactor->received)->toBe('App/TodoList');
         });
 
         it('hints the refactor command when not interactive', function (Filesystem $fs) {
@@ -478,9 +478,9 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([], ['interactive' => false]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Refactor');
-            expect($tester->getDisplay())->toContain('refactor App/TodoList');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Refactor')
+                ->and($tester->getDisplay())->toContain('refactor App/TodoList');
         });
 
         it('actuates an accepted example suggestion through generate', function (Filesystem $fs) {
@@ -519,10 +519,10 @@ describe(Next::class, function () {
             $tester->setInputs(['Y']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Add an example to');
-            expect($tester->getDisplay())->toContain('App\\Calculator');
-            expect($fakeGenerate->received)->toBe('add a spec example for App\\Calculator: The Calculator spec covers add() but not divide().');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Add an example to')
+                ->and($tester->getDisplay())->toContain('App\\Calculator')
+                ->and($fakeGenerate->received)->toBe('add a spec example for App\\Calculator: The Calculator spec covers add() but not divide().');
         });
 
         it('strips file tokens from the reason it forwards, so routing stays on the spec', function (Filesystem $fs) {
@@ -561,9 +561,9 @@ describe(Next::class, function () {
             $tester->setInputs(['Y']);
             $tester->execute([]);
 
-            expect($fakeGenerate->received)->toContain('add a spec example for App\\TodoList');
-            expect($fakeGenerate->received)->toContain('pending scenario');
-            expect($fakeGenerate->received)->not()->toContain('.feature');
+            expect($fakeGenerate->received)->toContain('add a spec example for App\\TodoList')
+                ->and($fakeGenerate->received)->toContain('pending scenario')
+                ->and($fakeGenerate->received)->not()->toContain('.feature');
         });
 
         it('hints the example generate line when not interactive', function (Filesystem $fs) {
@@ -582,8 +582,8 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([], ['interactive' => false]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain("generate 'add a spec example for App\\Calculator");
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain("generate 'add a spec example for App\\Calculator");
         });
 
         it('displays an info suggestion when well-covered', function (Filesystem $fs) {
@@ -609,8 +609,8 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('well-covered');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('well-covered');
         });
 
         it('shows error when response is unusable', function (Filesystem $fs) {
@@ -636,8 +636,8 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(1);
-            expect($tester->getDisplay())->toContain('Could not get a suggestion');
+            expect($exitCode)->toBe(1)
+                ->and($tester->getDisplay())->toContain('Could not get a suggestion');
         });
 
         it('runs the features (--all) and grounds the suggestion in their state when features are present', function (Filesystem $fs) {
@@ -670,10 +670,10 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $tester->execute([]);
 
-            expect($runner->arguments)->toContain('--all');
-            expect($captured)->toContain('FEATURES');
-            expect($captured)->toContain('Last-touched feature: features/adding.feature');
-            expect($captured)->not()->toContain(getcwd());
+            expect($runner->arguments)->toContain('--all')
+                ->and($captured)->toContain('FEATURES')
+                ->and($captured)->toContain('Last-touched feature: features/adding.feature')
+                ->and($captured)->not()->toContain(getcwd());
         });
 
         it('does not run the suite when there are no features', function (Filesystem $fs) {
@@ -721,10 +721,10 @@ describe(Next::class, function () {
             $tester->setInputs(['n']);
             $tester->execute([]);
 
-            expect($tester->getDisplay())->toContain('Write a feature scenario for');
-            expect($tester->getDisplay())->toContain('listing tasks');
-            expect($runner->arguments)->toContain('--all');
-            expect($replay->requests[0]['messages'][1]->content)->toContain('FEATURES');    // suite grounding reached the model
+            expect($tester->getDisplay())->toContain('Write a feature scenario for')
+                ->and($tester->getDisplay())->toContain('listing tasks')
+                ->and($runner->arguments)->toContain('--all')
+                ->and($replay->requests[0]['messages'][1]->content)->toContain('FEATURES');    // suite grounding reached the model
             expect($replay->requests[0]['messages'][0]->content)->toContain('refactor');    // so did the derived step
         });
 
@@ -753,10 +753,10 @@ describe(Next::class, function () {
             $agent = new CommandTester($failing());
             $agent->execute(['--format' => 'agent'], ['interactive' => false]);
 
-            expect($pretty->getStatusCode())->toBe(1);
-            expect($pretty->getDisplay())->toContain('The model did not answer: Google API error (500): boom');
-            expect($agent->getStatusCode())->toBe(1);
-            expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'next', 'error' => 'The model did not answer: Google API error (500): boom']);
+            expect($pretty->getStatusCode())->toBe(1)
+                ->and($pretty->getDisplay())->toContain('The model did not answer: Google API error (500): boom')
+                ->and($agent->getStatusCode())->toBe(1)
+                ->and(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'next', 'error' => 'The model did not answer: Google API error (500): boom']);
         });
 
         it('refuses with why the provider could not be built, the model never having been asked', function (Filesystem $fs) {
@@ -784,11 +784,11 @@ describe(Next::class, function () {
             $agent = new CommandTester($notInstalled());
             $agent->execute(['--format' => 'agent'], ['interactive' => false]);
 
-            expect($pretty->getStatusCode())->toBe(1);
-            expect($pretty->getDisplay())->toContain('Provider "google" is not installed, and no papi provider package is.');
-            expect($pretty->getDisplay())->not()->toContain('The model did not answer');
-            expect($agent->getStatusCode())->toBe(1);
-            expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'next', 'error' => 'Provider "google" is not installed, and no papi provider package is.']);
+            expect($pretty->getStatusCode())->toBe(1)
+                ->and($pretty->getDisplay())->toContain('Provider "google" is not installed, and no papi provider package is.')
+                ->and($pretty->getDisplay())->not()->toContain('The model did not answer')
+                ->and($agent->getStatusCode())->toBe(1)
+                ->and(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'next', 'error' => 'Provider "google" is not installed, and no papi provider package is.']);
         });
 
         it('shows the model the working story files when a feature is red', function (Filesystem $fs) {
@@ -838,11 +838,11 @@ describe(Next::class, function () {
             $tester->execute([]);
 
             $context = $replay->requests[0]['messages'][1]->content;
-            expect($context)->toContain('features/clearing.feature');
-            expect($context)->toContain('I clear completed tasks');
-            expect($context)->toContain('getTasks');                    // the steps that serve the feature, whatever their file is called
-            expect($context)->toContain('features/steps/lists.steps.php');
-            expect($tester->getDisplay())->toContain('Implement');
+            expect($context)->toContain('features/clearing.feature')
+                ->and($context)->toContain('I clear completed tasks')
+                ->and($context)->toContain('getTasks');                    // the steps that serve the feature, whatever their file is called
+            expect($context)->toContain('features/steps/lists.steps.php')
+                ->and($tester->getDisplay())->toContain('Implement');
         });
 
         it('suggests the determined step itself, without the model, when the suite determines it', function (Filesystem $fs) {
@@ -873,9 +873,9 @@ describe(Next::class, function () {
             $tester->execute([]);
 
             expect($replay->requests)->toBe([]);                                  // deterministic: no model
-            expect($tester->getDisplay())->toContain('undefined steps');
-            expect($tester->getDisplay())->toContain('Write the steps.');
-            expect($tester->getDisplay())->toContain('Would you like me to create that for you?');
+            expect($tester->getDisplay())->toContain('undefined steps')
+                ->and($tester->getDisplay())->toContain('Write the steps.')
+                ->and($tester->getDisplay())->toContain('Would you like me to create that for you?');
         });
 
         it('actuates an accepted steps suggestion through generate', function (Filesystem $fs) {
@@ -914,9 +914,9 @@ describe(Next::class, function () {
             $tester->setInputs(['Y']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Write the steps for');
-            expect($fakeGenerate->received)->toBe('the steps for features/adding.feature');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Write the steps for')
+                ->and($fakeGenerate->received)->toBe('the steps for features/adding.feature');
         });
 
         it('actuates an accepted implement suggestion for a class through generate', function (Filesystem $fs) {
@@ -955,9 +955,9 @@ describe(Next::class, function () {
             $tester->setInputs(['Y']);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('Implement');
-            expect($fakeGenerate->received)->toBe('implement App\\TodoList: The suite is red: App\\TodoList, it deletes a task.');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('Implement')
+                ->and($fakeGenerate->received)->toBe('implement App\\TodoList: The suite is red: App\\TodoList, it deletes a task.');
         });
 
         it('falls back to a run hint when the failing subject is no class', function (Filesystem $fs) {
@@ -976,9 +976,9 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $exitCode = $tester->execute([]);
 
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('run');
-            expect($tester->getDisplay())->not()->toContain('Would you like me to create that for you?');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('run')
+                ->and($tester->getDisplay())->not()->toContain('Would you like me to create that for you?');
         });
 
         it('emits the agent document with the actuating command under --format=agent, never a prompt', function (Filesystem $fs) {
@@ -999,11 +999,11 @@ describe(Next::class, function () {
 
             expect($exitCode)->toBe(0);
             $document = json_decode(trim($tester->getDisplay()), true);
-            expect($document['action'])->toBe('next');
-            expect($document['suggestion']['type'])->toBe('feature');
-            expect($document['suggestion']['run'])->toContain("generate 'a feature for deleting_a_task'");
-            expect($tester->getDisplay())->not()->toContain('Would you like');
-            expect($tester->getDisplay())->not()->toContain('Analysing');
+            expect($document['action'])->toBe('next')
+                ->and($document['suggestion']['type'])->toBe('feature')
+                ->and($document['suggestion']['run'])->toContain("generate 'a feature for deleting_a_task'")
+                ->and($tester->getDisplay())->not()->toContain('Would you like')
+                ->and($tester->getDisplay())->not()->toContain('Analysing');
         });
 
         it('hands over the command that acts on the suggestion as this phpspec was started, with the config it was named', function (Filesystem $fs) {
@@ -1048,8 +1048,8 @@ describe(Next::class, function () {
 
             expect($exitCode)->toBe(0);
             $document = json_decode(trim($tester->getDisplay()), true);
-            expect($document['suggestion']['type'])->toBe('info');
-            expect($document['prose'] ?? $document['suggestion']['reason'])->toContain('already refactored');
+            expect($document['suggestion']['type'])->toBe('info')
+                ->and($document['prose'] ?? $document['suggestion']['reason'])->toContain('already refactored');
         });
 
         it('passes AI config to the suggest function', function (Filesystem $fs) {
@@ -1075,9 +1075,9 @@ describe(Next::class, function () {
             $tester = new CommandTester($cmd);
             $tester->execute([]);
 
-            expect($receivedConfig)->not()->toBeNull();
-            expect($receivedConfig['provider'])->toBe('anthropic');
-            expect($receivedConfig)->not()->toHaveKey('api_key');
+            expect($receivedConfig)->not()->toBeNull()
+                ->and($receivedConfig['provider'])->toBe('anthropic')
+                ->and($receivedConfig)->not()->toHaveKey('api_key');
         });
     });
 });

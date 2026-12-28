@@ -16,7 +16,7 @@ describe(Location::class, function () {
     it('names its file from the project root, and one outside it as it is', function () {
         $root = ProjectRoot::at('/project');
 
-        expect((string) Location::at('/project/spec/Calc.spec.php', 12)?->relativeTo($root))->toBe('spec/Calc.spec.php:12');
-        expect((string) Location::at('/elsewhere/Tool.php', 3)?->relativeTo($root))->toBe('/elsewhere/Tool.php:3');
+        expect((string) Location::at('/project/spec/Calc.spec.php', 12)?->relativeTo($root))->toBe('spec/Calc.spec.php:12')
+            ->and((string) Location::at('/elsewhere/Tool.php', 3)?->relativeTo($root))->toBe('/elsewhere/Tool.php:3');
     });
 });

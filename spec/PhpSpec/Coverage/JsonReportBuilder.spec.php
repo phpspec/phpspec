@@ -38,9 +38,9 @@ describe(JsonReportBuilder::class, function () {
         $report = (new JsonReportBuilder($filesystem, new Exclusions(['App\\Calculator::sub'], $filesystem, '/project')))->build($collector, ['/project/src'], '/project');
         $sources = iterator_to_array($report['sources']);
 
-        expect($sources['src/App/Calculator.php']['lines'])->toBe([7 => ['spec/App/Calculator.spec.php::adds']]);
-        expect($sources['src/App/Calculator.php']['executable'])->toBe([7]);
-        expect(array_keys($sources['src/App/Calculator.php']['methods']))->toBe(['add']);
+        expect($sources['src/App/Calculator.php']['lines'])->toBe([7 => ['spec/App/Calculator.spec.php::adds']])
+            ->and($sources['src/App/Calculator.php']['executable'])->toBe([7])
+            ->and(array_keys($sources['src/App/Calculator.php']['methods']))->toBe(['add']);
     });
 
     it('reads each source only as the report asks for it, so it never holds the whole report', function (Filesystem $filesystem) {
@@ -96,11 +96,11 @@ describe(JsonReportBuilder::class, function () {
         $report = (new JsonReportBuilder($filesystem, new Exclusions(['App\\Calculator::sub'], $filesystem, '/project')))->build($this->collector, ['/project/src'], '/project', $branches);
         $sources = iterator_to_array($report['sources']);
 
-        expect(array_keys($sources))->toBe(['src/App/Calculator.php']);
-        expect($sources['src/App/Calculator.php']['branches'])->toBe([
-            11 => ['covered' => 0, 'total' => 1],
-            12 => ['covered' => 2, 'total' => 3],
-        ]);
+        expect(array_keys($sources))->toBe(['src/App/Calculator.php'])
+            ->and($sources['src/App/Calculator.php']['branches'])->toBe([
+                11 => ['covered' => 0, 'total' => 1],
+                12 => ['covered' => 2, 'total' => 3],
+            ]);
     });
 
     it('keeps the sources under every source directory it is given', function (Filesystem $filesystem) {
@@ -141,8 +141,8 @@ describe(JsonReportBuilder::class, function () {
         $report = $builder->build($collector, ['C:\\project\\src'], 'C:\\project');
         $sources = iterator_to_array($report['sources']);
 
-        expect($sources)->toHaveKey('src/App/Calculator.php');
-        expect($report['tests'])->toHaveKey('spec/App/Calculator.spec.php::adds');
+        expect($sources)->toHaveKey('src/App/Calculator.php')
+            ->and($report['tests'])->toHaveKey('spec/App/Calculator.spec.php::adds');
     });
 
     it('adds a checksum of each spec file to the test metadata', function (Filesystem $filesystem) {
@@ -155,9 +155,9 @@ describe(JsonReportBuilder::class, function () {
         $sources = iterator_to_array($report['sources']);
 
         $test = $report['tests']['spec/App/Calculator.spec.php::Calculator > adds two numbers'];
-        expect($test['spec_file'])->toBe('spec/App/Calculator.spec.php');
-        expect($test['spec_checksum'])->toBe(md5('spec code'));
-        expect($test['time'])->toBeGreaterThan(0);
-        expect($test['memory'])->toBeGreaterThan(0);
+        expect($test['spec_file'])->toBe('spec/App/Calculator.spec.php')
+            ->and($test['spec_checksum'])->toBe(md5('spec code'))
+            ->and($test['time'])->toBeGreaterThan(0)
+            ->and($test['memory'])->toBeGreaterThan(0);
     });
 });

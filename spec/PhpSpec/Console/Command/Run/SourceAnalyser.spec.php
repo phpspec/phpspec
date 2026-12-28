@@ -118,8 +118,8 @@ describe(SourceAnalyser::class, function () {
             [$static, $line] = $lineOf("expect(TaskList::empty())->toBeAnInstanceOf(TaskList::class);");
             [$instance] = $lineOf("expect(\$list->empty())->toBeTrue();");
 
-            expect($this->analyser->isStaticCall($static, $line, 'empty'))->toBeTrue();
-            expect($this->analyser->isStaticCall($instance, $line, 'empty'))->toBeFalse();
+            expect($this->analyser->isStaticCall($static, $line, 'empty'))->toBeTrue()
+                ->and($this->analyser->isStaticCall($instance, $line, 'empty'))->toBeFalse();
 
             unlink($static);
             unlink($instance);
@@ -129,8 +129,8 @@ describe(SourceAnalyser::class, function () {
             [$self, $line] = $lineOf("return self::build(\$title);");
             [$lateStatic] = $lineOf("return static::build(\$title);");
 
-            expect($this->analyser->isStaticCall($self, $line, 'build'))->toBeTrue();
-            expect($this->analyser->isStaticCall($lateStatic, $line, 'build'))->toBeTrue();
+            expect($this->analyser->isStaticCall($self, $line, 'build'))->toBeTrue()
+                ->and($this->analyser->isStaticCall($lateStatic, $line, 'build'))->toBeTrue();
 
             unlink($self);
             unlink($lateStatic);
@@ -139,8 +139,8 @@ describe(SourceAnalyser::class, function () {
         it('is not static when the file or the call is not there', function () use ($lineOf) {
             [$other, $line] = $lineOf("\$x = 42;");
 
-            expect($this->analyser->isStaticCall('/nonexistent/file.php', 1, 'build'))->toBeFalse();
-            expect($this->analyser->isStaticCall($other, $line, 'build'))->toBeFalse();
+            expect($this->analyser->isStaticCall('/nonexistent/file.php', 1, 'build'))->toBeFalse()
+                ->and($this->analyser->isStaticCall($other, $line, 'build'))->toBeFalse();
 
             unlink($other);
         });
@@ -199,8 +199,8 @@ describe(SourceAnalyser::class, function () {
                 "use App\\Model\\User;\n",
             ];
 
-            expect($this->analyser->resolveUseImport($lines, 'Mailer'))->toBe('App\\Service\\Mailer');
-            expect($this->analyser->resolveUseImport($lines, 'User'))->toBe('App\\Model\\User');
+            expect($this->analyser->resolveUseImport($lines, 'Mailer'))->toBe('App\\Service\\Mailer')
+                ->and($this->analyser->resolveUseImport($lines, 'User'))->toBe('App\\Model\\User');
         });
 
         it('returns short name when no use import found', function () {

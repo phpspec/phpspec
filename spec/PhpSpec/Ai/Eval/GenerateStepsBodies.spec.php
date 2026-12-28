@@ -48,10 +48,10 @@ describe('E13 generate: step bodies come from the model when the scaffold is com
         expect($context)->toContain('pending()');                 // the current steps file reached the model
         expect($context)->toContain('Given a starting context');  // and the feature it serves
 
-        expect($outcome->proposals[0]->path)->toBe('features/steps/completing_a_task.steps.php');
-        expect($outcome->proposals[0]->isNew)->toBe(false);
-        expect($outcome->proposals[0]->new)->not()->toContain('pending()');
-        expect($outcome->proposals[0]->new)->toContain('expect(');
+        expect($outcome->proposals[0]->path)->toBe('features/steps/completing_a_task.steps.php')
+            ->and($outcome->proposals[0]->isNew)->toBe(false)
+            ->and($outcome->proposals[0]->new)->not()->toContain('pending()')
+            ->and($outcome->proposals[0]->new)->toContain('expect(');
     });
 
 });

@@ -14,8 +14,8 @@ describe(InterfaceGenerator::class, function () {
 
     it("generates interface file with namespace", function (Filesystem $fs) {
         allow($fs->exists(any()))->toReturn(false);
-        expect($fs->mkdir(any()))->toBeCalled();
-        expect($fs->write(any(), satisfy(fn (string $content) => str_contains($content, 'namespace Acme\\Math;'))))->toBeCalled();
+        expect($fs->mkdir(any()))->toBeCalled()
+            ->and($fs->write(any(), satisfy(fn (string $content) => str_contains($content, 'namespace Acme\\Math;'))))->toBeCalled();
 
         $result = $this->generator->generate('Acme\\Math\\Calculator');
 
@@ -45,8 +45,8 @@ describe(InterfaceGenerator::class, function () {
 
         (new InterfaceGenerator(filesystem: $fs))->generate('App\\Catalogue');
 
-        expect($written)->toContain("\n");
-        expect($written)->not()->toContain("\r");
+        expect($written)->toContain("\n")
+            ->and($written)->not()->toContain("\r");
     });
 
     it("generates interface file without namespace", function (Filesystem $fs) {

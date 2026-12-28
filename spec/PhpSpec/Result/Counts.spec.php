@@ -18,8 +18,8 @@ describe(Counts::class, function() {
 
         $counts = (new Counts(new SuiteResult([$feature, $spec])))->toArray();
 
-        expect($counts['specs'])->toBe(1);
-        expect($counts['features'])->toBe(1);
+        expect($counts['specs'])->toBe(1)
+            ->and($counts['features'])->toBe(1);
     });
 
     it("counts passing examples", function() {
@@ -30,9 +30,9 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['examples'])->toBe(2);
-        expect($c['passes'])->toBe(2);
-        expect($c['failures'])->toBe(0);
+        expect($c['examples'])->toBe(2)
+            ->and($c['passes'])->toBe(2)
+            ->and($c['failures'])->toBe(0);
     });
 
     it("tallies an errored step apart from failed ones", function() {
@@ -44,8 +44,8 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['stepFailures'])->toBe(1);
-        expect($c['stepErrors'])->toBe(1);
+        expect($c['stepFailures'])->toBe(1)
+            ->and($c['stepErrors'])->toBe(1);
     });
 
     it("counts a pending step apart from a pending example", function() {
@@ -61,9 +61,9 @@ describe(Counts::class, function() {
 
         $c = (new Counts(new SuiteResult([$feature, $spec])))->toArray();
 
-        expect($c['pending'])->toBe(2);
-        expect($c['stepPending'])->toBe(1);
-        expect($c)->not()->toHaveKey('broken');
+        expect($c['pending'])->toBe(2)
+            ->and($c['stepPending'])->toBe(1)
+            ->and($c)->not()->toHaveKey('broken');
     });
 
     it("counts a risky example apart from the passes", function() {
@@ -71,9 +71,9 @@ describe(Counts::class, function() {
         $risky->markRisky();
         $counts = (new Counts(new SuiteResult([new SpecificationResult("Spec", [$risky, new ExampleResult("passes", [MatchResult::passed()])])])))->toArray();
 
-        expect($counts['risky'])->toBe(1);
-        expect($counts['passes'])->toBe(1);
-        expect($counts['examples'])->toBe(2);
+        expect($counts['risky'])->toBe(1)
+            ->and($counts['passes'])->toBe(1)
+            ->and($counts['examples'])->toBe(2);
     });
 
     it("counts failures", function() {
@@ -84,8 +84,8 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['passes'])->toBe(1);
-        expect($c['failures'])->toBe(1);
+        expect($c['passes'])->toBe(1)
+            ->and($c['failures'])->toBe(1);
     });
 
     it("counts errors", function() {
@@ -95,8 +95,8 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['errors'])->toBe(1);
-        expect($c['passes'])->toBe(0);
+        expect($c['errors'])->toBe(1)
+            ->and($c['passes'])->toBe(0);
     });
 
     it("counts pending examples", function() {
@@ -107,9 +107,9 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['pending'])->toBe(1);
-        expect($c['passes'])->toBe(1);
-        expect($c['examples'])->toBe(2);
+        expect($c['pending'])->toBe(1)
+            ->and($c['passes'])->toBe(1)
+            ->and($c['examples'])->toBe(2);
     });
 
     it("counts warnings", function() {
@@ -121,8 +121,8 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['warnings'])->toBe(1);
-        expect($c['passes'])->toBe(2);
+        expect($c['warnings'])->toBe(1)
+            ->and($c['passes'])->toBe(2);
     });
 
     it("counts nested context results", function() {
@@ -133,9 +133,9 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['examples'])->toBe(1);
-        expect($c['passes'])->toBe(1);
-        expect($c['specs'])->toBe(1);
+        expect($c['examples'])->toBe(1)
+            ->and($c['passes'])->toBe(1)
+            ->and($c['specs'])->toBe(1);
     });
 
     it("counts feature results with scenarios and steps", function () {
@@ -150,11 +150,11 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['features'])->toBe(1);
-        expect($c['scenarios'])->toBe(1);
-        expect($c['steps'])->toBe(3);
-        expect($c['stepPasses'])->toBe(2);
-        expect($c['stepFailures'])->toBe(1);
+        expect($c['features'])->toBe(1)
+            ->and($c['scenarios'])->toBe(1)
+            ->and($c['steps'])->toBe(3)
+            ->and($c['stepPasses'])->toBe(2)
+            ->and($c['stepFailures'])->toBe(1);
     });
 
     it("counts skipped examples", function () {
@@ -165,9 +165,9 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['exampleSkipped'])->toBe(1);
-        expect($c['passes'])->toBe(1);
-        expect($c['examples'])->toBe(2);
+        expect($c['exampleSkipped'])->toBe(1)
+            ->and($c['passes'])->toBe(1)
+            ->and($c['examples'])->toBe(2);
     });
 
     it("counts deprecations", function () {
@@ -215,10 +215,10 @@ describe(Counts::class, function() {
 
         $c = (new Counts(new SuiteResult([$feature])))->toArray();
 
-        expect($c['stepWarnings'])->toBe(1);
-        expect($c['stepDeprecations'])->toBe(1);
-        expect($c['stepNotices'])->toBe(1);
-        expect($c['warnings'])->toBe(0);
+        expect($c['stepWarnings'])->toBe(1)
+            ->and($c['stepDeprecations'])->toBe(1)
+            ->and($c['stepNotices'])->toBe(1)
+            ->and($c['warnings'])->toBe(0);
     });
 
     it("counts pending, undefined, and skipped steps", function () {
@@ -233,11 +233,11 @@ describe(Counts::class, function() {
 
         $counts = new Counts($results);
         $c = $counts->toArray();
-        expect($c['stepPending'])->toBe(1);
-        expect($c['pending'])->toBe(0);
-        expect($c['undefined'])->toBe(1);
-        expect($c['skipped'])->toBe(1);
-        expect($c['steps'])->toBe(3);
+        expect($c['stepPending'])->toBe(1)
+            ->and($c['pending'])->toBe(0)
+            ->and($c['undefined'])->toBe(1)
+            ->and($c['skipped'])->toBe(1)
+            ->and($c['steps'])->toBe(3);
     });
 
 });

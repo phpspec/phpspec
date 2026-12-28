@@ -39,8 +39,8 @@ describe(ExcludedLines::class, function () {
 
             $excluded = ExcludedLines::in($source);
 
-            expect($excluded->lines())->toBe([8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21, 22, 28]);
-            expect($excluded->wholeFile())->toBeFalse();
+            expect($excluded->lines())->toBe([8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21, 22, 28])
+                ->and($excluded->wholeFile())->toBeFalse();
         });
 
         it('reads the attribute qualified, or among others in its group', function () {
@@ -84,8 +84,8 @@ describe(ExcludedLines::class, function () {
                 return $name === 'App\Clock::now';
             };
 
-            expect(ExcludedLines::in($source, $named)->lines())->toBe([3, 4, 5, 6, 7, 8]);
-            expect($asked)->toBe(['class App\Clock', 'method App\Clock::now', 'function App\whisper']);
+            expect(ExcludedLines::in($source, $named)->lines())->toBe([3, 4, 5, 6, 7, 8])
+                ->and($asked)->toBe(['class App\Clock', 'method App\Clock::now', 'function App\whisper']);
         });
 
         it('takes no anonymous class or ::class for a declaration', function () {
@@ -102,8 +102,8 @@ describe(ExcludedLines::class, function () {
 
             $excluded = ExcludedLines::in($source, fn() => true);
 
-            expect($excluded->lines())->toBe([]);
-            expect($excluded->wholeFile())->toBeFalse();
+            expect($excluded->lines())->toBe([])
+                ->and($excluded->wholeFile())->toBeFalse();
         });
 
         it('reads on past a ::class to the declarations after it', function () {
@@ -154,16 +154,16 @@ describe(ExcludedLines::class, function () {
         });
 
         it('keeps a line that declares when it also holds code', function () {
-            expect(ExcludedLines::in("<?php\nclass A { public function value() { return 1; } }")->lines())->toBe([]);
-            expect(ExcludedLines::in("<?php\nclass A { public function value() { return 1; } }\n")->lines())->toBe([3]);
-            expect(ExcludedLines::in("<?php\nclass A\n{\n    public function value() { return 1; }}")->lines())->toBe([2, 3]);
-            expect(ExcludedLines::in("<?php\nfinal class A extends B implements\n    C { public function f() { return 1; }\n}\n")->lines())->toBe([2, 5]);
-            expect(ExcludedLines::in("<?php\nnamespace App; const A = 1; echo A;\n")->lines())->toBe([3]);
+            expect(ExcludedLines::in("<?php\nclass A { public function value() { return 1; } }")->lines())->toBe([])
+                ->and(ExcludedLines::in("<?php\nclass A { public function value() { return 1; } }\n")->lines())->toBe([3])
+                ->and(ExcludedLines::in("<?php\nclass A\n{\n    public function value() { return 1; }}")->lines())->toBe([2, 3])
+                ->and(ExcludedLines::in("<?php\nfinal class A extends B implements\n    C { public function f() { return 1; }\n}\n")->lines())->toBe([2, 5])
+                ->and(ExcludedLines::in("<?php\nnamespace App; const A = 1; echo A;\n")->lines())->toBe([3]);
         });
 
         it('keeps a last line that ends a function or a statement', function () {
-            expect(ExcludedLines::in("<?php\nfunction f(): void\n{\n    echo 1;\n}")->lines())->toBe([]);
-            expect(ExcludedLines::in("<?php\n\$ready = true;")->lines())->toBe([]);
+            expect(ExcludedLines::in("<?php\nfunction f(): void\n{\n    echo 1;\n}")->lines())->toBe([])
+                ->and(ExcludedLines::in("<?php\n\$ready = true;")->lines())->toBe([]);
         });
     });
 
@@ -180,28 +180,28 @@ describe(ExcludedLines::class, function () {
 
             $excluded = ExcludedLines::in($source);
 
-            expect($excluded->lines())->toBe([3, 4, 5, 6]);
-            expect($excluded->wholeFile())->toBeTrue();
+            expect($excluded->lines())->toBe([3, 4, 5, 6])
+                ->and($excluded->wholeFile())->toBeTrue();
         });
     });
 
     context('the whole file', function () {
         it('goes when everything it declares is left out and it runs nothing of its own', function () {
-            expect(ExcludedLines::in("<?php\nnamespace App;\nuse X;\n#[\\PhpSpec\\ExcludeFromCoverage]\nclass A\n{\n    public function f(): int\n    {\n        return 1;\n    }\n}\n")->wholeFile())->toBeTrue();
-            expect(ExcludedLines::in("<?php\nnamespace App;\n#[\\PhpSpec\\ExcludeFromCoverage]\nclass A\n{\n}\n\$x = 1;\n")->wholeFile())->toBeFalse();
-            expect(ExcludedLines::in("<?php\nnamespace App;\nclass A\n{\n    public function f(): int\n    {\n        return 1;\n    }\n}\n")->wholeFile())->toBeFalse();
+            expect(ExcludedLines::in("<?php\nnamespace App;\nuse X;\n#[\\PhpSpec\\ExcludeFromCoverage]\nclass A\n{\n    public function f(): int\n    {\n        return 1;\n    }\n}\n")->wholeFile())->toBeTrue()
+                ->and(ExcludedLines::in("<?php\nnamespace App;\n#[\\PhpSpec\\ExcludeFromCoverage]\nclass A\n{\n}\n\$x = 1;\n")->wholeFile())->toBeFalse()
+                ->and(ExcludedLines::in("<?php\nnamespace App;\nclass A\n{\n    public function f(): int\n    {\n        return 1;\n    }\n}\n")->wholeFile())->toBeFalse();
         });
 
         it('goes when it holds no code at all, as a class with an empty body', function () {
-            expect(ExcludedLines::in("<?php\nnamespace App;\nfinal class Refused extends \\RuntimeException {}\n")->wholeFile())->toBeTrue();
-            expect(ExcludedLines::in("<?php\nnamespace App;\nenum Size\n{\n    case Small;\n}\n")->wholeFile())->toBeTrue();
+            expect(ExcludedLines::in("<?php\nnamespace App;\nfinal class Refused extends \\RuntimeException {}\n")->wholeFile())->toBeTrue()
+                ->and(ExcludedLines::in("<?php\nnamespace App;\nenum Size\n{\n    case Small;\n}\n")->wholeFile())->toBeTrue();
         });
 
         it('stays when a class holds code outside its methods: a property hook, or a closure in a constant', function () {
-            expect(ExcludedLines::in("<?php\nclass HookOnly\n{\n    public string \$name {\n        get => 'Ann';\n    }\n}\n")->wholeFile())->toBeFalse();
-            expect(ExcludedLines::in("<?php\nclass Doubled\n{\n    public int \$n = 0 {\n        set(int \$v) {\n            \$this->n = \$v * 2;\n        }\n    }\n}\n")->wholeFile())->toBeFalse();
-            expect(ExcludedLines::in("<?php\nclass Twice\n{\n    public const F = static function (int \$x): int {\n        return \$x * 2;\n    };\n}\n")->wholeFile())->toBeFalse();
-            expect(ExcludedLines::in("<?php\nclass Thrice\n{\n    public const F = [static fn (int \$x): int => \$x * 3];\n}\n")->wholeFile())->toBeFalse();
+            expect(ExcludedLines::in("<?php\nclass HookOnly\n{\n    public string \$name {\n        get => 'Ann';\n    }\n}\n")->wholeFile())->toBeFalse()
+                ->and(ExcludedLines::in("<?php\nclass Doubled\n{\n    public int \$n = 0 {\n        set(int \$v) {\n            \$this->n = \$v * 2;\n        }\n    }\n}\n")->wholeFile())->toBeFalse()
+                ->and(ExcludedLines::in("<?php\nclass Twice\n{\n    public const F = static function (int \$x): int {\n        return \$x * 2;\n    };\n}\n")->wholeFile())->toBeFalse()
+                ->and(ExcludedLines::in("<?php\nclass Thrice\n{\n    public const F = [static fn (int \$x): int => \$x * 3];\n}\n")->wholeFile())->toBeFalse();
         });
 
         it('goes when a class only adapts the traits it uses', function () {

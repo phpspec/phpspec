@@ -8,8 +8,8 @@ describe(Offer::class, function () {
         $one = Offer::write('src/App/Basket.php', "<?php\nclass Basket {}", true, '');
         $again = Offer::write('src/App/Basket.php', "<?php\nclass Basket {}", true, '');
 
-        expect($one->id)->toBe($again->id);
-        expect($one->id)->toStartWith('o_');
+        expect($one->id)->toBe($again->id)
+            ->and($one->id)->toStartWith('o_');
     });
 
     it('is a different offer when the content differs', function () {
@@ -27,8 +27,8 @@ describe(Offer::class, function () {
     });
 
     it('says what it would do to the file', function () {
-        expect(Offer::write('src/App/Basket.php', '<?php', true, '')->action)->toBe('create');
-        expect(Offer::write('src/App/Basket.php', '<?php', false, 'old')->action)->toBe('update');
+        expect(Offer::write('src/App/Basket.php', '<?php', true, '')->action)->toBe('create')
+            ->and(Offer::write('src/App/Basket.php', '<?php', false, 'old')->action)->toBe('update');
     });
 
     it('survives a round trip through storage', function () {
@@ -40,10 +40,10 @@ describe(Offer::class, function () {
     it('remembers when it was made, through storage, and nothing before it is made', function () {
         $offer = Offer::write('src/App/Basket.php', '<?php', true, '');
 
-        expect($offer->made)->toBeNull();
-        expect($offer->madeAt(1_700_000_000)->made)->toBe(1_700_000_000);
-        expect(Offer::fromArray($offer->madeAt(1_700_000_000)->toArray())->made)->toBe(1_700_000_000);
-        expect($offer->madeAt(1_700_000_000)->id)->toBe($offer->id);
+        expect($offer->made)->toBeNull()
+            ->and($offer->madeAt(1_700_000_000)->made)->toBe(1_700_000_000)
+            ->and(Offer::fromArray($offer->madeAt(1_700_000_000)->toArray())->made)->toBe(1_700_000_000)
+            ->and($offer->madeAt(1_700_000_000)->id)->toBe($offer->id);
     });
 
     context('staleness', function () {
@@ -64,8 +64,8 @@ describe(Offer::class, function () {
         it('names the file when what it would create is already there', function () {
             $offer = Offer::write('src/App/Basket.php', '<?php new', true, '');
 
-            expect($offer->changedFile(($this->content)(['src/App/Basket.php' => 'something exists now'])))->toBe('src/App/Basket.php');
-            expect($offer->changedFile(($this->content)([])))->toBeNull();
+            expect($offer->changedFile(($this->content)(['src/App/Basket.php' => 'something exists now'])))->toBe('src/App/Basket.php')
+                ->and($offer->changedFile(($this->content)([])))->toBeNull();
         });
 
         it('names the file when what it would update has gone', function () {
@@ -87,25 +87,25 @@ describe(Offer::class, function () {
         it('is offered under its target, identified by the plan', function () {
             $other = Offer::refactor('App\\Till', ['technique' => 'Inline Class'] + $this->plan, $this->read);
 
-            expect($this->offer->kind)->toBe(Offer::REFACTOR);
-            expect($this->offer->action)->toBe('refactor');
-            expect($this->offer->target)->toBe('App\\Till');
-            expect($this->offer->id)->toStartWith('o_');
-            expect($this->offer->id)->not()->toBe($other->id);
-            expect(Offer::fromArray($this->offer->toArray())->toArray())->toBe($this->offer->toArray());
+            expect($this->offer->kind)->toBe(Offer::REFACTOR)
+                ->and($this->offer->action)->toBe('refactor')
+                ->and($this->offer->target)->toBe('App\\Till')
+                ->and($this->offer->id)->toStartWith('o_')
+                ->and($this->offer->id)->not()->toBe($other->id)
+                ->and(Offer::fromArray($this->offer->toArray())->toArray())->toBe($this->offer->toArray());
         });
 
         it('stands while every file it was made reading is as it was, and names the first that changed or went', function () {
             $as = fn(array $files): Closure => fn(string $path): ?string => $files[$path] ?? null;
 
-            expect($this->offer->changedFile($as(['src/App/Till.php' => '<?php till', 'spec/App/Till.spec.php' => '<?php spec'])))->toBeNull();
-            expect($this->offer->changedFile($as(['src/App/Till.php' => '<?php till', 'spec/App/Till.spec.php' => '<?php edited'])))->toBe('spec/App/Till.spec.php');
-            expect($this->offer->changedFile($as(['spec/App/Till.spec.php' => '<?php spec'])))->toBe('src/App/Till.php');
+            expect($this->offer->changedFile($as(['src/App/Till.php' => '<?php till', 'spec/App/Till.spec.php' => '<?php spec'])))->toBeNull()
+                ->and($this->offer->changedFile($as(['src/App/Till.php' => '<?php till', 'spec/App/Till.spec.php' => '<?php edited'])))->toBe('spec/App/Till.spec.php')
+                ->and($this->offer->changedFile($as(['spec/App/Till.spec.php' => '<?php spec'])))->toBe('src/App/Till.php');
         });
 
         it('carries the plan', function () {
-            expect($this->offer->plan())->toBe($this->plan);
-            expect(Offer::write('src/App/Till.php', '<?php', true)->plan())->toBe([]);
+            expect($this->offer->plan())->toBe($this->plan)
+                ->and(Offer::write('src/App/Till.php', '<?php', true)->plan())->toBe([]);
         });
     });
 });

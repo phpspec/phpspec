@@ -19,14 +19,14 @@ describe(StepResult::class, function () {
 
     it("detects passed state", function () {
         $result = new StepResult("Given a step", "passed");
-        expect($result->isPassed())->toBeTrue();
-        expect($result->isFailure())->toBeFalse();
+        expect($result->isPassed())->toBeTrue()
+            ->and($result->isFailure())->toBeFalse();
     });
 
     it("detects failed state", function () {
         $result = new StepResult("Given a step", "failure");
-        expect($result->isFailure())->toBeTrue();
-        expect($result->isPassed())->toBeFalse();
+        expect($result->isFailure())->toBeTrue()
+            ->and($result->isPassed())->toBeFalse();
     });
 
     it("detects pending state", function () {
@@ -45,15 +45,15 @@ describe(StepResult::class, function () {
     });
 
     it("carries the reason it was left pending or skipped for, and none unless given one", function () {
-        expect((new StepResult("When I pay", "pending", "Needs the payment gateway"))->getReason())->toBe("Needs the payment gateway");
-        expect((new StepResult("When I pay", "skipped", "No printer here"))->getReason())->toBe("No printer here");
-        expect((new StepResult("When I pay", "skipped"))->getReason())->toBeNull();
+        expect((new StepResult("When I pay", "pending", "Needs the payment gateway"))->getReason())->toBe("Needs the payment gateway")
+            ->and((new StepResult("When I pay", "skipped", "No printer here"))->getReason())->toBe("No printer here")
+            ->and((new StepResult("When I pay", "skipped"))->getReason())->toBeNull();
     });
 
     it("tells a step that skipped itself from one skipped behind another", function () {
-        expect((new StepResult("Given a printer", "skipped", "No printer here"))->isSkippedForAReason())->toBeTrue();
-        expect((new StepResult("Then it prints", "skipped"))->isSkippedForAReason())->toBeFalse();
-        expect((new StepResult("Given a printer", "pending", "later"))->isSkippedForAReason())->toBeFalse();
+        expect((new StepResult("Given a printer", "skipped", "No printer here"))->isSkippedForAReason())->toBeTrue()
+            ->and((new StepResult("Then it prints", "skipped"))->isSkippedForAReason())->toBeFalse()
+            ->and((new StepResult("Given a printer", "pending", "later"))->isSkippedForAReason())->toBeFalse();
     });
 
     it("is in the state its run left it in", function () {
@@ -68,11 +68,11 @@ describe(StepResult::class, function () {
         $broken = new StepResult("When it divides", "error");
         $broken->setError(new StepError("division by zero", new \RuntimeException("division by zero")));
 
-        expect($failing->message())->toBe("Expected 1 to be 2");
-        expect($broken->message())->toBe("division by zero");
-        expect((new StepResult("Given a missing step", "undefined"))->message())->toBe("Undefined step: Given a missing step");
-        expect((new StepResult("Given a step", "pending", "not yet"))->message())->toBeNull();
-        expect((new StepResult("Given a step", "passed"))->message())->toBeNull();
+        expect($failing->message())->toBe("Expected 1 to be 2")
+            ->and($broken->message())->toBe("division by zero")
+            ->and((new StepResult("Given a missing step", "undefined"))->message())->toBe("Undefined step: Given a missing step")
+            ->and((new StepResult("Given a step", "pending", "not yet"))->message())->toBeNull()
+            ->and((new StepResult("Given a step", "passed"))->message())->toBeNull();
     });
 
     it("failed at its expectation, not where the runner wrapped it, and broke where its error says to look", function () {
@@ -82,9 +82,9 @@ describe(StepResult::class, function () {
         $broken = new StepResult("When it divides", "error");
         $broken->setError(StepError::fromReport("division by zero", "DivisionByZeroError", "/project/features/steps/calc.php", 4));
 
-        expect((string) $failing->failedAt())->toBe(__FILE__ . ':' . $line);
-        expect((string) $broken->failedAt())->toBe('/project/features/steps/calc.php:4');
-        expect((new StepResult("Given a missing step", "undefined"))->failedAt())->toBeNull();
+        expect((string) $failing->failedAt())->toBe(__FILE__ . ':' . $line)
+            ->and((string) $broken->failedAt())->toBe('/project/features/steps/calc.php:4')
+            ->and((new StepResult("Given a missing step", "undefined"))->failedAt())->toBeNull();
     });
 
     it("returns the state string", function () {
@@ -96,8 +96,8 @@ describe(StepResult::class, function () {
         $result = new StepResult("step", "failure");
         $error = new StepError("boom", new \RuntimeException("boom"));
         $result->setError($error);
-        expect($result->getError()->getMessage())->toBe("boom");
-        expect($result->getError()->getType())->toBe('RuntimeException');
+        expect($result->getError()->getMessage())->toBe("boom")
+            ->and($result->getError()->getType())->toBe('RuntimeException');
     });
 
     it("returns null error by default", function () {
@@ -116,10 +116,10 @@ describe(StepResult::class, function () {
             ['severity' => E_NOTICE, 'message' => 'info', 'file' => 'a.php', 'line' => 5],
         ]);
 
-        expect(array_column($result->getWarnings(), 'message'))->toBe(['oops']);
-        expect($result->getDeprecations())->toBe([$deprecated]);
-        expect(array_column($result->getNotices(), 'message'))->toBe(['info']);
-        expect($result->hasNotices())->toBeTrue();
+        expect(array_column($result->getWarnings(), 'message'))->toBe(['oops'])
+            ->and($result->getDeprecations())->toBe([$deprecated])
+            ->and(array_column($result->getNotices(), 'message'))->toBe(['info'])
+            ->and($result->hasNotices())->toBeTrue();
     });
 
     it("records how long it ran", function () {

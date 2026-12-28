@@ -24,9 +24,9 @@ describe(StepsFileCache::class, function () {
         $first = $run->definitions($this->file);
         $second = $run->definitions($this->file);
 
-        expect($second)->toBe($first);
-        expect($first['steps']->match('a ' . $name))->toBeAnInstanceOf(StepMatch::class);
-        expect(StoryBDDRegistry::saveState())->toBe($running);
+        expect($second)->toBe($first)
+            ->and($first['steps']->match('a ' . $name))->toBeAnInstanceOf(StepMatch::class)
+            ->and(StoryBDDRegistry::saveState())->toBe($running);
     });
 
     it('leaves another run to require the file for itself', function () {
@@ -39,7 +39,7 @@ describe(StepsFileCache::class, function () {
         file_put_contents($this->file, "<?php\ngiven('a basket', function () {\n");
         $running = StoryBDDRegistry::saveState();
 
-        expect(fn() => (new StepsFileCache())->definitions($this->file))->toThrow(FileLoadException::class);
-        expect(StoryBDDRegistry::saveState())->toBe($running);
+        expect(fn() => (new StepsFileCache())->definitions($this->file))->toThrow(FileLoadException::class)
+            ->and(StoryBDDRegistry::saveState())->toBe($running);
     });
 });

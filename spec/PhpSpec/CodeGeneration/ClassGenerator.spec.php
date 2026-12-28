@@ -29,8 +29,8 @@ describe(ClassGenerator::class, function () {
 
         (new ClassGenerator(filesystem: $fs))->generate('App\\Basket');
 
-        expect($written)->toContain("\n");
-        expect($written)->not()->toContain("\r");
+        expect($written)->toContain("\n")
+            ->and($written)->not()->toContain("\r");
     });
 
     it('makes a class named like an exception extend Exception, imported, so it can be thrown', function (Filesystem $fs) {
@@ -56,8 +56,8 @@ describe(ClassGenerator::class, function () {
 
         (new ClassGenerator(filesystem: $fs))->generate('TimeoutException');
 
-        expect($written)->toContain("<?php\n\nclass TimeoutException extends Exception\n{\n}\n");
-        expect($written)->not()->toContain('use Exception;');
+        expect($written)->toContain("<?php\n\nclass TimeoutException extends Exception\n{\n}\n")
+            ->and($written)->not()->toContain('use Exception;');
     });
     this('generator', fn(Filesystem $fs) => new ClassGenerator(SourceLayout::under('src'), $fs));
 
@@ -67,8 +67,8 @@ describe(ClassGenerator::class, function () {
 
     it("writes class file when it does not exist", function (Filesystem $fs) {
         allow($fs->exists(any()))->toReturn(false);
-        expect($fs->mkdir(any()))->toBeCalled();
-        expect($fs->write(cetera()))->toBeCalled();
+        expect($fs->mkdir(any()))->toBeCalled()
+            ->and($fs->write(cetera()))->toBeCalled();
 
         $result = $this->generator->generate('Acme\\Foo');
 
@@ -115,8 +115,8 @@ describe(ClassGenerator::class, function () {
     it("strips PSR-4 prefix from directory path", function () {
         $resolved = ClassGenerator::resolveFqcn('App\\Model\\User', 'src', 'App');
         // With prefix "App", App\Model\User -> src/Model/User.php (not src/App/Model/User.php)
-        expect($resolved['filePath'])->toContain('src' . DIRECTORY_SEPARATOR . 'Model' . DIRECTORY_SEPARATOR . 'User.php');
-        expect($resolved['filePath'])->not()->toContain('src' . DIRECTORY_SEPARATOR . 'App');
+        expect($resolved['filePath'])->toContain('src' . DIRECTORY_SEPARATOR . 'Model' . DIRECTORY_SEPARATOR . 'User.php')
+            ->and($resolved['filePath'])->not()->toContain('src' . DIRECTORY_SEPARATOR . 'App');
     });
 
     it("resolves without PSR-4 prefix when prefix is empty", function () {
@@ -126,8 +126,8 @@ describe(ClassGenerator::class, function () {
 
     it("strips multi-level PSR-4 prefix", function () {
         $resolved = ClassGenerator::resolveFqcn('Acme\\Bundle\\Entity\\User', 'src', 'Acme\\Bundle');
-        expect($resolved['filePath'])->toContain('src' . DIRECTORY_SEPARATOR . 'Entity' . DIRECTORY_SEPARATOR . 'User.php');
-        expect($resolved['filePath'])->not()->toContain('Acme');
+        expect($resolved['filePath'])->toContain('src' . DIRECTORY_SEPARATOR . 'Entity' . DIRECTORY_SEPARATOR . 'User.php')
+            ->and($resolved['filePath'])->not()->toContain('Acme');
     });
 
 });

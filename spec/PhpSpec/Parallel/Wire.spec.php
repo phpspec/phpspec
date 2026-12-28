@@ -48,23 +48,23 @@ describe(Wire::class, function () {
         $examples = $back->getResults();
         expect(array_map(fn($example) => $example->sharesItsLine(), $examples))->toBe([false, false, false, false, false, true, false]);
 
-        expect($back->getTitle())->toBe('Basket');
-        expect($back->getPath())->toBe('spec/App/Basket.spec.php');
+        expect($back->getTitle())->toBe('Basket')
+            ->and($back->getPath())->toBe('spec/App/Basket.spec.php');
         $examples = $back->getResults();
-        expect(array_map(static fn(ExampleResult $e): string => $e->getTitle(), $examples))->toBe(['passes', 'fails', 'errors', 'waits', 'stays home', 'checks nothing', 'left out']);
-        expect($examples[5]->isRisky())->toBeTrue();
-        expect($examples[0]->isRisky())->toBeFalse();
-        expect($examples[6]->isLeftOutByFocus())->toBeTrue();
-        expect($examples[3]->isLeftOutByFocus())->toBeFalse();
-        expect(count($examples[0]->getResults()))->toBe(2);
-        expect($examples[0]->isFailure())->toBeFalse();
-        expect($examples[1]->isFailure())->toBeTrue();
-        expect($examples[2]->isError())->toBeTrue();
-        expect($examples[3]->isPending())->toBeTrue();
-        expect($examples[3]->getReason())->toBe('Needs the rates API');
-        expect($examples[4]->isSkipped())->toBeTrue();
-        expect($examples[4]->isPending())->toBeFalse();
-        expect($examples[4]->getReason())->toBe('No network here');
+        expect(array_map(static fn(ExampleResult $e): string => $e->getTitle(), $examples))->toBe(['passes', 'fails', 'errors', 'waits', 'stays home', 'checks nothing', 'left out'])
+            ->and($examples[5]->isRisky())->toBeTrue()
+            ->and($examples[0]->isRisky())->toBeFalse()
+            ->and($examples[6]->isLeftOutByFocus())->toBeTrue()
+            ->and($examples[3]->isLeftOutByFocus())->toBeFalse()
+            ->and(count($examples[0]->getResults()))->toBe(2)
+            ->and($examples[0]->isFailure())->toBeFalse()
+            ->and($examples[1]->isFailure())->toBeTrue()
+            ->and($examples[2]->isError())->toBeTrue()
+            ->and($examples[3]->isPending())->toBeTrue()
+            ->and($examples[3]->getReason())->toBe('Needs the rates API')
+            ->and($examples[4]->isSkipped())->toBeTrue()
+            ->and($examples[4]->isPending())->toBeFalse()
+            ->and($examples[4]->getReason())->toBe('No network here');
     });
 
     it("carries a failed expectation whole: both values, the message, the matcher, its negation, an implied target, the fake expression and the site", function () use ($roundTrip) {
@@ -75,19 +75,19 @@ describe(Wire::class, function () {
         $back = $roundTrip(new SpecificationResult('Basket', [new ExampleResult('fails', [$failed, $implied])]));
 
         [$match, $other] = $back->getResults()[0]->getResults();
-        expect($match->isFailure())->toBeTrue();
-        expect($match->getExpected())->toBe(['a' => 1, 'b' => [true, null, 1.5]]);
-        expect($match->getActual())->toBe('text');
-        expect($match->getMessage())->toBe('Expected [...] to be like "text"');
-        expect($match->getMatcher())->toBe('toBeLike');
-        expect($match->isNegated())->toBeTrue();
-        expect($match->isTargetImplied())->toBeFalse();
-        expect($match->getFakeExpression())->toBe('return "text";');
-        expect($match->getFile())->toBe(__FILE__);
-        expect($match->getLine())->toBe($line);
-        expect($match->getCode())->toHaveKey($line);
-        expect($other->isTargetImplied())->toBeTrue();
-        expect($other->getMatcher())->toBe('toBeTrue');
+        expect($match->isFailure())->toBeTrue()
+            ->and($match->getExpected())->toBe(['a' => 1, 'b' => [true, null, 1.5]])
+            ->and($match->getActual())->toBe('text')
+            ->and($match->getMessage())->toBe('Expected [...] to be like "text"')
+            ->and($match->getMatcher())->toBe('toBeLike')
+            ->and($match->isNegated())->toBeTrue()
+            ->and($match->isTargetImplied())->toBeFalse()
+            ->and($match->getFakeExpression())->toBe('return "text";')
+            ->and($match->getFile())->toBe(__FILE__)
+            ->and($match->getLine())->toBe($line)
+            ->and($match->getCode())->toHaveKey($line)
+            ->and($other->isTargetImplied())->toBeTrue()
+            ->and($other->getMatcher())->toBe('toBeTrue');
     });
 
     it("carries an object by its name and the way it is shown, on its own and inside an array, so every formatter reads it as the worker did", function () use ($roundTrip) {
@@ -97,12 +97,12 @@ describe(Wire::class, function () {
         $back = $roundTrip(new SpecificationResult('Geometry', [new ExampleResult('compares', [$failed])]));
 
         $match = $back->getResults()[0]->getResults()[0];
-        expect($match->getExpected())->toBeAnInstanceOf(ReportedObject::class);
-        expect(ObjectName::of($match->getExpected()))->toBe(ObjectName::of($point));
-        expect(Typed::value($match->getExpected()))->toBe(Typed::value($point));
-        expect(Typed::value($match->getExpected()))->toBe('WirePoint{x: 1, y: 2}');
-        expect($match->getActual()['n'])->toBe(3);
-        expect(Typed::value($match->getActual()))->toBe(Typed::value(['at' => $point, 'n' => 3]));
+        expect($match->getExpected())->toBeAnInstanceOf(ReportedObject::class)
+            ->and(ObjectName::of($match->getExpected()))->toBe(ObjectName::of($point))
+            ->and(Typed::value($match->getExpected()))->toBe(Typed::value($point))
+            ->and(Typed::value($match->getExpected()))->toBe('WirePoint{x: 1, y: 2}')
+            ->and($match->getActual()['n'])->toBe(3)
+            ->and(Typed::value($match->getActual()))->toBe(Typed::value(['at' => $point, 'n' => 3]));
     });
 
     it("carries a float JSON has no word for, and a string that is not UTF-8, without breaking the line", function () use ($roundTrip) {
@@ -112,9 +112,9 @@ describe(Wire::class, function () {
         $back = $roundTrip(new SpecificationResult('Numbers', [new ExampleResult('compares', [$failed, $bytes])]));
 
         [$match, $other] = $back->getResults()[0]->getResults();
-        expect(is_nan($match->getExpected()))->toBeTrue();
-        expect($match->getActual())->toBe([INF, -INF]);
-        expect($other->getExpected())->toBeOfType('string');
+        expect(is_nan($match->getExpected()))->toBeTrue()
+            ->and($match->getActual())->toBe([INF, -INF])
+            ->and($other->getExpected())->toBeOfType('string');
     });
 
     it("carries an error with its type, its site and the frames of the user's code, so the blame and the spec line survive", function () use ($roundTrip) {
@@ -131,17 +131,17 @@ describe(Wire::class, function () {
         $back = $roundTrip(new SpecificationResult('Basket', [$example]));
 
         $rebuilt = $back->getResults()[0]->getError();
-        expect($rebuilt->getMessage())->toBe('boom');
-        expect($rebuilt->getType())->toBe('LogicException');
-        expect($rebuilt->getFile())->toBe(__FILE__);
-        expect($rebuilt->getLine())->toBe($line);
-        expect($rebuilt->blame())->toBe($error->blame());
-        expect($rebuilt->lineIn(__FILE__))->toBe($line);
-        expect(array_map(static fn(array $f): string => $f['file'] . ':' . $f['line'], $rebuilt->getFilteredTrace()))
-            ->toBe(array_map(static fn(array $f): string => $f['file'] . ':' . $f['line'], $error->getFilteredTrace()));
-        expect($rebuilt->getSurroundingCode())->toBe($error->getSurroundingCode());
-        expect($back->getResults()[0]->getFile())->toBe(__FILE__);
-        expect($back->getResults()[0]->getLine())->toBe($line - 3);
+        expect($rebuilt->getMessage())->toBe('boom')
+            ->and($rebuilt->getType())->toBe('LogicException')
+            ->and($rebuilt->getFile())->toBe(__FILE__)
+            ->and($rebuilt->getLine())->toBe($line)
+            ->and($rebuilt->blame())->toBe($error->blame())
+            ->and($rebuilt->lineIn(__FILE__))->toBe($line)
+            ->and(array_map(static fn(array $f): string => $f['file'] . ':' . $f['line'], $rebuilt->getFilteredTrace()))
+                ->toBe(array_map(static fn(array $f): string => $f['file'] . ':' . $f['line'], $error->getFilteredTrace()))
+            ->and($rebuilt->getSurroundingCode())->toBe($error->getSurroundingCode())
+            ->and($back->getResults()[0]->getFile())->toBe(__FILE__)
+            ->and($back->getResults()[0]->getLine())->toBe($line - 3);
     });
 
     it("carries where an example was declared, how long it ran, what it printed, what it handed over, and its warnings, deprecations and notices", function () use ($roundTrip) {
@@ -156,14 +156,14 @@ describe(Wire::class, function () {
 
         $back = $roundTrip(new SpecificationResult('Basket', [$example]))->getResults()[0];
 
-        expect($back->getFile())->toBe('/project/spec/App/Basket.spec.php');
-        expect($back->getLine())->toBe(9);
-        expect($back->getDuration())->toBe(0.125);
-        expect($back->getOutput())->toBe("printed\n");
-        expect($back->getAttachments())->toBe(['log' => 'line one', 'page' => ['error' => 'could not read']]);
-        expect($back->getWarnings())->toBe($example->getWarnings());
-        expect($back->getDeprecations())->toBe($example->getDeprecations());
-        expect($back->getNotices())->toBe($example->getNotices());
+        expect($back->getFile())->toBe('/project/spec/App/Basket.spec.php')
+            ->and($back->getLine())->toBe(9)
+            ->and($back->getDuration())->toBe(0.125)
+            ->and($back->getOutput())->toBe("printed\n")
+            ->and($back->getAttachments())->toBe(['log' => 'line one', 'page' => ['error' => 'could not read']])
+            ->and($back->getWarnings())->toBe($example->getWarnings())
+            ->and($back->getDeprecations())->toBe($example->getDeprecations())
+            ->and($back->getNotices())->toBe($example->getNotices());
     });
 
     it("carries a context inside a context, and a context that errored, so a spec blocked on a missing class still says so", function () use ($roundTrip) {
@@ -174,13 +174,13 @@ describe(Wire::class, function () {
         $back = $roundTrip(new SpecificationResult('Basket', [new ContextResult('App\Basket', [$inner]), $blocked]));
 
         [$outer, $erred] = $back->getResults();
-        expect($outer)->toBeAnInstanceOf(ContextResult::class);
-        expect($outer->getTitle())->toBe('App\Basket');
-        expect($outer->getResults()[0]->getTitle())->toBe('when empty');
-        expect($outer->getResults()[0]->getResults()[0]->getTitle())->toBe('totals nothing');
-        expect($erred->isError())->toBeTrue();
-        expect($erred->getError()->missingClass())->toBe('App\Coupon');
-        expect($back->isBlockedOnMissingClass())->toBeTrue();
+        expect($outer)->toBeAnInstanceOf(ContextResult::class)
+            ->and($outer->getTitle())->toBe('App\Basket')
+            ->and($outer->getResults()[0]->getTitle())->toBe('when empty')
+            ->and($outer->getResults()[0]->getResults()[0]->getTitle())->toBe('totals nothing')
+            ->and($erred->isError())->toBeTrue()
+            ->and($erred->getError()->missingClass())->toBe('App\Coupon')
+            ->and($back->isBlockedOnMissingClass())->toBeTrue();
     });
 
     it("carries a feature with its path, each scenario's line and attachments, and each step's state, error, expectation, output and duration", function () use ($roundTrip) {
@@ -207,28 +207,28 @@ describe(Wire::class, function () {
 
         $back = $roundTrip(new FeatureResult('Checkout', [$scenario], 'features/checkout.feature'));
 
-        expect($back->getTitle())->toBe('Checkout');
-        expect($back->getPath())->toBe('features/checkout.feature');
+        expect($back->getTitle())->toBe('Checkout')
+            ->and($back->getPath())->toBe('features/checkout.feature');
         $scenario = $back->getResults()[0];
-        expect($scenario->getTitle())->toBe('Paying');
-        expect($scenario->getLine())->toBe(7);
-        expect($scenario->getAttachments())->toBe(['log' => 'x']);
+        expect($scenario->getTitle())->toBe('Paying')
+            ->and($scenario->getLine())->toBe(7)
+            ->and($scenario->getAttachments())->toBe(['log' => 'x']);
         $steps = $scenario->getResults();
-        expect(array_map(static fn(StepResult $s): string => $s->getState(), $steps))->toBe(['passed', 'failure', 'error', 'skipped', 'undefined', 'pending']);
-        expect($steps[0]->getOutput())->toBe("ran\n");
-        expect($steps[0]->getDuration())->toBe(0.5);
-        expect($steps[1]->getError()->getMessage())->toBe('Expected 9 to be 10');
-        expect($steps[1]->getMatch()->getActual())->toBe(10);
-        expect($steps[1]->getMatch()->getMatcher())->toBe('toBe');
-        expect($steps[2]->getError()->getType())->toBe('RuntimeException');
-        expect($steps[2]->getError()->getLine())->toBe($line);
-        expect($steps[2]->getError()->lineIn(__FILE__))->toBe($line);
-        expect($steps[2]->getWarnings())->toBe($errored->getWarnings());
-        expect($steps[2]->getDeprecations())->toBe($errored->getDeprecations());
-        expect($steps[2]->getNotices())->toBe($errored->getNotices());
-        expect($steps[3]->getReason())->toBe('No printer here');
-        expect($steps[4]->getReason())->toBeNull();
-        expect($steps[5]->getReason())->toBe('Needs the gateway');
+        expect(array_map(static fn(StepResult $s): string => $s->getState(), $steps))->toBe(['passed', 'failure', 'error', 'skipped', 'undefined', 'pending'])
+            ->and($steps[0]->getOutput())->toBe("ran\n")
+            ->and($steps[0]->getDuration())->toBe(0.5)
+            ->and($steps[1]->getError()->getMessage())->toBe('Expected 9 to be 10')
+            ->and($steps[1]->getMatch()->getActual())->toBe(10)
+            ->and($steps[1]->getMatch()->getMatcher())->toBe('toBe')
+            ->and($steps[2]->getError()->getType())->toBe('RuntimeException')
+            ->and($steps[2]->getError()->getLine())->toBe($line)
+            ->and($steps[2]->getError()->lineIn(__FILE__))->toBe($line)
+            ->and($steps[2]->getWarnings())->toBe($errored->getWarnings())
+            ->and($steps[2]->getDeprecations())->toBe($errored->getDeprecations())
+            ->and($steps[2]->getNotices())->toBe($errored->getNotices())
+            ->and($steps[3]->getReason())->toBe('No printer here')
+            ->and($steps[4]->getReason())->toBeNull()
+            ->and($steps[5]->getReason())->toBe('Needs the gateway');
     });
 
     it('carries that a note was raised by a file loading, and adds nothing to one that was not', function () {
@@ -246,18 +246,18 @@ describe(Wire::class, function () {
     it('answers null for a line that is not on the wire, and the mark for a worker saying it ran its file or ended its report', function () {
         $wire = new Wire();
 
-        expect($wire->decode('Bootstrap loaded...'))->toBeNull();
-        expect($wire->decode('{"json": "but not the wire"}'))->toBeNull();
-        expect($wire->decode(''))->toBeNull();
-        expect($wire->decode($wire->ran()))->toBe(WireMark::Ran);
-        expect($wire->decode($wire->ending()))->toBe(WireMark::Ended);
+        expect($wire->decode('Bootstrap loaded...'))->toBeNull()
+            ->and($wire->decode('{"json": "but not the wire"}'))->toBeNull()
+            ->and($wire->decode(''))->toBeNull()
+            ->and($wire->decode($wire->ran()))->toBe(WireMark::Ran)
+            ->and($wire->decode($wire->ending()))->toBe(WireMark::Ended);
     });
 
     it('hands a worker a file by its targets, read back whole, and nothing off a line that hands it none', function () {
         $wire = new Wire();
 
-        expect($wire->given($wire->give(['spec/A.spec.php:3', 'spec/Ä.spec.php@e0953166a73b'])))->toBe(['spec/A.spec.php:3', 'spec/Ä.spec.php@e0953166a73b']);
-        expect($wire->given($wire->ran()))->toBeNull();
-        expect($wire->given('spec/A.spec.php'))->toBeNull();
+        expect($wire->given($wire->give(['spec/A.spec.php:3', 'spec/Ä.spec.php@e0953166a73b'])))->toBe(['spec/A.spec.php:3', 'spec/Ä.spec.php@e0953166a73b'])
+            ->and($wire->given($wire->ran()))->toBeNull()
+            ->and($wire->given('spec/A.spec.php'))->toBeNull();
     });
 });

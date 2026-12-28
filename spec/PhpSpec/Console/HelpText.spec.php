@@ -28,8 +28,8 @@ describe(HelpText::class, function () {
         (new HelpText())->describe($output, new HelpTextSpecCommand());
 
         $text = $output->fetch();
-        expect($text)->toContain('--coverage-min');
-        expect($text)->not()->toContain('coverage-partial');
+        expect($text)->toContain('--coverage-min')
+            ->and($text)->not()->toContain('coverage-partial');
     });
 
     it('describes every option of a command that keeps none for itself', function () {

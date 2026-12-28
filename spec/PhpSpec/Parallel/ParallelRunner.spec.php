@@ -138,8 +138,8 @@ describe(ParallelRunner::class, function () {
                 $runner = new ParallelRunner([$tmpDir . '/spec/Dying.spec.php' => [$tmpDir . '/spec/Dying.spec.php']], 1, coveragePartialDir: $tmpDir . '/coverage');
                 iterator_to_array($runner->stream(), false);
 
-                expect($runner->lostCoverage())->toHaveCount(1);
-                expect($runner->lostCoverage()[0])->toStartWith('Coverage is incomplete: a worker exited with code');
+                expect($runner->lostCoverage())->toHaveCount(1)
+                    ->and($runner->lostCoverage()[0])->toStartWith('Coverage is incomplete: a worker exited with code');
             } finally {
                 chdir($savedCwd);
                 exec('rm -rf ' . escapeshellarg($tmpDir));

@@ -38,10 +38,10 @@ describe(Recorder::class, function () {
 
         $doc = json_decode($this->written['/proj/.phpspec/ai/last-session.json'] ?? '', true);
 
-        expect($doc['command'])->toBe('navigator');
-        expect($doc['turns'])->toHaveLength(2);
-        expect($doc['turns'][0]['instruction'])->toBe('first ask');
-        expect($doc['turns'][1]['response']['text'])->toBe('second answer');
+        expect($doc['command'])->toBe('navigator')
+            ->and($doc['turns'])->toHaveLength(2)
+            ->and($doc['turns'][0]['instruction'])->toBe('first ask')
+            ->and($doc['turns'][1]['response']['text'])->toBe('second answer');
     });
 
     it('keeps session turns slim: the request never repeats into the session capture', function (Filesystem $fs) {
@@ -51,8 +51,8 @@ describe(Recorder::class, function () {
 
         $doc = json_decode($this->written['/proj/.phpspec/ai/last-session.json'] ?? '', true);
 
-        expect($doc['turns'][0]['request'])->toBeNull();
-        expect($doc['turns'][0]['response']['text'])->toBe('answer');
+        expect($doc['turns'][0]['request'])->toBeNull()
+            ->and($doc['turns'][0]['response']['text'])->toBe('answer');
     });
 
     it('starts the session capture over when the conversation is fresh', function (Filesystem $fs) {
@@ -63,9 +63,9 @@ describe(Recorder::class, function () {
 
         $doc = json_decode($this->written['/proj/.phpspec/ai/last-session.json'] ?? '', true);
 
-        expect($doc['command'])->toBe('driver');
-        expect($doc['turns'])->toHaveLength(1);
-        expect($doc['turns'][0]['instruction'])->toBe('new session');
+        expect($doc['command'])->toBe('driver')
+            ->and($doc['turns'])->toHaveLength(1)
+            ->and($doc['turns'][0]['instruction'])->toBe('new session');
     });
 
     it('captures every round of a multi-round turn', function (Filesystem $fs) {
@@ -78,10 +78,10 @@ describe(Recorder::class, function () {
 
         $doc = json_decode($this->written['/proj/.phpspec/ai/last-request.json'] ?? '', true);
 
-        expect($doc['rounds'])->toHaveLength(2);
-        expect($doc['rounds'][0]['response']['tool_calls'][0]['name'])->toBe('run_specs');
-        expect($doc['rounds'][0]['tool_results']['t1'])->toBe('SUITE: green');
-        expect($doc['response']['text'])->toBe('all green');
+        expect($doc['rounds'])->toHaveLength(2)
+            ->and($doc['rounds'][0]['response']['tool_calls'][0]['name'])->toBe('run_specs')
+            ->and($doc['rounds'][0]['tool_results']['t1'])->toBe('SUITE: green')
+            ->and($doc['response']['text'])->toBe('all green');
     });
 
     it('captures the exchange to .phpspec/ai/last-request.json in the recording schema', function (Filesystem $fs) {
@@ -97,15 +97,15 @@ describe(Recorder::class, function () {
         $json = $this->written['/proj/.phpspec/ai/last-request.json'] ?? '';
         $doc = json_decode($json, true);
 
-        expect($doc['command'])->toBe('generate');
-        expect($doc['instruction'])->toBe('the steps');
-        expect($doc['step']['phase'])->toBe('write-steps');
-        expect($doc['step']['because'])->toBe('steps are undefined');
-        expect($doc['request']['system'])->toBe('SYSTEM');
-        expect($doc['request']['composed_from'])->toBe(['commands/generate']);
-        expect($doc['response']['text'])->toBe('ok');
-        expect($doc['response']['tool_calls'][0]['name'])->toBe('write_steps');
-        expect($doc['proposals'][0]['path'])->toBe('features/steps/adding.steps.php');
+        expect($doc['command'])->toBe('generate')
+            ->and($doc['instruction'])->toBe('the steps')
+            ->and($doc['step']['phase'])->toBe('write-steps')
+            ->and($doc['step']['because'])->toBe('steps are undefined')
+            ->and($doc['request']['system'])->toBe('SYSTEM')
+            ->and($doc['request']['composed_from'])->toBe(['commands/generate'])
+            ->and($doc['response']['text'])->toBe('ok')
+            ->and($doc['response']['tool_calls'][0]['name'])->toBe('write_steps')
+            ->and($doc['proposals'][0]['path'])->toBe('features/steps/adding.steps.php');
     });
 
     it('records what the provider left on an answer, so a replay sends it back', function (Filesystem $fs) {
@@ -123,8 +123,8 @@ describe(Recorder::class, function () {
 
         $recorder->capture('generate', 'x', null, null, ['provider' => 'google', 'api_key' => 'SECRET'], null);
 
-        expect($this->written['/proj/.phpspec/ai/last-request.json'])->not()->toContain('SECRET');
-        expect($this->written['/proj/.phpspec/ai/last-request.json'])->toContain('google');
+        expect($this->written['/proj/.phpspec/ai/last-request.json'])->not()->toContain('SECRET')
+            ->and($this->written['/proj/.phpspec/ai/last-request.json'])->toContain('google');
     });
 
     it('captures a deterministic run with no model exchange at all', function (Filesystem $fs) {
@@ -137,8 +137,8 @@ describe(Recorder::class, function () {
 
         $doc = json_decode($this->written['/proj/.phpspec/ai/last-request.json'], true);
 
-        expect($doc['response'])->toBeNull();
-        expect($doc['proposals'][0]['origin'])->toBe('write_steps');
+        expect($doc['response'])->toBeNull()
+            ->and($doc['proposals'][0]['origin'])->toBe('write_steps');
     });
 
 });

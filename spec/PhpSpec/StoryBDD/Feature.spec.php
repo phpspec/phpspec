@@ -55,18 +55,18 @@ describe(Feature::class, function () {
         ), $registry, new HookRegistry());
 
         $result = $feature->run();
-        expect($result)->toBeAnInstanceOf(FeatureResult::class);
-        expect($result->getTitle())->toBe('Test');
+        expect($result)->toBeAnInstanceOf(FeatureResult::class)
+            ->and($result->getTitle())->toBe('Test');
 
         $scenarios = $result->getResults();
-        expect($scenarios)->toHaveCount(1);
-        expect($scenarios[0])->toBeAnInstanceOf(ScenarioResult::class);
+        expect($scenarios)->toHaveCount(1)
+            ->and($scenarios[0])->toBeAnInstanceOf(ScenarioResult::class);
 
         $steps = $scenarios[0]->getResults();
-        expect($steps)->toHaveCount(3);
-        expect($steps[0]->isPassed())->toBeTrue();
-        expect($steps[1]->isPassed())->toBeTrue();
-        expect($steps[2]->isPassed())->toBeTrue();
+        expect($steps)->toHaveCount(3)
+            ->and($steps[0]->isPassed())->toBeTrue()
+            ->and($steps[1]->isPassed())->toBeTrue()
+            ->and($steps[2]->isPassed())->toBeTrue();
     });
 
     it("numbers the doubles of each scenario from one, and leaves the example it runs inside its doubles' names", function () {
@@ -81,8 +81,8 @@ describe(Feature::class, function () {
 
         (new Feature('test.feature', new FeatureNode('Clocks', '', null, [$scenario('One'), $scenario('Two')]), $registry, new HookRegistry()))->run();
 
-        expect($shown)->toBe(['FeatureSpecClock double #1', 'FeatureSpecClock double #1']);
-        expect(DoubleLabels::of($outer))->toBe($named);
+        expect($shown)->toBe(['FeatureSpecClock double #1', 'FeatureSpecClock double #1'])
+            ->and(DoubleLabels::of($outer))->toBe($named);
     });
 
     it("records how long each step ran, and nothing for a step it never ran", function () {
@@ -102,8 +102,8 @@ describe(Feature::class, function () {
         ), $registry, new HookRegistry());
 
         $steps = $feature->run()->getResults()[0]->getResults();
-        expect($steps[0]->getDuration())->toBeGreaterThan(0);
-        expect($steps[1]->getDuration())->toBe(0.0);
+        expect($steps[0]->getDuration())->toBeGreaterThan(0)
+            ->and($steps[1]->getDuration())->toBe(0.0);
     });
 
     it("runs no more scenarios once a stop condition is met", function () {
@@ -134,8 +134,8 @@ describe(Feature::class, function () {
             StopRegistry::reset();
         }
 
-        expect($scenarios)->toHaveCount(1);
-        expect($ran)->toBeFalse();
+        expect($scenarios)->toHaveCount(1)
+            ->and($ran)->toBeFalse();
     });
 
     it("marks undefined steps", function () {
@@ -170,8 +170,8 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isPending())->toBeTrue();
-        expect($steps[0]->getReason())->toBe('Needs the payment gateway');
+        expect($steps[0]->isPending())->toBeTrue()
+            ->and($steps[0]->getReason())->toBe('Needs the payment gateway');
     });
 
     it("marks a throwing step as an error, not a failure, and skips remaining", function () {
@@ -193,10 +193,10 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isError())->toBeTrue();
-        expect($steps[0]->isFailure())->toBeFalse();
-        expect($steps[0]->getError()->getMessage())->toBe("boom");
-        expect($steps[1]->isSkipped())->toBeTrue();
+        expect($steps[0]->isError())->toBeTrue()
+            ->and($steps[0]->isFailure())->toBeFalse()
+            ->and($steps[0]->getError()->getMessage())->toBe("boom")
+            ->and($steps[1]->isSkipped())->toBeTrue();
     });
 
     // The expectation a step fails on is kept on its result: specified end to
@@ -242,11 +242,11 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $step = $result->getResults()[0]->getResults()[0];
-        expect($step->isPassed())->toBeTrue();
-        expect($step->getWarnings())->toHaveLength(1);
-        expect($step->getWarnings()[0]['message'])->toBe("watch out");
-        expect($step->getDeprecations()[0]['message'])->toBe("going away");
-        expect($step->getNotices()[0]['message'])->toBe("for the record");
+        expect($step->isPassed())->toBeTrue()
+            ->and($step->getWarnings())->toHaveLength(1)
+            ->and($step->getWarnings()[0]['message'])->toBe("watch out")
+            ->and($step->getDeprecations()[0]['message'])->toBe("going away")
+            ->and($step->getNotices()[0]['message'])->toBe("for the record");
     });
 
     it("skips remaining steps after a skipped step", function () {
@@ -271,11 +271,11 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isSkipped())->toBeTrue();
-        expect($steps[0]->getReason())->toBe('environment not available');
-        expect($steps[1]->isSkipped())->toBeTrue();
-        expect($steps[1]->getReason())->toBeNull();
-        expect($ran)->toBeFalse();
+        expect($steps[0]->isSkipped())->toBeTrue()
+            ->and($steps[0]->getReason())->toBe('environment not available')
+            ->and($steps[1]->isSkipped())->toBeTrue()
+            ->and($steps[1]->getReason())->toBeNull()
+            ->and($ran)->toBeFalse();
     });
 
     it("reduces to the scenarios matching a title filter", function () {
@@ -295,8 +295,8 @@ describe(Feature::class, function () {
         $reduced = $feature->withScenariosMatching(new TitleFilter('Wanted'));
 
         $scenarios = $reduced->run()->getResults();
-        expect($scenarios)->toHaveCount(1);
-        expect($scenarios[0]->getTitle())->toBe('Wanted path');
+        expect($scenarios)->toHaveCount(1)
+            ->and($scenarios[0]->getTitle())->toBe('Wanted path');
     });
 
     it("reduces to the scenarios whose tags match, a scenario carrying its feature's tags too", function () {
@@ -355,8 +355,8 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isPassed())->toBeTrue();
-        expect($steps[1]->isPassed())->toBeTrue();
+        expect($steps[0]->isPassed())->toBeTrue()
+            ->and($steps[1]->isPassed())->toBeTrue();
     });
 
     it("runs background steps before each scenario", function () {
@@ -383,8 +383,8 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isPassed())->toBeTrue();
-        expect($steps[1]->isPassed())->toBeTrue();
+        expect($steps[0]->isPassed())->toBeTrue()
+            ->and($steps[1]->isPassed())->toBeTrue();
     });
 
     context('notes raised outside the steps', function () {
@@ -408,9 +408,9 @@ describe(Feature::class, function () {
 
             [$first, $second] = ($this->shop)($hooks, [['severity' => E_USER_DEPRECATED, 'message' => 'the steps load', 'file' => 'features/steps/shop.steps.php', 'line' => 2]])->getResults();
 
-            expect(($this->messages)($first->getResults()[0]))->toBe(['the feature sets up', 'the steps load']);
-            expect(($this->messages)($second->getResults()[1]))->toBe(['the feature tears down']);
-            expect([...($this->messages)($first->getResults()[1]), ...($this->messages)($second->getResults()[0])])->toBe([]);
+            expect(($this->messages)($first->getResults()[0]))->toBe(['the feature sets up', 'the steps load'])
+                ->and(($this->messages)($second->getResults()[1]))->toBe(['the feature tears down'])
+                ->and([...($this->messages)($first->getResults()[1]), ...($this->messages)($second->getResults()[0])])->toBe([]);
         });
 
         it('reports what a scenario\'s hooks raise on its first step and on its last', function () {
@@ -419,8 +419,8 @@ describe(Feature::class, function () {
             $hooks->addAfterScenario(fn() => trigger_error('the scenario tears down', E_USER_NOTICE));
 
             foreach (($this->shop)($hooks)->getResults() as $scenario) {
-                expect(($this->messages)($scenario->getResults()[0]))->toBe(['the scenario sets up']);
-                expect(($this->messages)($scenario->getResults()[1]))->toBe(['the scenario tears down']);
+                expect(($this->messages)($scenario->getResults()[0]))->toBe(['the scenario sets up'])
+                    ->and(($this->messages)($scenario->getResults()[1]))->toBe(['the scenario tears down']);
             }
         });
 
@@ -531,8 +531,8 @@ describe(Feature::class, function () {
             new ScenarioNode('Posts', [new StepNode('Given', 'a step')]),
         ]);
 
-        expect(array_map(fn($scenario) => $scenario->getAttachments(), (new Feature('test.feature', $node, $registry, $skipping))->run()->getResults()))->toBe([['network' => 'no route to host'], []]);
-        expect(array_map(fn($scenario) => $scenario->getAttachments(), (new Feature('test.feature', $node, $registry, $throwing))->run()->getResults()))->toBe([['log' => 'port taken'], []]);
+        expect(array_map(fn($scenario) => $scenario->getAttachments(), (new Feature('test.feature', $node, $registry, $skipping))->run()->getResults()))->toBe([['network' => 'no route to host'], []])
+            ->and(array_map(fn($scenario) => $scenario->getAttachments(), (new Feature('test.feature', $node, $registry, $throwing))->run()->getResults()))->toBe([['log' => 'port taken'], []]);
     });
 
     it("puts what the setup, the last scenario and a broken afterFeature handed over on that scenario, the later winning", function () {
@@ -585,9 +585,9 @@ describe(Feature::class, function () {
         ), $registry, new HookRegistry());
 
         $result = $feature->run();
-        expect($result->getResults())->toHaveCount(2);
-        expect($result->getResults()[0]->getTitle())->toBe('First');
-        expect($result->getResults()[1]->getTitle())->toBe('Second');
+        expect($result->getResults())->toHaveCount(2)
+            ->and($result->getResults()[0]->getTitle())->toBe('First')
+            ->and($result->getResults()[1]->getTitle())->toBe('Second');
     });
 
     it("expands scenario outlines into concrete scenarios", function () {
@@ -621,9 +621,9 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $scenarios = $result->getResults();
-        expect($scenarios)->toHaveCount(2);
-        expect($scenarios[0]->getTitle())->toContain('12');
-        expect($scenarios[1]->getTitle())->toContain('20');
+        expect($scenarios)->toHaveCount(2)
+            ->and($scenarios[0]->getTitle())->toContain('12')
+            ->and($scenarios[1]->getTitle())->toContain('20');
 
         foreach ($scenarios as $scenario) {
             foreach ($scenario->getResults() as $step) {
@@ -715,9 +715,9 @@ describe(Feature::class, function () {
 
         [$waits, $lacks] = $feature->run()->getResults();
 
-        expect($ran)->toBe([]);
-        expect(array_map(fn($step) => [$step->isPending(), $step->isSkipped(), $step->isUndefined()], $waits->getResults()))->toBe([[true, false, false], [false, true, false], [false, false, true]]);
-        expect(array_map(fn($step) => [$step->isSkipped(), $step->isUndefined()], $lacks->getResults()))->toBe([[false, true], [true, false]]);
+        expect($ran)->toBe([])
+            ->and(array_map(fn($step) => [$step->isPending(), $step->isSkipped(), $step->isUndefined()], $waits->getResults()))->toBe([[true, false, false], [false, true, false], [false, false, true]])
+            ->and(array_map(fn($step) => [$step->isSkipped(), $step->isUndefined()], $lacks->getResults()))->toBe([[false, true], [true, false]]);
     });
 
     it("keeps a step no definition matches undefined behind a beforeScenario hook that broke", function () {
@@ -741,9 +741,9 @@ describe(Feature::class, function () {
 
         $steps = $feature->run()->getResults()[0]->getResults();
 
-        expect($steps[0]->isError())->toBeTrue();
-        expect($steps[1]->isSkipped())->toBeTrue();
-        expect($steps[2]->isUndefined())->toBeTrue();
+        expect($steps[0]->isError())->toBeTrue()
+            ->and($steps[1]->isSkipped())->toBeTrue()
+            ->and($steps[2]->isUndefined())->toBeTrue();
     });
 
     it("runs no step hook around a step no definition matches, so one that throws leaves it undefined", function () {
@@ -766,8 +766,8 @@ describe(Feature::class, function () {
 
         $steps = $feature->run()->getResults()[0]->getResults();
 
-        expect($ran)->toBe([]);
-        expect($steps[0]->isUndefined())->toBeTrue();
+        expect($ran)->toBe([])
+            ->and($steps[0]->isUndefined())->toBeTrue();
     });
 
     it("runs afterStep hooks after each executed step but not for cascade-skipped ones", function () {
@@ -850,9 +850,9 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isError())->toBeTrue();
-        expect($steps[1]->isSkipped())->toBeTrue();
-        expect($steps[2]->isSkipped())->toBeTrue();
+        expect($steps[0]->isError())->toBeTrue()
+            ->and($steps[1]->isSkipped())->toBeTrue()
+            ->and($steps[2]->isSkipped())->toBeTrue();
     });
 
     it("exposes the feature path", function () {
@@ -890,10 +890,10 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isPassed())->toBeTrue();
-        expect($receivedTable)->toBeAnInstanceOf(DataTable::class);
-        expect($receivedTable)->toHaveCount(2);
-        expect($receivedTable[0]['name'])->toBe('Alice');
+        expect($steps[0]->isPassed())->toBeTrue()
+            ->and($receivedTable)->toBeAnInstanceOf(DataTable::class)
+            ->and($receivedTable)->toHaveCount(2)
+            ->and($receivedTable[0]['name'])->toBe('Alice');
     });
 
     it("passes doc string to step callback", function () {
@@ -914,8 +914,8 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isPassed())->toBeTrue();
-        expect($receivedDoc)->toBe('{"name": "Alice"}');
+        expect($steps[0]->isPassed())->toBeTrue()
+            ->and($receivedDoc)->toBe('{"name": "Alice"}');
     });
 
     it("makes a step's typed parameters through the types it was given", function () {
@@ -939,8 +939,8 @@ describe(Feature::class, function () {
             ]),
         ]), $registry, new HookRegistry(), $types);
 
-        expect($feature->run()->getResults()[0]->getResults()[1]->isPassed())->toBeTrue();
-        expect($received)->toBeLike([new FeatureSpecMoney(85), ['debug' => true]]);
+        expect($feature->run()->getResults()[0]->getResults()[1]->isPassed())->toBeTrue()
+            ->and($received)->toBeLike([new FeatureSpecMoney(85), ['debug' => true]]);
     });
 
     it("passes both doc string and data table to step callback", function () {
@@ -968,9 +968,9 @@ describe(Feature::class, function () {
 
         $result = $feature->run();
         $steps = $result->getResults()[0]->getResults();
-        expect($steps[0]->isPassed())->toBeTrue();
-        expect($receivedDoc)->toBe('some text');
-        expect($receivedTable)->toBeAnInstanceOf(DataTable::class);
+        expect($steps[0]->isPassed())->toBeTrue()
+            ->and($receivedDoc)->toBe('some text')
+            ->and($receivedTable)->toBeAnInstanceOf(DataTable::class);
     });
 
     context('under coverage', function () {
@@ -1019,8 +1019,8 @@ describe(Feature::class, function () {
                 new ScenarioNode('a basket', [new StepNode('Given', 'a basket')]),
             ]), $registry, $hooks))->run();
 
-            expect($log)->toBe(['beforeFeature', 'coverage start', 'beforeScenario', 'step', 'afterScenario', 'coverage stop', 'afterFeature']);
-            expect($collector->linesOf('/project/src/App/Basket.php')[9])->toBe(['features/shopping.feature::Shopping > a basket']);
+            expect($log)->toBe(['beforeFeature', 'coverage start', 'beforeScenario', 'step', 'afterScenario', 'coverage stop', 'afterFeature'])
+                ->and($collector->linesOf('/project/src/App/Basket.php')[9])->toBe(['features/shopping.feature::Shopping > a basket']);
         });
 
         it('credits each row of an outline as a scenario of its own', function (CoverageDriver $driver) {

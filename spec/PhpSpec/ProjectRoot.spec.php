@@ -19,15 +19,15 @@ describe(ProjectRoot::class, function () {
     it('reads a path the same however its separators are written', function () {
         $root = ProjectRoot::at('C:\\project');
 
-        expect($root->relative('C:/project/src/Basket.php'))->toBe('src/Basket.php');
-        expect($root->relative('C:\\project\\src\\Basket.php'))->toBe('src/Basket.php');
+        expect($root->relative('C:/project/src/Basket.php'))->toBe('src/Basket.php')
+            ->and($root->relative('C:\\project\\src\\Basket.php'))->toBe('src/Basket.php');
     });
 
     it('knows whether a path is inside it', function () {
         $root = ProjectRoot::at('/app/src');
 
-        expect($root->holds('/app/src/Basket.php'))->toBeTrue();
-        expect($root->holds('/app/spec/Basket.spec.php'))->toBeFalse();
+        expect($root->holds('/app/src/Basket.php'))->toBeTrue()
+            ->and($root->holds('/app/spec/Basket.spec.php'))->toBeFalse();
     });
 
     // The reason this class exists. One call gives PHP the directory as it was
@@ -47,8 +47,8 @@ describe(ProjectRoot::class, function () {
             // "runneradmin" from another.
             $root = ProjectRoot::at($directory . '/src/..');
 
-            expect($root->relative($directory . '/src/../src/Basket.php'))->toBe('src/Basket.php');
-            expect($root->relative((string) realpath($directory) . '/src/Basket.php'))->toBe('src/Basket.php');
+            expect($root->relative($directory . '/src/../src/Basket.php'))->toBe('src/Basket.php')
+                ->and($root->relative((string) realpath($directory) . '/src/Basket.php'))->toBe('src/Basket.php');
         } finally {
             @rmdir($directory . '/src');
             @rmdir($directory);

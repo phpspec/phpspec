@@ -26,11 +26,11 @@ describe(Html::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('<!DOCTYPE html>');
-        expect($text)->toContain('MySpec');
-        expect($text)->toContain('renders a passing example');
-        expect($text)->toContain('class="example passed"');
-        expect($text)->toContain('1 example');
+        expect($text)->toContain('<!DOCTYPE html>')
+            ->and($text)->toContain('MySpec')
+            ->and($text)->toContain('renders a passing example')
+            ->and($text)->toContain('class="example passed"')
+            ->and($text)->toContain('1 example');
     });
 
     it("formats failing results with their failure message", function() {
@@ -44,9 +44,9 @@ describe(Html::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('class="example failed"');
-        expect($text)->toContain('Expected a to be b');
-        expect($text)->toContain('<p>1 spec, 1 example (1 failed)</p>');
+        expect($text)->toContain('class="example failed"')
+            ->and($text)->toContain('Expected a to be b')
+            ->and($text)->toContain('<p>1 spec, 1 example (1 failed)</p>');
     });
 
     it("words the footer as the console summary does, every outcome counted once", function() {
@@ -90,8 +90,8 @@ describe(Html::class, function() {
         (new Html($output))->format(new SuiteResult([new SpecificationResult("Ledger", [$example])]));
         $text = $output->fetch();
 
-        expect($text)->toContain('<p class="meta">1 example · 1 warning · 1 deprecation</p>');
-        expect($text)->toContain('<span class="count">1 example · 1 warning · 1 deprecation</span>');
+        expect($text)->toContain('<p class="meta">1 example · 1 warning · 1 deprecation</p>')
+            ->and($text)->toContain('<span class="count">1 example · 1 warning · 1 deprecation</span>');
     });
 
     it("unfolds a passing example that raised a note to each note, with its kind, its text and the line that raised it", function () {
@@ -102,9 +102,9 @@ describe(Html::class, function() {
         (new Html($output))->format(new SuiteResult([new SpecificationResult("Ledger", [$example])]));
         $text = $output->fetch();
 
-        expect($text)->toContain('<details class="example passed">');
-        expect($text)->toContain('<summary>totals the entries <span class="reason">1 warning</span></summary>');
-        expect($text)->toContain('<li class="note warning">⚠ totals are &lt;rounded&gt; <span class="where">at /proj/src/App/Ledger.php:9</span></li>');
+        expect($text)->toContain('<details class="example passed">')
+            ->and($text)->toContain('<summary>totals the entries <span class="reason">1 warning</span></summary>')
+            ->and($text)->toContain('<li class="note warning">⚠ totals are &lt;rounded&gt; <span class="where">at /proj/src/App/Ledger.php:9</span></li>');
     });
 
     it("unfolds a step that raised a note, passing or not, and keeps a failure's message beside it", function () {
@@ -118,10 +118,10 @@ describe(Html::class, function() {
         (new Html($output))->format(new SuiteResult([new FeatureResult("Legacy", [new ScenarioResult("Old API", [$noted, $broken])])]));
         $text = $output->fetch();
 
-        expect($text)->toContain('<summary>Given the old API <span class="reason">1 notice</span></summary>');
-        expect($text)->toContain('<li class="note notice">ℹ the clock is local <span class="where">at /proj/features/steps/steps.php:5</span></li>');
-        expect($text)->toContain('Expected 1 to be 2');
-        expect($text)->toContain('<li class="note deprecation">⛔ check() is deprecated <span class="where">at /proj/features/steps/steps.php:8</span></li>');
+        expect($text)->toContain('<summary>Given the old API <span class="reason">1 notice</span></summary>')
+            ->and($text)->toContain('<li class="note notice">ℹ the clock is local <span class="where">at /proj/features/steps/steps.php:5</span></li>')
+            ->and($text)->toContain('Expected 1 to be 2')
+            ->and($text)->toContain('<li class="note deprecation">⛔ check() is deprecated <span class="where">at /proj/features/steps/steps.php:8</span></li>');
     });
 
     it("tells an errored step from a failed one in the header and the feature's bar", function() {
@@ -134,8 +134,8 @@ describe(Html::class, function() {
         (new Html($output))->format(new SuiteResult([new FeatureResult("Story", [new ScenarioResult("Breaks", [$errored]), new ScenarioResult("Fails", [$failed])])]));
         $text = $output->fetch();
 
-        expect($text)->toContain('<p class="meta">2 steps · 1 failed · 1 errored</p>');
-        expect($text)->toContain('<span class="count">2 steps · 1 failed · 1 errored</span>');
+        expect($text)->toContain('<p class="meta">2 steps · 1 failed · 1 errored</p>')
+            ->and($text)->toContain('<span class="count">2 steps · 1 failed · 1 errored</span>');
     });
 
     it("tells an errored example from a failed one in the header and the spec's bar", function() {
@@ -147,8 +147,8 @@ describe(Html::class, function() {
         (new Html($output))->format(new SuiteResult([$spec]));
         $text = $output->fetch();
 
-        expect($text)->toContain('<p class="meta">2 examples · 1 failed · 1 errored</p>');
-        expect($text)->toMatch('/<details class="group failed" open>\s*<summary>MySpec <span class="count">2 examples · 1 failed · 1 errored<\/span>/');
+        expect($text)->toContain('<p class="meta">2 examples · 1 failed · 1 errored</p>')
+            ->and($text)->toMatch('/<details class="group failed" open>\s*<summary>MySpec <span class="count">2 examples · 1 failed · 1 errored<\/span>/');
     });
 
     it("collapses the failure details under the failed example", function() {
@@ -162,12 +162,12 @@ describe(Html::class, function() {
 
         $formatter->format(new SuiteResult([$spec]));
         $text = $output->fetch();
-        expect($text)->toContain('<details class="example failed">');
-        expect($text)->toContain('<summary>fails</summary>');
-        expect($text)->toContain('<dt>expected:</dt><dd>&quot;b&quot;</dd><dt>got:</dt><dd>&quot;a&quot;</dd>');
-        expect($text)->toContain('at spec/PhpSpec/Report/Formatter/Html.spec.php:' . $line);
-        expect($text)->toContain('class="snippet"');
-        expect($text)->toContain('MatchResult::failed');
+        expect($text)->toContain('<details class="example failed">')
+            ->and($text)->toContain('<summary>fails</summary>')
+            ->and($text)->toContain('<dt>expected:</dt><dd>&quot;b&quot;</dd><dt>got:</dt><dd>&quot;a&quot;</dd>')
+            ->and($text)->toContain('at spec/PhpSpec/Report/Formatter/Html.spec.php:' . $line)
+            ->and($text)->toContain('class="snippet"')
+            ->and($text)->toContain('MatchResult::failed');
     });
 
     it("collapses the error message under a failed step", function() {
@@ -182,9 +182,9 @@ describe(Html::class, function() {
 
         $formatter->format(new SuiteResult([$story]));
         $text = $output->fetch();
-        expect($text)->toContain('<details class="example failed">');
-        expect($text)->toContain('<summary>Then it fails</summary>');
-        expect($text)->toContain('Assertion failed badly');
+        expect($text)->toContain('<details class="example failed">')
+            ->and($text)->toContain('<summary>Then it fails</summary>')
+            ->and($text)->toContain('Assertion failed badly');
     });
 
     it("formats error results with the error message", function() {
@@ -198,8 +198,8 @@ describe(Html::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('class="example errored"');
-        expect($text)->toContain('boom');
+        expect($text)->toContain('class="example errored"')
+            ->and($text)->toContain('boom');
     });
 
     it("marks pending and skipped examples", function() {
@@ -213,8 +213,8 @@ describe(Html::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('class="example pending"');
-        expect($text)->toContain('class="example skipped"');
+        expect($text)->toContain('class="example pending"')
+            ->and($text)->toContain('class="example skipped"');
     });
 
     it("marks a risky example and says it checked nothing", function() {
@@ -235,8 +235,8 @@ describe(Html::class, function() {
         $formatter->format(new SuiteResult([new SpecificationResult("MySpec", [$pending, $skipped])]));
 
         $text = $output->fetch();
-        expect($text)->toContain('<li class="example pending">fetches the rates <span class="reason">Needs the &lt;rates&gt; API</span></li>');
-        expect($text)->toContain('<li class="example skipped">posts the order <span class="reason">No network here</span></li>');
+        expect($text)->toContain('<li class="example pending">fetches the rates <span class="reason">Needs the &lt;rates&gt; API</span></li>')
+            ->and($text)->toContain('<li class="example skipped">posts the order <span class="reason">No network here</span></li>');
     });
 
     it("shows the reason a pending or skipped step gave beside its title", function() {
@@ -250,8 +250,8 @@ describe(Html::class, function() {
         $formatter->format(new SuiteResult([new FeatureResult("Shop", [$scenario])]));
 
         $text = $output->fetch();
-        expect($text)->toContain('<li class="example pending">When I pay <span class="reason">Needs the &lt;payment&gt; gateway</span></li>');
-        expect($text)->toContain('<li class="example skipped">Then I see a receipt <span class="reason">No printer here</span></li>');
+        expect($text)->toContain('<li class="example pending">When I pay <span class="reason">Needs the &lt;payment&gt; gateway</span></li>')
+            ->and($text)->toContain('<li class="example skipped">Then I see a receipt <span class="reason">No printer here</span></li>');
     });
 
     it("opens groups containing failures and collapses passing ones", function() {
@@ -266,9 +266,9 @@ describe(Html::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toMatch('/<details class="group passed">\s*<summary>/');
-        expect($text)->toMatch('/<details class="group failed" open>\s*<summary>/');
-        expect($text)->toContain('1 example · 1 failed');
+        expect($text)->toMatch('/<details class="group passed">\s*<summary>/')
+            ->and($text)->toMatch('/<details class="group failed" open>\s*<summary>/')
+            ->and($text)->toContain('1 example · 1 failed');
     });
 
     it("shows tabs only when specs and stories are mixed", function() {
@@ -282,10 +282,10 @@ describe(Html::class, function() {
 
         $formatter->format(new SuiteResult([$spec, $story]));
         $mixed = $output->fetch();
-        expect($mixed)->toContain('role="tablist"');
-        expect($mixed)->toContain('Specs');
-        expect($mixed)->toContain('Stories');
-        expect($mixed)->toContain('My scenario');
+        expect($mixed)->toContain('role="tablist"')
+            ->and($mixed)->toContain('Specs')
+            ->and($mixed)->toContain('Stories')
+            ->and($mixed)->toContain('My scenario');
 
         $formatter->format(new SuiteResult([$spec]));
         $specsOnly = $output->fetch();
@@ -317,9 +317,9 @@ describe(Html::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('when &lt;nested&gt;');
-        expect($text)->toContain('handles &lt;input&gt; titles');
-        expect($text)->toContain('Expected &lt;b&gt; to be &quot;safe&quot;');
-        expect($text)->not()->toContain('<input>');
+        expect($text)->toContain('when &lt;nested&gt;')
+            ->and($text)->toContain('handles &lt;input&gt; titles')
+            ->and($text)->toContain('Expected &lt;b&gt; to be &quot;safe&quot;')
+            ->and($text)->not()->toContain('<input>');
     });
 });

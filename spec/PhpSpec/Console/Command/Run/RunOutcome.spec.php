@@ -12,14 +12,14 @@ describe(RunOutcome::class, function () {
 
         $outcome = new RunOutcome($candidates, $summary);
 
-        expect($outcome->candidates)->toBe($candidates);
-        expect($outcome->summary)->toBe($summary);
+        expect($outcome->candidates)->toBe($candidates)
+            ->and($outcome->summary)->toBe($summary);
     });
 
     it('reports empty candidates when there is nothing to generate', function () {
-        expect((new RunOutcome(null, null))->isEmptyCandidates())->toBe(true);
-        expect((new RunOutcome(new GenerationCandidates()))->isEmptyCandidates())->toBe(true);
-        expect((new RunOutcome(new GenerationCandidates(missingSpecClasses: ['App\\Calculator' => 'App\\Calculator'])))->isEmptyCandidates())->toBe(false);
+        expect((new RunOutcome(null, null))->isEmptyCandidates())->toBe(true)
+            ->and((new RunOutcome(new GenerationCandidates()))->isEmptyCandidates())->toBe(true)
+            ->and((new RunOutcome(new GenerationCandidates(missingSpecClasses: ['App\\Calculator' => 'App\\Calculator'])))->isEmptyCandidates())->toBe(false);
     });
 
 });

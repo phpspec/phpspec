@@ -19,9 +19,9 @@ describe(Notes::class, function () {
 
         $briefing = $this->notes->brief('what next?');
 
-        expect($briefing)->toContain('[Notes I left on the choices I just made]');
-        expect($briefing)->toContain('I declined "Do you want me to create class App\Todo for you?" and said: it should be a value object');
-        expect($briefing)->toEndWith("\n\nwhat next?");
+        expect($briefing)->toContain('[Notes I left on the choices I just made]')
+            ->and($briefing)->toContain('I declined "Do you want me to create class App\Todo for you?" and said: it should be a value object')
+            ->and($briefing)->toEndWith("\n\nwhat next?");
     });
 
     it('briefs an accepted answer as accepted', function () {
@@ -76,23 +76,23 @@ describe(Notes::class, function () {
         $this->notes->record('Create the class?', false, 'value object');
         $this->notes->record('Apply this change?', true, 'rename it');
 
-        expect($this->notes->take())->toBe('rename it');
-        expect($this->notes->brief('go on'))->toContain('value object');
-        expect($this->notes->brief('go on'))->toBe('go on');
+        expect($this->notes->take())->toBe('rename it')
+            ->and($this->notes->brief('go on'))->toContain('value object')
+            ->and($this->notes->brief('go on'))->toBe('go on');
     });
 
     it('claims a note only once', function () {
         $this->notes->record('Apply this change?', false, 'use a collection');
 
-        expect($this->notes->take())->toBe('use a collection');
-        expect($this->notes->take())->toBe('');
+        expect($this->notes->take())->toBe('use a collection')
+            ->and($this->notes->take())->toBe('');
     });
 
     it('ignores a note that is only whitespace', function () {
         $this->notes->record('Apply this change?', false, '   ');
 
-        expect($this->notes->take())->toBe('');
-        expect($this->notes->brief('go on'))->toBe('go on');
+        expect($this->notes->take())->toBe('')
+            ->and($this->notes->brief('go on'))->toBe('go on');
     });
 
     it('briefs what the session opened with, once, ahead of the notes and the instruction', function () {
@@ -100,7 +100,7 @@ describe(Notes::class, function () {
         $notes->opened(['  <fg=red>We\'re red</> on <options=bold>App\\Calculator</>: adds numbers', '  <fg=gray>Want to start there?</>']);
         $notes->record('Run the specs?', false, 'not yet');
 
-        expect($notes->brief('yes'))->toBe("[You opened our session by saying]\nWe're red on App\\Calculator: adds numbers\nWant to start there?\n\n[Notes I left on the choices I just made]\n- I declined \"Run the specs?\" and said: not yet\n\nyes");
-        expect($notes->brief('and then'))->toBe('and then');
+        expect($notes->brief('yes'))->toBe("[You opened our session by saying]\nWe're red on App\\Calculator: adds numbers\nWant to start there?\n\n[Notes I left on the choices I just made]\n- I declined \"Run the specs?\" and said: not yet\n\nyes")
+            ->and($notes->brief('and then'))->toBe('and then');
     });
 });

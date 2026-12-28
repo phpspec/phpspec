@@ -5,10 +5,10 @@ use PhpSpec\Report\Formatter\Agent\ValueExporter;
 describe(ValueExporter::class, function () {
 
     it('passes scalars and null through unchanged', function () {
-        expect(ValueExporter::export(42))->toBe(42);
-        expect(ValueExporter::export(3.5))->toBe(3.5);
-        expect(ValueExporter::export(true))->toBe(true);
-        expect(ValueExporter::export(null))->toBe(null);
+        expect(ValueExporter::export(42))->toBe(42)
+            ->and(ValueExporter::export(3.5))->toBe(3.5)
+            ->and(ValueExporter::export(true))->toBe(true)
+            ->and(ValueExporter::export(null))->toBe(null);
     });
 
     it('passes a short string through unchanged', function () {
@@ -18,9 +18,9 @@ describe(ValueExporter::class, function () {
     it('truncates a string longer than 200 characters and says so', function () {
         $out = ValueExporter::export(str_repeat('x', 250));
 
-        expect($out['truncated'])->toBe(true);
-        expect($out['length'])->toBe(250);
-        expect(strlen($out['value']))->toBe(200);
+        expect($out['truncated'])->toBe(true)
+            ->and($out['length'])->toBe(250)
+            ->and(strlen($out['value']))->toBe(200);
     });
 
     it('names an object without dumping its graph', function () {
@@ -30,18 +30,18 @@ describe(ValueExporter::class, function () {
     it('exports a small array recursively, naming nested objects', function () {
         $out = ValueExporter::export([1, 'two', new \stdClass()]);
 
-        expect($out[0])->toBe(1);
-        expect($out[1])->toBe('two');
-        expect($out[2])->toBe('stdClass');
+        expect($out[0])->toBe(1)
+            ->and($out[1])->toBe('two')
+            ->and($out[2])->toBe('stdClass');
     });
 
     it('truncates an array with more than 10 elements and says so', function () {
         $out = ValueExporter::export(range(1, 25));
 
-        expect($out['truncated'])->toBe(true);
-        expect($out['length'])->toBe(25);
-        expect(count($out['value']))->toBe(10);
-        expect($out['value'][0])->toBe(1);
+        expect($out['truncated'])->toBe(true)
+            ->and($out['length'])->toBe(25)
+            ->and(count($out['value']))->toBe(10)
+            ->and($out['value'][0])->toBe(1);
     });
 
     it('preserves associative array keys', function () {
@@ -63,10 +63,10 @@ describe(ValueExporter::class, function () {
     });
 
     it('names a float JSON cannot hold, at any depth', function () {
-        expect(ValueExporter::export(INF))->toBe('INF');
-        expect(ValueExporter::export(-INF))->toBe('-INF');
-        expect(ValueExporter::export(NAN))->toBe('NAN');
-        expect(ValueExporter::export(['value' => INF]))->toBe(['value' => 'INF']);
+        expect(ValueExporter::export(INF))->toBe('INF')
+            ->and(ValueExporter::export(-INF))->toBe('-INF')
+            ->and(ValueExporter::export(NAN))->toBe('NAN')
+            ->and(ValueExporter::export(['value' => INF]))->toBe(['value' => 'INF']);
     });
 
     it('names a resource by its type rather than failing to encode it', function () {

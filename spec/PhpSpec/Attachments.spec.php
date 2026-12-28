@@ -40,8 +40,8 @@ describe(Attachments::class, function () {
 
         $attachments->add('screenshot', 'during the teardown');
 
-        expect($attachments->read())->toBe(['screenshot' => 'during the teardown']);
-        expect($attachments->isEmpty())->toBeTrue();
+        expect($attachments->read())->toBe(['screenshot' => 'during the teardown'])
+            ->and($attachments->isEmpty())->toBeTrue();
     });
 
     it('keeps the latest under a name, so a helper offering it every poll leaves one', function () {
@@ -65,9 +65,9 @@ describe(Attachments::class, function () {
         $unit = $setup->handedDown();
         $unit->add('port', '7070');
 
-        expect($reads)->toBe(0);
-        expect($unit->read())->toBe(['log' => 'booted', 'port' => '7070']);
-        expect($setup->read())->toBe(['log' => 'booted', 'port' => '8080']);
+        expect($reads)->toBe(0)
+            ->and($unit->read())->toBe(['log' => 'booted', 'port' => '7070'])
+            ->and($setup->read())->toBe(['log' => 'booted', 'port' => '8080']);
     });
 
     it('says a closure could not be read rather than showing an empty block', function () {

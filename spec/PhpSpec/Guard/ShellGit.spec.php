@@ -39,8 +39,8 @@ describe(ShellGit::class, function () {
     it('answers from the repository it works in', function () {
         $shell = new ShellGit($this->dir);
 
-        expect($shell->isRepository())->toBeTrue();
-        expect($shell->head())->toMatch('/^[0-9a-f]{40}$/');
+        expect($shell->isRepository())->toBeTrue()
+            ->and($shell->head())->toMatch('/^[0-9a-f]{40}$/');
     });
 
     it('gives the new lines since a commit, and the files it does not track, as they are named on disk', function () {
@@ -49,8 +49,8 @@ describe(ShellGit::class, function () {
         file_put_contents($this->dir . '/src/Café.php', "<?php\n\nreturn 2;\n");
         file_put_contents($this->dir . '/src/Thé.php', "<?php\n");
 
-        expect($shell->diff($head, ['src']))->toContain("+++ b/src/Café.php\n@@ -3 +3 @@\n-return 1;\n+return 2;");
-        expect($shell->untracked(['src']))->toBe(['src/Thé.php']);
+        expect($shell->diff($head, ['src']))->toContain("+++ b/src/Café.php\n@@ -3 +3 @@\n-return 1;\n+return 2;")
+            ->and($shell->untracked(['src']))->toBe(['src/Thé.php']);
     });
 
     it('has no head in a repository with no commit yet', function () use ($git, $remove) {
@@ -72,10 +72,10 @@ describe(ShellGit::class, function () {
         try {
             $shell = new ShellGit($outside);
 
-            expect($shell->isRepository())->toBeFalse();
-            expect($shell->head())->toBeNull();
-            expect($shell->diff('HEAD', ['src']))->toBe('');
-            expect($shell->untracked(['src']))->toBe([]);
+            expect($shell->isRepository())->toBeFalse()
+                ->and($shell->head())->toBeNull()
+                ->and($shell->diff('HEAD', ['src']))->toBe('')
+                ->and($shell->untracked(['src']))->toBe([]);
         } finally {
             rmdir($outside);
         }

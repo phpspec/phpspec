@@ -12,24 +12,24 @@ describe('PSR-7 response matchers', function () {
     context('with Browser Response (always works)', function () {
         it('toBeOk works', function () {
             $response = new Response(200, json_encode(['ok' => true]), ['Content-Type' => 'application/json']);
-            expect($response)->toBeOk();
-            expect($response)->toHaveStatus(200);
-            expect($response)->toHavePath('ok', true);
+            expect($response)->toBeOk()
+                ->and($response)->toHaveStatus(200)
+                ->and($response)->toHavePath('ok', true);
         });
     });
 
     context('extractResponseData covers PSR-7 branch', function () {
         it('matchers reject non-response objects', function () {
             $obj = new \stdClass();
-            expect($obj)->not()->toBeOk();
-            expect($obj)->not()->toBeBad();
-            expect($obj)->not()->toHaveStatus(200);
-            expect($obj)->not()->toHavePath('any', 'value');
+            expect($obj)->not()->toBeOk()
+                ->and($obj)->not()->toBeBad()
+                ->and($obj)->not()->toHaveStatus(200)
+                ->and($obj)->not()->toHavePath('any', 'value');
         });
 
         it('matchers reject scalars', function () {
-            expect(42)->not()->toBeOk();
-            expect('hello')->not()->toHaveStatus(200);
+            expect(42)->not()->toBeOk()
+                ->and('hello')->not()->toHaveStatus(200);
         });
     });
 

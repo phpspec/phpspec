@@ -7,8 +7,8 @@ describe(TitleFilter::class, function () {
     it('matches a title by case-insensitive substring', function () {
         $filter = new TitleFilter('WANTED');
 
-        expect($filter->matches('does the wanted thing'))->toBeTrue();
-        expect($filter->matches('does another thing'))->toBeFalse();
+        expect($filter->matches('does the wanted thing'))->toBeTrue()
+            ->and($filter->matches('does another thing'))->toBeFalse();
     });
 
     it('ignores a leading "it" on the filter text', function () {
@@ -32,8 +32,8 @@ describe(TitleFilter::class, function () {
         $filter->enterContext('Basket');
         $filter->enterContext('when empty');
 
-        expect($filter->matches('starts out at zero'))->toBeTrue();
-        expect($filter->matches('refuses a coupon'))->toBeFalse();
+        expect($filter->matches('starts out at zero'))->toBeTrue()
+            ->and($filter->matches('refuses a coupon'))->toBeFalse();
 
         $filter->leaveContext();
         expect($filter->matches('starts out at zero'))->toBeFalse();
@@ -45,14 +45,14 @@ describe(TitleFilter::class, function () {
         expect($filter->matches('starts out at zero'))->toBeFalse();
 
         $filter->enterContext('when empty');
-        expect($filter->matches('starts out at zero'))->toBeTrue();
-        expect($filter->matches('refuses a coupon'))->toBeTrue();
+        expect($filter->matches('starts out at zero'))->toBeTrue()
+            ->and($filter->matches('refuses a coupon'))->toBeTrue();
     });
 
     it('matches paths by case-insensitive substring', function () {
         $filter = new TitleFilter('greeting');
 
-        expect($filter->matchesPath('features/Greeting.feature'))->toBeTrue();
-        expect($filter->matchesPath('features/other.feature'))->toBeFalse();
+        expect($filter->matchesPath('features/Greeting.feature'))->toBeTrue()
+            ->and($filter->matchesPath('features/other.feature'))->toBeFalse();
     });
 });

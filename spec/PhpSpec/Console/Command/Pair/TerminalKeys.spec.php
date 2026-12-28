@@ -19,25 +19,25 @@ describe(TerminalKeys::class, function () {
     it('reads a character, a multibyte one whole', function () {
         fwrite($this->typed, 'aé');
 
-        expect($this->keys->next())->toBe('a');
-        expect($this->keys->next())->toBe('é');
+        expect($this->keys->next())->toBe('a')
+            ->and($this->keys->next())->toBe('é');
     });
 
     it('reads an escape sequence whole, parameters and all', function () {
         fwrite($this->typed, "\033[3~\033[1;3D\033[13;2u\033[A");
 
-        expect($this->keys->next())->toBe("\033[3~");
-        expect($this->keys->next())->toBe("\033[1;3D");
-        expect($this->keys->next())->toBe("\033[13;2u");
-        expect($this->keys->next())->toBe("\033[A");
+        expect($this->keys->next())->toBe("\033[3~")
+            ->and($this->keys->next())->toBe("\033[1;3D")
+            ->and($this->keys->next())->toBe("\033[13;2u")
+            ->and($this->keys->next())->toBe("\033[A");
     });
 
     it('reads Esc and the key after it as one, as Meta sends them', function () {
         fwrite($this->typed, "\033b\033\r\033OH");
 
-        expect($this->keys->next())->toBe("\033b");
-        expect($this->keys->next())->toBe("\033\r");
-        expect($this->keys->next())->toBe("\033OH");
+        expect($this->keys->next())->toBe("\033b")
+            ->and($this->keys->next())->toBe("\033\r")
+            ->and($this->keys->next())->toBe("\033OH");
     });
 
     it('reads Esc alone when nothing follows it', function () {
@@ -49,8 +49,8 @@ describe(TerminalKeys::class, function () {
     it('reads a paste whole, line breaks and all', function () {
         fwrite($this->typed, "\033[200~one\ntwo\033[201~x");
 
-        expect($this->keys->next())->toBe("\033[200~one\ntwo\033[201~");
-        expect($this->keys->next())->toBe('x');
+        expect($this->keys->next())->toBe("\033[200~one\ntwo\033[201~")
+            ->and($this->keys->next())->toBe('x');
     });
 
     it('reads the end of input as Ctrl-D', function () {

@@ -20,9 +20,9 @@ describe(SituationReport::class, function () {
         );
         $report = SituationReport::fromOutcome(new RunOutcome(null, $summary))->render();
 
-        expect($report)->toContain('SUITE: red — 2 examples: 1 passed, 1 failed, 0 errored, 0 pending');
-        expect($report)->toContain('FAILING:');
-        expect($report)->toContain('App\\Calculator › adds numbers — Expected 5 but got 3');
+        expect($report)->toContain('SUITE: red — 2 examples: 1 passed, 1 failed, 0 errored, 0 pending')
+            ->and($report)->toContain('FAILING:')
+            ->and($report)->toContain('App\\Calculator › adds numbers — Expected 5 but got 3');
     });
 
     it('lists pending examples without a dangling error separator', function () {
@@ -34,17 +34,17 @@ describe(SituationReport::class, function () {
         );
         $report = SituationReport::fromOutcome(new RunOutcome(null, $summary))->render();
 
-        expect($report)->toContain('PENDING:');
-        expect($report)->toContain('App\\Basket › applies a discount code');
-        expect($report)->not()->toContain('applies a discount code —');
+        expect($report)->toContain('PENDING:')
+            ->and($report)->toContain('App\\Basket › applies a discount code')
+            ->and($report)->not()->toContain('applies a discount code —');
     });
 
     it('reports a clean slate when there are no examples yet', function () {
         $summary = new SuiteSummary('green');
         $report = SituationReport::fromOutcome(new RunOutcome(null, $summary))->render();
 
-        expect($report)->toContain('SUITE: green — no examples yet.');
-        expect($report)->not()->toContain('FAILING:');
+        expect($report)->toContain('SUITE: green — no examples yet.')
+            ->and($report)->not()->toContain('FAILING:');
     });
 
     it('adds a FEATURES line with tallies and names each non-green feature', function () {
@@ -61,9 +61,9 @@ describe(SituationReport::class, function () {
         );
         $report = SituationReport::fromSummary($summary)->render();
 
-        expect($report)->toContain('FEATURES: 2 features, 3 scenarios, 9 steps');
-        expect($report)->toContain('adding.feature');
-        expect($report)->toContain('subtracting.feature');
+        expect($report)->toContain('FEATURES: 2 features, 3 scenarios, 9 steps')
+            ->and($report)->toContain('adding.feature')
+            ->and($report)->toContain('subtracting.feature');
     });
 
     it('omits the FEATURES line for a spec-only suite', function () {

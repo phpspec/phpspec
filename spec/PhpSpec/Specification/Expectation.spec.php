@@ -76,9 +76,9 @@ describe(Expectation::class, function() {
             $generator = (function () use (&$read) { $read[] = 1; yield 1; })();
             $refusal = "toBeEmpty() cannot tell whether \"%s\" holds anything without advancing it: it takes a string, an array, a Countable or null.";
 
-            expect(fn() => expect(new \EmptyIterator())->toBeEmpty())->toThrow(\InvalidArgumentException::class, sprintf($refusal, "EmptyIterator"));
-            expect(fn() => expect($generator)->not()->toBeEmpty())->toThrow(\InvalidArgumentException::class, sprintf($refusal, "Generator"));
-            expect($read)->toBe([]);
+            expect(fn() => expect(new \EmptyIterator())->toBeEmpty())->toThrow(\InvalidArgumentException::class, sprintf($refusal, "EmptyIterator"))
+                ->and(fn() => expect($generator)->not()->toBeEmpty())->toThrow(\InvalidArgumentException::class, sprintf($refusal, "Generator"))
+                ->and($read)->toBe([]);
         });
     });
 
@@ -137,13 +137,13 @@ describe(Expectation::class, function() {
         });
 
         it("passes toThrow given the exception it expects, which stands for its class and message", function() {
-            expect(fn() => throw new \RuntimeException("boom"))->toThrow(new \RuntimeException("boom"));
-            expect(fn() => throw new \UnexpectedValueException("boom"))->toThrow(new \RuntimeException("boom"));
+            expect(fn() => throw new \RuntimeException("boom"))->toThrow(new \RuntimeException("boom"))
+                ->and(fn() => throw new \UnexpectedValueException("boom"))->toThrow(new \RuntimeException("boom"));
         });
 
         it("does not match an exception given when the one thrown differs in class or message", function() {
-            expect(fn() => throw new \RuntimeException("actual msg"))->not()->toThrow(new \RuntimeException("expected msg"));
-            expect(fn() => throw new \LogicException("boom"))->not()->toThrow(new \RuntimeException("boom"));
+            expect(fn() => throw new \RuntimeException("actual msg"))->not()->toThrow(new \RuntimeException("expected msg"))
+                ->and(fn() => throw new \LogicException("boom"))->not()->toThrow(new \RuntimeException("boom"));
         });
 
         it("refuses an exception given together with a message, which would say the message twice", function() {
@@ -185,11 +185,11 @@ describe(Expectation::class, function() {
             };
             $account->{'note'} = 'added';
 
-            expect($account)->toHaveProperty('owner');
-            expect($account)->toHaveProperty('total');
-            expect($account)->toHaveProperty('note');
-            expect($account)->not()->toHaveProperty('branch');
-            expect($account)->not()->toHaveProperty('pin');
+            expect($account)->toHaveProperty('owner')
+                ->and($account)->toHaveProperty('total')
+                ->and($account)->toHaveProperty('note')
+                ->and($account)->not()->toHaveProperty('branch')
+                ->and($account)->not()->toHaveProperty('pin');
         });
     });
 
@@ -300,10 +300,10 @@ describe(Expectation::class, function() {
                 public function __call(string $name, array $arguments): mixed { return null; }
             };
 
-            expect($till)->toRespondTo('total');
-            expect($till)->not()->toRespondTo('audit');
-            expect($till)->not()->toRespondTo('drawer');
-            expect($proxy)->toRespondTo('anything');
+            expect($till)->toRespondTo('total')
+                ->and($till)->not()->toRespondTo('audit')
+                ->and($till)->not()->toRespondTo('drawer')
+                ->and($proxy)->toRespondTo('anything');
         });
     });
 
@@ -378,17 +378,17 @@ describe(Expectation::class, function() {
         it("judges each expectation about its own subject", function() use ($resultsOf) {
             $results = $resultsOf(fn() => (new Expectation(1, __FILE__, __LINE__))->toBe(1)->and("two")->toBe("three"));
 
-            expect($results)->toHaveCount(2);
-            expect($results[0]->isFailure())->toBeFalse()
-                ->and($results[1]->isFailure())->toBeTrue()
-                ->and($results[1]->getMessage())->toBe('Expected "two" to be "three"');
+            expect($results)->toHaveCount(2)
+                ->and($results[0]->isFailure())->toBeFalse()
+                    ->and($results[1]->isFailure())->toBeTrue()
+                    ->and($results[1]->getMessage())->toBe('Expected "two" to be "three"');
         });
 
         it("starts the next expectation afresh, a negation ending with the one it was written in", function() use ($resultsOf) {
             $results = $resultsOf(fn() => (new Expectation(1, __FILE__, __LINE__))->not()->toBe(2)->and(3)->toBe(4));
 
-            expect($results[0]->isFailure())->toBeFalse();
-            expect($results[1]->getMessage())->toBe('Expected 3 to be 4');
+            expect($results[0]->isFailure())->toBeFalse()
+                ->and($results[1]->getMessage())->toBe('Expected 3 to be 4');
         });
 
         it("reports the joined expectation where and() is written", function() use ($resultsOf) {
@@ -396,8 +396,8 @@ describe(Expectation::class, function() {
             $results = $resultsOf(fn() => (new Expectation(1, 'elsewhere.php', 7))->toBe(1)
                 ->and(2)->toBe(3));
 
-            expect($results[1]->getFile())->toBe(__FILE__);
-            expect($results[1]->getLine())->toBe($line);
+            expect($results[1]->getFile())->toBe(__FILE__)
+                ->and($results[1]->getLine())->toBe($line);
         });
 
         it("takes a doubled call as expect() does, to stub it or verify it", function() {
@@ -406,8 +406,8 @@ describe(Expectation::class, function() {
             $joined = (new Expectation(1, __FILE__, __LINE__))->and($counter->count());
             $joined->toReturn(3);
 
-            expect($joined)->toBeAnInstanceOf(\PhpSpec\Mock\Expectation::class);
-            expect(count($counter))->toBe(3);
+            expect($joined)->toBeAnInstanceOf(\PhpSpec\Mock\Expectation::class)
+                ->and(count($counter))->toBe(3);
         });
     });
 
@@ -422,8 +422,8 @@ describe(Expectation::class, function() {
             $expectation = Expectation::about($counter->count(), __FILE__, __LINE__);
             $expectation->toReturn(2);
 
-            expect($expectation)->toBeAnInstanceOf(\PhpSpec\Mock\Expectation::class);
-            expect(count($counter))->toBe(2);
+            expect($expectation)->toBeAnInstanceOf(\PhpSpec\Mock\Expectation::class)
+                ->and(count($counter))->toBe(2);
         });
     });
 
@@ -453,11 +453,11 @@ describe(Expectation::class, function() {
                 \PhpSpec\EventDispatcher\DispatcherRegistry::set($original);
             }
 
-            expect($captured)->toHaveCount(1);
-            expect($captured[0]->getMatcher())->toBe("toContain");
-            expect($captured[0]->getExpected())->toBe("the haystack");
-            expect($captured[0]->getActual())->toBe("missing needle");
-            expect($captured[0]->isTargetImplied())->toBeFalse();
+            expect($captured)->toHaveCount(1)
+                ->and($captured[0]->getMatcher())->toBe("toContain")
+                ->and($captured[0]->getExpected())->toBe("the haystack")
+                ->and($captured[0]->getActual())->toBe("missing needle")
+                ->and($captured[0]->isTargetImplied())->toBeFalse();
         });
 
         // A matcher that names its target only in prose still states it as a
@@ -466,17 +466,17 @@ describe(Expectation::class, function() {
         $failureOf = static fn(Closure $expectation): \PhpSpec\Result\MatchResult => $resultsOf($expectation)[0];
 
         it("negates the verb of a message alone, whatever else in it reads 'to'", function() use ($failureOf) {
-            expect($failureOf(fn() => (new Expectation(5, __FILE__, __LINE__))->not()->toBeGreaterThanOrEqualTo(3))->getMessage())->toBe('Expected 5 not to be greater than or equal to 3');
-            expect($failureOf(fn() => (new Expectation(1.0, __FILE__, __LINE__))->not()->toBeCloseTo(1.0))->getMessage())->toStartWith('Expected 1.0 not to be close to 1.0');
-            expect($failureOf(fn() => (new Expectation(new ArrayObject(), __FILE__, __LINE__))->not()->toRespondTo('count'))->getMessage())->toBe('Expected ArrayObject not to respond to "count"');
+            expect($failureOf(fn() => (new Expectation(5, __FILE__, __LINE__))->not()->toBeGreaterThanOrEqualTo(3))->getMessage())->toBe('Expected 5 not to be greater than or equal to 3')
+                ->and($failureOf(fn() => (new Expectation(1.0, __FILE__, __LINE__))->not()->toBeCloseTo(1.0))->getMessage())->toStartWith('Expected 1.0 not to be close to 1.0')
+                ->and($failureOf(fn() => (new Expectation(new ArrayObject(), __FILE__, __LINE__))->not()->toRespondTo('count'))->getMessage())->toBe('Expected ArrayObject not to respond to "count"');
         });
 
         it("states the target a matcher only names in prose", function() use ($failureOf) {
             $failure = $failureOf(fn() => (new Expectation(false, __FILE__, __LINE__))->toBeTrue());
 
-            expect($failure->getActual())->toBeTrue();
-            expect($failure->getExpected())->toBeFalse();
-            expect($failure->isTargetImplied())->toBeTrue();
+            expect($failure->getActual())->toBeTrue()
+                ->and($failure->getExpected())->toBeFalse()
+                ->and($failure->isTargetImplied())->toBeTrue();
         });
 
         // A callable is not the interesting half of a throw expectation: what it
@@ -516,20 +516,20 @@ describe(Expectation::class, function() {
         it("says a predicate had no target rather than reporting a null one", function() use ($failureOf) {
             $failure = $failureOf(fn() => (new Expectation(3, __FILE__, __LINE__))->toSatisfy(fn($n) => $n > 10));
 
-            expect($failure->getActual())->toBe('N/A');
-            expect($failure->getExpected())->toBe(3);
-            expect($failure->isTargetImplied())->toBeTrue();
+            expect($failure->getActual())->toBe('N/A')
+                ->and($failure->getExpected())->toBe(3)
+                ->and($failure->isTargetImplied())->toBeTrue();
         });
 
         it("wants the empty form of whatever it was given", function() use ($failureOf) {
             $of = fn(mixed $subject) => $failureOf(fn() => (new Expectation($subject, __FILE__, __LINE__))->toBeEmpty())->getActual();
 
-            expect($of([1, 2]))->toBe([]);
-            expect($of("stuff"))->toBe("");
-            expect($of(3434))->toBe(0);
-            expect($of(new \stdClass()))->toBeNull();
-            expect($of(new \ArrayObject([1])))->toBe([]);
-            expect($of(true))->toBe(false);
+            expect($of([1, 2]))->toBe([])
+                ->and($of("stuff"))->toBe("")
+                ->and($of(3434))->toBe(0)
+                ->and($of(new \stdClass()))->toBeNull()
+                ->and($of(new \ArrayObject([1])))->toBe([])
+                ->and($of(true))->toBe(false);
         });
     });
 
@@ -549,22 +549,22 @@ describe(Expectation::class, function() {
             $blob = "\n  Analysing project...\n\n  Refactor App\\TodoList\n\n  Would you like me to refactor that? [Y/n] ";
             $result = Expectation::formatMessage('Expected %s to contain %s', $blob, 'run it now');
 
-            expect($result)->toContain('to contain "run it now"');
-            expect($result)->not()->toContain('Refactor App\\TodoList');
-            expect($result)->toContain('…');
+            expect($result)->toContain('to contain "run it now"')
+                ->and($result)->not()->toContain('Refactor App\\TodoList')
+                ->and($result)->toContain('…');
         });
 
         it("clips an overlong single-line string in the headline", function() {
             $long = str_repeat('a', 200);
             $result = Expectation::formatMessage('Expected %s', $long);
 
-            expect(strlen($result))->toBeLessThan(100);
-            expect($result)->toContain('…');
+            expect(strlen($result))->toBeLessThan(100)
+                ->and($result)->toContain('…');
         });
 
         it("formats booleans as true/false", function() {
-            expect(Expectation::formatMessage("Got %s", true))->toBe("Got true");
-            expect(Expectation::formatMessage("Got %s", false))->toBe("Got false");
+            expect(Expectation::formatMessage("Got %s", true))->toBe("Got true")
+                ->and(Expectation::formatMessage("Got %s", false))->toBe("Got false");
         });
 
         it("formats arrays with brackets", function() {

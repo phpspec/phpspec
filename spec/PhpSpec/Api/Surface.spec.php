@@ -8,18 +8,18 @@ describe(Surface::class, function () {
         $mocks = (new Surface())->toArray()['mocks'];
         $names = fn(string $key): array => array_column($mocks[$key], 'name');
 
-        expect($names('functions'))->toBe(['mock', 'dummy', 'allow']);
-        expect($names('stubs'))->toBe(['toReturn', 'andReturn', 'toReturnUsing', 'toThrow', 'ignoreOthers']);
-        expect($names('counts'))->toBe(['once', 'twice', 'exactly', 'atLeast', 'atMost', 'times']);
-        expect($names('expectations'))->toBe(['toReturn', 'andReturn', 'toThrow', 'toBeCalled', 'toHaveBeenCalled']);
+        expect($names('functions'))->toBe(['mock', 'dummy', 'allow'])
+            ->and($names('stubs'))->toBe(['toReturn', 'andReturn', 'toReturnUsing', 'toThrow', 'ignoreOthers'])
+            ->and($names('counts'))->toBe(['once', 'twice', 'exactly', 'atLeast', 'atMost', 'times'])
+            ->and($names('expectations'))->toBe(['toReturn', 'andReturn', 'toThrow', 'toBeCalled', 'toHaveBeenCalled']);
     });
 
     it('tells how one expectation is negated and how another is joined to it', function () {
         $surface = (new Surface())->toArray();
 
-        expect($surface['negation']['signature'])->toBe('not(): static');
-        expect($surface['conjunction']['signature'])->toBe('and(mixed $subject): PhpSpec\Specification\Expectation');
-        expect(array_column($surface['matchers'], 'name'))->not()->toContain('and');
+        expect($surface['negation']['signature'])->toBe('not(): static')
+            ->and($surface['conjunction']['signature'])->toBe('and(mixed $subject): PhpSpec\Specification\Expectation')
+            ->and(array_column($surface['matchers'], 'name'))->not()->toContain('and');
     });
 
     it('names a method that returns self by its class, as every PHP version then reads it alike', function () {
@@ -31,8 +31,8 @@ describe(Surface::class, function () {
     it('names the docs by files that exist where PhpSpec is installed', function () {
         $docs = (new Surface())->toArray()['docs'];
 
-        expect($docs)->toHaveKey('matchers');
-        expect($docs['matchers'])->toBe(realpath(__DIR__ . '/../../../docs/matchers.md'));
+        expect($docs)->toHaveKey('matchers')
+            ->and($docs['matchers'])->toBe(realpath(__DIR__ . '/../../../docs/matchers.md'));
         foreach ($docs as $path) {
             expect(is_file($path))->toBeTrue();
         }

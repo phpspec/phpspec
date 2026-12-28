@@ -27,9 +27,9 @@ describe(PcovDriver::class, function () {
             CoverageData::countLines([1 => 1, 2 => -2]);
             $data = $driver->stop();
 
-            expect($data)->toHaveKey($probe);
-            expect($data[$probe])->toContain(1);
-            expect($data[$probe])->toContain(-1);
+            expect($data)->toHaveKey($probe)
+                ->and($data[$probe])->toContain(1)
+                ->and($data[$probe])->toContain(-1);
             $values = array_values(array_unique(array_merge(...array_values($data))));
             sort($values);
             expect($values)->toBe([-1, 1]);

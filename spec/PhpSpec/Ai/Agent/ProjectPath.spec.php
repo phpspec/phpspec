@@ -20,8 +20,8 @@ describe(ProjectPath::class, function () {
     });
 
     it('passes null through for optional scans', function () {
-        expect(ProjectPath::relativeOrNull(null))->toBeNull();
-        expect(ProjectPath::relativeOrNull(getcwd() . '/src/X.php'))->toBe('src/X.php');
+        expect(ProjectPath::relativeOrNull(null))->toBeNull()
+            ->and(ProjectPath::relativeOrNull(getcwd() . '/src/X.php'))->toBe('src/X.php');
     });
 
     it('rebuilds the absolute path for a relative one', function () {
@@ -29,9 +29,9 @@ describe(ProjectPath::class, function () {
     });
 
     it('normalises separators and strips a leading dot-slash', function () {
-        expect(ProjectPath::normalize('features\\completing_a_task.feature'))->toBe('features/completing_a_task.feature');
-        expect(ProjectPath::normalize('./features/adding.feature'))->toBe('features/adding.feature');
-        expect(ProjectPath::normalize('spec/App/Calc.spec.php'))->toBe('spec/App/Calc.spec.php');
+        expect(ProjectPath::normalize('features\\completing_a_task.feature'))->toBe('features/completing_a_task.feature')
+            ->and(ProjectPath::normalize('./features/adding.feature'))->toBe('features/adding.feature')
+            ->and(ProjectPath::normalize('spec/App/Calc.spec.php'))->toBe('spec/App/Calc.spec.php');
     });
 
     it('finds the path-like tokens named in a piece of text, once each', function () {

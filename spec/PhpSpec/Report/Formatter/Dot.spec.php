@@ -26,10 +26,10 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain(".");
-        expect($text)->toContain("1 spec");
-        expect($text)->toContain("1 example");
-        expect($text)->toContain("1 passed");
+        expect($text)->toContain(".")
+            ->and($text)->toContain("1 spec")
+            ->and($text)->toContain("1 example")
+            ->and($text)->toContain("1 passed");
     });
 
     it("formats failing results with F", function() {
@@ -43,9 +43,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("F");
-        expect($text)->toContain("1 failed");
-        expect($text)->toContain("Expected a to be b");
+        expect($text)->toContain("F")
+            ->and($text)->toContain("1 failed")
+            ->and($text)->toContain("Expected a to be b");
     });
 
     it("formats error results with E", function() {
@@ -59,9 +59,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("E");
-        expect($text)->toContain("1 errored");
-        expect($text)->toContain("boom");
+        expect($text)->toContain("E")
+            ->and($text)->toContain("1 errored")
+            ->and($text)->toContain("boom");
     });
 
     it("counts outcomes in the vocabulary the pretty formatter uses, spec count included beside features", function() {
@@ -91,8 +91,8 @@ describe(Dot::class, function() {
         }
 
         $text = $output->fetch();
-        expect($text)->toContain(str_repeat('.', 30) . ' ');
-        expect($text)->not()->toContain(str_repeat('.', 31));
+        expect($text)->toContain(str_repeat('.', 30) . ' ')
+            ->and($text)->not()->toContain(str_repeat('.', 31));
     });
 
     it("formats pending results with P", function() {
@@ -105,8 +105,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("P");
-        expect($text)->toContain("1 pending");
+        expect($text)->toContain("P")
+            ->and($text)->toContain("1 pending");
     });
 
     it("lists the pending and skipped examples with the reasons they gave, since a letter names none", function() {
@@ -118,8 +118,8 @@ describe(Dot::class, function() {
         $formatter->format(new SuiteResult([new SpecificationResult("MySpec", [$pending, $skipped])]));
 
         $text = str_replace("\r\n", "\n", $output->fetch());
-        expect($text)->toContain("Pending:\n\n  • fetches the rates\n    Needs the rates API\n");
-        expect($text)->toContain("Skipped:\n\n  • posts the order\n    No network here\n");
+        expect($text)->toContain("Pending:\n\n  • fetches the rates\n    Needs the rates API\n")
+            ->and($text)->toContain("Skipped:\n\n  • posts the order\n    No network here\n");
     });
 
     it("formats results with nested contexts", function() {
@@ -151,8 +151,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("test warning");
-        expect($text)->toContain("1 warning");
+        expect($text)->toContain("test warning")
+            ->and($text)->toContain("1 warning");
     });
 
     it("breaks into equal-length lines with right-aligned subtotals", function() {
@@ -183,9 +183,9 @@ describe(Dot::class, function() {
             expect(substr_count($dotLines[$i], '.'))->toBe($firstCount);
         }
         // Last partial line is padded to same total length (number aligns)
-        expect(strlen($dotLines[count($dotLines) - 1]))->toBe(strlen($dotLines[0]));
-        // Final subtotal shows total
-        expect($text)->toContain('1000');
+        expect(strlen($dotLines[count($dotLines) - 1]))->toBe(strlen($dotLines[0]))
+            // Final subtotal shows total
+            ->and($text)->toContain('1000');
     });
 
     it("prints subtotal on last partial line", function() {
@@ -220,9 +220,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Deprecations:");
-        expect($text)->toContain("Function foo() is deprecated");
-        expect($text)->toContain("1 deprecation");
+        expect($text)->toContain("Deprecations:")
+            ->and($text)->toContain("Function foo() is deprecated")
+            ->and($text)->toContain("1 deprecation");
     });
 
     it("formats results with notices", function() {
@@ -239,9 +239,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Notices:");
-        expect($text)->toContain('Undefined variable $x');
-        expect($text)->toContain("1 notice");
+        expect($text)->toContain("Notices:")
+            ->and($text)->toContain('Undefined variable $x')
+            ->and($text)->toContain("1 notice");
     });
 
     it("formats deprecations nested in contexts", function() {
@@ -269,9 +269,9 @@ describe(Dot::class, function() {
         (new Dot($output))->format(new SuiteResult([new SpecificationResult("MySpec", [$risky])]));
 
         $text = str_replace("\r\n", "\n", $output->fetch());
-        expect($text)->toContain("R");
-        expect($text)->toContain("1 risky");
-        expect($text)->toContain("Risky:\n\n  • calls the code\n    no expectation\n");
+        expect($text)->toContain("R")
+            ->and($text)->toContain("1 risky")
+            ->and($text)->toContain("Risky:\n\n  • calls the code\n    no expectation\n");
     });
 
     it("formats skipped results with S", function() {
@@ -284,8 +284,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("S");
-        expect($text)->toContain("1 skipped");
+        expect($text)->toContain("S")
+            ->and($text)->toContain("1 skipped");
     });
 
     it("formats step results", function() {
@@ -301,11 +301,11 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain(".PS");
-        expect($text)->not()->toContain("*");
-        expect($text)->toContain("1 feature");
-        expect($text)->toContain("1 scenario");
-        expect($text)->toContain("3 steps");
+        expect($text)->toContain(".PS")
+            ->and($text)->not()->toContain("*")
+            ->and($text)->toContain("1 feature")
+            ->and($text)->toContain("1 scenario")
+            ->and($text)->toContain("3 steps");
     });
 
     it("formats failed step result with F", function() {
@@ -320,9 +320,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("F");
-        expect($text)->toContain("Then fails");
-        expect($text)->toContain("1 failed");
+        expect($text)->toContain("F")
+            ->and($text)->toContain("Then fails")
+            ->and($text)->toContain("1 failed");
     });
 
     it("formats an errored step with E and tallies it as errored", function() {
@@ -337,9 +337,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("E");
-        expect($text)->toContain("1 errored");
-        expect($text)->not()->toContain("1 failed");
+        expect($text)->toContain("E")
+            ->and($text)->toContain("1 errored")
+            ->and($text)->not()->toContain("1 failed");
     });
 
     it("shows duration when available", function() {
@@ -379,8 +379,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("2 specs");
-        expect($text)->toContain("2 examples");
+        expect($text)->toContain("2 specs")
+            ->and($text)->toContain("2 examples");
     });
 
     it("says nothing of an empty suite when the run says why itself", function() {
@@ -418,9 +418,9 @@ describe(Dot::class, function() {
 
         $formatter->format(new SuiteResult([new SpecificationResult("Calculator", [$blocked]), $ran]));
         $text = $output->fetch();
-        expect($text)->toContain('Once you spec, you never go back!' . PHP_EOL . PHP_EOL . '.');
-        expect($text)->not()->toContain("E");
-        expect($text)->toContain("2 specs");
+        expect($text)->toContain('Once you spec, you never go back!' . PHP_EOL . PHP_EOL . '.')
+            ->and($text)->not()->toContain("E")
+            ->and($text)->toContain("2 specs");
     });
 
     it("does not detail a missing class, which the run offers to generate instead", function() {
@@ -434,10 +434,10 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("E");
-        expect($text)->toContain("1 errored");
-        expect($text)->not()->toContain("Errors:");
-        expect($text)->not()->toContain("not found");
+        expect($text)->toContain("E")
+            ->and($text)->toContain("1 errored")
+            ->and($text)->not()->toContain("Errors:")
+            ->and($text)->not()->toContain("not found");
     });
 
     it("lists a notice once, under Notices, as it lists the other notes", function() {
@@ -452,8 +452,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Notices:");
-        expect(substr_count($text, 'undefined var'))->toBe(1);
+        expect($text)->toContain("Notices:")
+            ->and(substr_count($text, 'undefined var'))->toBe(1);
     });
 
     it("formats an undefined step with U, apart from a pending one", function() {
@@ -467,9 +467,9 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("U");
-        expect($text)->not()->toContain("P");
-        expect($text)->toContain("undefined");
+        expect($text)->toContain("U")
+            ->and($text)->not()->toContain("P")
+            ->and($text)->toContain("undefined");
     });
 
     it("formats feature with passing and failing steps", function() {
@@ -485,8 +485,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("1 passed");
-        expect($text)->toContain("1 failed");
+        expect($text)->toContain("1 passed")
+            ->and($text)->toContain("1 failed");
     });
 
     it("shows no feature line when no features present", function() {
@@ -548,10 +548,10 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Errors:");
-        expect($text)->toContain("• err1");
-        expect($text)->toContain("• err2");
-        expect($text)->toContain("2 errored");
+        expect($text)->toContain("Errors:")
+            ->and($text)->toContain("• err1")
+            ->and($text)->toContain("• err2")
+            ->and($text)->toContain("2 errored");
     });
 
     it("tells the same detailed story at the bottom as the pretty formatter", function() {
@@ -567,12 +567,12 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Failures:");
-        expect($text)->toContain("• fails");
-        expect($text)->toContain('expected: "the needle"');
-        expect($text)->toContain('got: "the haystack text"');
-        expect($text)->toContain("Skipped:");
-        expect($text)->toContain("• skipped one");
+        expect($text)->toContain("Failures:")
+            ->and($text)->toContain("• fails")
+            ->and($text)->toContain('expected: "the needle"')
+            ->and($text)->toContain('got: "the haystack text"')
+            ->and($text)->toContain("Skipped:")
+            ->and($text)->toContain("• skipped one");
     });
 
     it("formats suite with no examples", function() {
@@ -584,8 +584,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("1 spec");
-        expect($text)->not()->toContain("example");
+        expect($text)->toContain("1 spec")
+            ->and($text)->not()->toContain("example");
     });
 
     it("formats failures with error messages from nested results", function() {
@@ -631,8 +631,8 @@ describe(Dot::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("1 feature");
-        expect($text)->toContain("2 scenarios");
+        expect($text)->toContain("1 feature")
+            ->and($text)->toContain("2 scenarios");
     });
 
     it("wraps step lines when many steps", function() {

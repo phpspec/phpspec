@@ -21,10 +21,10 @@ describe(Client::class, function () {
 
         $response = $client->request('GET', '/test');
 
-        expect($response)->toBeAnInstanceOf(Response::class);
-        expect($response->status)->toBe(200);
-        expect($response->body)->toBe('{"message":"hello"}');
-        expect($response->headers)->toHaveKey('Content-Type');
+        expect($response)->toBeAnInstanceOf(Response::class)
+            ->and($response->status)->toBe(200)
+            ->and($response->body)->toBe('{"message":"hello"}')
+            ->and($response->headers)->toHaveKey('Content-Type');
     });
 
 
@@ -37,9 +37,9 @@ describe(Client::class, function () {
 
         $response = $client->request('GET', '/old');
 
-        expect($options['http']['follow_location'] ?? null)->toBe(0);
-        expect($response->status)->toBe(302);
-        expect($response)->toRedirectTo('/new');
+        expect($options['http']['follow_location'] ?? null)->toBe(0)
+            ->and($response->status)->toBe(302)
+            ->and($response)->toRedirectTo('/new');
     });
 
     it('sends JSON body on POST', function () {
@@ -56,10 +56,10 @@ describe(Client::class, function () {
 
         $response = $client->request('POST', '/items', ['json' => ['name' => 'test']]);
 
-        expect($response->status)->toBe(201);
-        expect($response->body)->toBe('{"created":true}');
-        expect($capturedContext['http']['method'])->toBe('POST');
-        expect($capturedContext['http']['content'])->toBe('{"name":"test"}');
+        expect($response->status)->toBe(201)
+            ->and($response->body)->toBe('{"created":true}')
+            ->and($capturedContext['http']['method'])->toBe('POST')
+            ->and($capturedContext['http']['content'])->toBe('{"name":"test"}');
     });
 
     it('sends raw body on POST', function () {
@@ -83,8 +83,8 @@ describe(Client::class, function () {
 
         $response = $client->request('GET', '/fail');
 
-        expect($response->status)->toBe(0);
-        expect($response->body)->toBe('');
+        expect($response->status)->toBe(0)
+            ->and($response->body)->toBe('');
     });
 
     it('builds correct URL from base and path', function () {

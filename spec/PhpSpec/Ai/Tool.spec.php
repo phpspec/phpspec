@@ -17,8 +17,8 @@ describe(Tool::class, function () {
                 'mood' => ['type' => 'string', 'enum' => ['calm', 'firm']],
             ],
             'required' => ['reason'],
-        ]);
-        expect($tool->execute(['reason' => 'clean']))->toBe('clean');
+        ])
+            ->and($tool->execute(['reason' => 'clean']))->toBe('clean');
     });
 
     it('passes a list parameter what it holds: strings, or objects with their own properties', function () {

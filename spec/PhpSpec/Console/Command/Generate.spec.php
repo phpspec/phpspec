@@ -30,8 +30,8 @@ describe(Generate::class, function () {
 
         $tester->execute(['instruction' => ['a', 'Calc']], ['interactive' => false]);
 
-        expect($tester->getDisplay())->toContain('AI configuration required. Create phpspec.yml with an "ai" section');
-        expect($tester->getStatusCode())->toBe(1);
+        expect($tester->getDisplay())->toContain('AI configuration required. Create phpspec.yml with an "ai" section')
+            ->and($tester->getStatusCode())->toBe(1);
     });
 
     it('refuses in JSON under the agent format, naming the file to configure', function () {
@@ -40,10 +40,10 @@ describe(Generate::class, function () {
         $tester->execute(['instruction' => ['a', 'Calc'], '--format' => 'agent'], ['interactive' => false]);
 
         $document = json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR);
-        expect($document['action'])->toBe('generate');
-        expect($document['error'])->toBe('AI configuration required. Create phpspec.yml with an "ai" section.');
-        expect($document['remedy'])->toContain('api_key: YOUR_API_KEY');
-        expect($tester->getStatusCode())->toBe(1);
+        expect($document['action'])->toBe('generate')
+            ->and($document['error'])->toBe('AI configuration required. Create phpspec.yml with an "ai" section.')
+            ->and($document['remedy'])->toContain('api_key: YOUR_API_KEY')
+            ->and($tester->getStatusCode())->toBe(1);
     });
 
     $proposing = fn(): ReplayProvider => new ReplayProvider([
@@ -71,10 +71,10 @@ describe(Generate::class, function () {
         $tester->execute(['instruction' => ['a', 'Calc', 'class']], ['interactive' => false]);
 
         $out = $tester->getDisplay();
-        expect($out)->toContain('[NEW FILE]');
-        expect($out)->toContain('src/App/Calc.php');
-        expect($out)->toContain('phpspec accept o_');
-        expect($projectWrites($written))->toBe([]);
+        expect($out)->toContain('[NEW FILE]')
+            ->and($out)->toContain('src/App/Calc.php')
+            ->and($out)->toContain('phpspec accept o_')
+            ->and($projectWrites($written))->toBe([]);
     });
 
     it('writes the change when told yes', function (Filesystem $fs) use ($withAi, $proposing, $projectWrites) {
@@ -87,8 +87,8 @@ describe(Generate::class, function () {
 
         $tester->execute(['instruction' => ['a', 'Calc', 'class']]);
 
-        expect($tester->getDisplay())->toContain('Created src/App/Calc.php');
-        expect(array_keys($projectWrites($written)))->toBe([getcwd() . '/src/App/Calc.php']);
+        expect($tester->getDisplay())->toContain('Created src/App/Calc.php')
+            ->and(array_keys($projectWrites($written)))->toBe([getcwd() . '/src/App/Calc.php']);
     });
 
     it('offers the change rather than writing it when nobody answers', function (Filesystem $fs, Prompt $prompt) use ($withAi, $proposing, $projectWrites) {
@@ -101,8 +101,8 @@ describe(Generate::class, function () {
 
         $tester->execute(['instruction' => ['a', 'Calc', 'class']]);
 
-        expect($tester->getDisplay())->toContain('phpspec accept o_');
-        expect($projectWrites($written))->toBe([]);
+        expect($tester->getDisplay())->toContain('phpspec accept o_')
+            ->and($projectWrites($written))->toBe([]);
     });
 
     it('gives an agent an id for each proposal, unapplied', function (Filesystem $fs) use ($withAi, $proposing, $projectWrites) {
@@ -117,10 +117,10 @@ describe(Generate::class, function () {
         $tester->execute(['instruction' => ['a', 'Calc', 'class'], '--format' => 'agent'], ['interactive' => false]);
 
         $document = json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR);
-        expect($document['proposals'][0]['path'])->toBe('src/App/Calc.php');
-        expect($document['proposals'][0]['applied'])->toBeFalse();
-        expect($document['proposals'][0]['id'])->toStartWith('o_');
-        expect($projectWrites($written))->toBe([]);
+        expect($document['proposals'][0]['path'])->toBe('src/App/Calc.php')
+            ->and($document['proposals'][0]['applied'])->toBeFalse()
+            ->and($document['proposals'][0]['id'])->toStartWith('o_')
+            ->and($projectWrites($written))->toBe([]);
     });
 
     it('puts the proposal on the table, so accept can take exactly what was read', function (Filesystem $fs) use ($withAi, $proposing) {
@@ -135,8 +135,8 @@ describe(Generate::class, function () {
         $tester->execute(['instruction' => ['a', 'Calc', 'class'], '--format' => 'agent'], ['interactive' => false]);
 
         $book = json_decode($stored[getcwd() . '/.phpspec/offers.json'] ?? '{}', true);
-        expect($book['offers'][0]['target'])->toBe('src/App/Calc.php');
-        expect($book['offers'][0]['data']['content'])->toContain('class Calc');
+        expect($book['offers'][0]['target'])->toBe('src/App/Calc.php')
+            ->and($book['offers'][0]['data']['content'])->toContain('class Calc');
     });
 
     it('refuses when the model does not answer, on the channel its reader reads', function (Filesystem $fs) use ($withAi) {
@@ -147,10 +147,10 @@ describe(Generate::class, function () {
         $pretty->execute(['instruction' => ['a', 'Calc', 'class']], ['interactive' => false]);
         $agent->execute(['instruction' => ['a', 'Calc', 'class'], '--format' => 'agent'], ['interactive' => false]);
 
-        expect($pretty->getStatusCode())->toBe(1);
-        expect($pretty->getDisplay())->toContain('The model did not answer: Google API error (500): boom');
-        expect($agent->getStatusCode())->toBe(1);
-        expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'generate', 'error' => 'The model did not answer: Google API error (500): boom']);
+        expect($pretty->getStatusCode())->toBe(1)
+            ->and($pretty->getDisplay())->toContain('The model did not answer: Google API error (500): boom')
+            ->and($agent->getStatusCode())->toBe(1)
+            ->and(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'generate', 'error' => 'The model did not answer: Google API error (500): boom']);
     });
 
     it('refuses with why the provider could not be built, the model never having been asked', function (Filesystem $fs, ProviderCatalogueInterface $providers) {
@@ -164,11 +164,11 @@ describe(Generate::class, function () {
         $pretty->execute(['instruction' => ['a', 'Calc', 'class']], ['interactive' => false]);
         $agent->execute(['instruction' => ['a', 'Calc', 'class'], '--format' => 'agent'], ['interactive' => false]);
 
-        expect($pretty->getStatusCode())->toBe(1);
-        expect($pretty->getDisplay())->toContain('Provider "google" has no setting "timeot". It takes: api_key.');
-        expect($pretty->getDisplay())->not()->toContain('The model did not answer');
-        expect($agent->getStatusCode())->toBe(1);
-        expect(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'generate', 'error' => 'Provider "google" has no setting "timeot". It takes: api_key.']);
+        expect($pretty->getStatusCode())->toBe(1)
+            ->and($pretty->getDisplay())->toContain('Provider "google" has no setting "timeot". It takes: api_key.')
+            ->and($pretty->getDisplay())->not()->toContain('The model did not answer')
+            ->and($agent->getStatusCode())->toBe(1)
+            ->and(json_decode(trim($agent->getDisplay()), true))->toBe(['v' => 2, 'action' => 'generate', 'error' => 'Provider "google" has no setting "timeot". It takes: api_key.']);
     });
 
     it('reports when nothing could be generated', function (Filesystem $fs) use ($withAi) {

@@ -10,8 +10,8 @@ describe(PhpName::class, function () {
         });
 
         it('accepts a namespaced class, written either way round', function () {
-            expect(PhpName::classProblem('App\\Domain\\Basket'))->toBeNull();
-            expect(PhpName::classProblem('App/Domain/Basket'))->toBeNull();
+            expect(PhpName::classProblem('App\\Domain\\Basket'))->toBeNull()
+                ->and(PhpName::classProblem('App/Domain/Basket'))->toBeNull();
         });
 
         it('accepts underscores and digits after the first character', function () {
@@ -23,8 +23,8 @@ describe(PhpName::class, function () {
         });
 
         it('refuses punctuation PHP could not parse', function () {
-            expect(PhpName::classProblem('Foo-Bar'))->toBe('"Foo-Bar" is not a valid class name.');
-            expect(PhpName::classProblem('my class'))->toBe('"my class" is not a valid class name.');
+            expect(PhpName::classProblem('Foo-Bar'))->toBe('"Foo-Bar" is not a valid class name.')
+                ->and(PhpName::classProblem('my class'))->toBe('"my class" is not a valid class name.');
         });
 
         it('refuses a namespace with an empty segment', function () {
@@ -32,8 +32,8 @@ describe(PhpName::class, function () {
         });
 
         it('says plainly when nothing was given', function () {
-            expect(PhpName::classProblem(''))->toBe('No class name was given.');
-            expect(PhpName::classProblem('   '))->toBe('No class name was given.');
+            expect(PhpName::classProblem(''))->toBe('No class name was given.')
+                ->and(PhpName::classProblem('   '))->toBe('No class name was given.');
         });
     });
 

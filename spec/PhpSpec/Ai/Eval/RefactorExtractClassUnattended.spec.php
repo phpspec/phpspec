@@ -39,29 +39,29 @@ describe('E16 refactor: three collaborators extracted spec first with nobody ask
         $tester = ($this->refactor)();
         $display = $tester->getDisplay();
 
-        expect($tester->getStatusCode())->toBe(0);
-        expect($display)->toContain('Refactoring done: Extract Class ✓');
-        expect($display)->not()->toContain('[Y/n]');
-        expect($display)->not()->toContain('Plan:');
-        expect(substr_count($display, 'Specs still pass ✓'))->toBe(3);
-        expect(substr_count($display, 'Red, as this step meant:'))->toBe(3);
+        expect($tester->getStatusCode())->toBe(0)
+            ->and($display)->toContain('Refactoring done: Extract Class ✓')
+            ->and($display)->not()->toContain('[Y/n]')
+            ->and($display)->not()->toContain('Plan:')
+            ->and(substr_count($display, 'Specs still pass ✓'))->toBe(3)
+            ->and(substr_count($display, 'Red, as this step meant:'))->toBe(3);
     });
 
     it('describes each collaborator in a step of its own before the step that writes it', function () {
         $written = array_map(fn(array $step): array => array_column($step['files'], 'path'), $this->steps);
 
         foreach (['Size', 'Milk', 'Shots'] as $index => $collaborator) {
-            expect($written[$index * 2])->toBe(["spec/Brew/$collaborator.spec.php"]);
-            expect($this->steps[$index * 2]['red'])->toBeTrue();
-            expect($written[$index * 2 + 1])->toContain("src/Brew/$collaborator.php");
+            expect($written[$index * 2])->toBe(["spec/Brew/$collaborator.spec.php"])
+                ->and($this->steps[$index * 2]['red'])->toBeTrue()
+                ->and($written[$index * 2 + 1])->toContain("src/Brew/$collaborator.php");
         }
     });
 
     it('loses no example on the way, and leaves the subject delegating to its collaborators', function () {
         ($this->refactor)();
 
-        expect($this->suite->examples)->toBe([4, 8, 8, 12, 12, 14, 14]);
-        expect(($this->code)('src/Brew/DrinkPricer.php'))->toContain('(new Size($size))');
-        expect(($this->code)('src/Brew/DrinkPricer.php'))->not()->toContain("'oat'");
+        expect($this->suite->examples)->toBe([4, 8, 8, 12, 12, 14, 14])
+            ->and(($this->code)('src/Brew/DrinkPricer.php'))->toContain('(new Size($size))')
+            ->and(($this->code)('src/Brew/DrinkPricer.php'))->not()->toContain("'oat'");
     });
 });

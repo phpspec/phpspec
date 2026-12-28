@@ -19,24 +19,24 @@ describe(StepsHome::class, function () {
     });
 
     it('keeps steps under the features path by default, and under steps_path when one is configured', function () {
-        expect((new StepsHome(new Configuration(), $this->filesystem, '/project'))->directory())->toBe('features/steps');
-        expect((new StepsHome(new Configuration(['features_path' => 'tests/features/']), $this->filesystem, '/project'))->directory())->toBe('tests/features/steps');
-        expect((new StepsHome(new Configuration(['steps_path' => './acceptance_steps/']), $this->filesystem, '/project'))->directory())->toBe('acceptance_steps');
+        expect((new StepsHome(new Configuration(), $this->filesystem, '/project'))->directory())->toBe('features/steps')
+            ->and((new StepsHome(new Configuration(['features_path' => 'tests/features/']), $this->filesystem, '/project'))->directory())->toBe('tests/features/steps')
+            ->and((new StepsHome(new Configuration(['steps_path' => './acceptance_steps/']), $this->filesystem, '/project'))->directory())->toBe('acceptance_steps');
     });
 
     it('names steps.php the default steps file', function () {
-        expect((new StepsHome(new Configuration(), $this->filesystem, '/project'))->defaultFile())->toBe('features/steps/steps.php');
-        expect((new StepsHome(new Configuration(['steps_path' => 'acceptance_steps']), $this->filesystem, '/project'))->defaultFile())->toBe('acceptance_steps/steps.php');
+        expect((new StepsHome(new Configuration(), $this->filesystem, '/project'))->defaultFile())->toBe('features/steps/steps.php')
+            ->and((new StepsHome(new Configuration(['steps_path' => 'acceptance_steps']), $this->filesystem, '/project'))->defaultFile())->toBe('acceptance_steps/steps.php');
     });
 
     it('turns a name into a steps file in the steps directory', function () {
         $home = new StepsHome(new Configuration(), $this->filesystem, '/project');
 
-        expect($home->file('web'))->toBe('features/steps/web.steps.php');
-        expect($home->file('web.steps.php'))->toBe('features/steps/web.steps.php');
-        expect($home->file('web.php'))->toBe('features/steps/web.steps.php');
-        expect($home->file(' steps '))->toBe('features/steps/steps.php');
-        expect($home->file('steps.php'))->toBe('features/steps/steps.php');
+        expect($home->file('web'))->toBe('features/steps/web.steps.php')
+            ->and($home->file('web.steps.php'))->toBe('features/steps/web.steps.php')
+            ->and($home->file('web.php'))->toBe('features/steps/web.steps.php')
+            ->and($home->file(' steps '))->toBe('features/steps/steps.php')
+            ->and($home->file('steps.php'))->toBe('features/steps/steps.php');
     });
 
     it('refuses a name that is a path or no name at all', function () {
@@ -48,9 +48,9 @@ describe(StepsHome::class, function () {
     });
 
     it('looks for steps under the features root, and under steps_path too when it lies elsewhere', function () {
-        expect((new StepsHome(new Configuration(), $this->filesystem, '/project'))->roots())->toBe(['/project/features']);
-        expect((new StepsHome(new Configuration(['steps_path' => 'acceptance_steps']), $this->filesystem, '/project'))->roots())->toBe(['/project/features', '/project/acceptance_steps']);
-        expect((new StepsHome(new Configuration(['steps_path' => 'features/steps']), $this->filesystem, '/project'))->roots())->toBe(['/project/features']);
+        expect((new StepsHome(new Configuration(), $this->filesystem, '/project'))->roots())->toBe(['/project/features'])
+            ->and((new StepsHome(new Configuration(['steps_path' => 'acceptance_steps']), $this->filesystem, '/project'))->roots())->toBe(['/project/features', '/project/acceptance_steps'])
+            ->and((new StepsHome(new Configuration(['steps_path' => 'features/steps']), $this->filesystem, '/project'))->roots())->toBe(['/project/features']);
     });
 
     it('lists the steps files there are, the default first, each once', function () {
@@ -75,15 +75,15 @@ describe(StepsHome::class, function () {
         allow($fs->scandir(any()))->toReturnUsing(fn(string $p): array => $tree[$p] ?? []);
         $home = new StepsHome(new Configuration(), $fs, 'C:\\project\\');
 
-        expect($home->roots())->toBe(['C:\\project/features']);
-        expect($home->absolute('features/steps/steps.php'))->toBe('C:\\project/features/steps/steps.php');
-        expect($home->files())->toBe(['features/steps/steps.php', 'features/steps/web.steps.php']);
+        expect($home->roots())->toBe(['C:\\project/features'])
+            ->and($home->absolute('features/steps/steps.php'))->toBe('C:\\project/features/steps/steps.php')
+            ->and($home->files())->toBe(['features/steps/steps.php', 'features/steps/web.steps.php']);
     });
 
     it('labels a steps file by its name in the steps directory, and by its path elsewhere', function () {
         $home = new StepsHome(new Configuration(), $this->filesystem, '/project');
 
-        expect($home->label('features/steps/web.steps.php'))->toBe('web.steps.php');
-        expect($home->label('features/checkout/checkout.steps.php'))->toBe('features/checkout/checkout.steps.php');
+        expect($home->label('features/steps/web.steps.php'))->toBe('web.steps.php')
+            ->and($home->label('features/checkout/checkout.steps.php'))->toBe('features/checkout/checkout.steps.php');
     });
 });

@@ -47,8 +47,8 @@ describe(FormatterBridge::class, function () {
         (new FormatterBridge($this->extension, $output, $this->outcomes))->format($suite);
         $text = $output->fetch();
 
-        expect($text)->toContain('OK: Calc > adds');
-        expect($text)->toContain('FAIL: Calc > subtracts - Expected 1 to be 2');
+        expect($text)->toContain('OK: Calc > adds')
+            ->and($text)->toContain('FAIL: Calc > subtracts - Expected 1 to be 2');
     });
 
     it('formats each scenario of a feature, under the feature', function () {
@@ -63,8 +63,8 @@ describe(FormatterBridge::class, function () {
         (new FormatterBridge($this->extension, $output, $this->outcomes))->format($suite);
         $text = $output->fetch();
 
-        expect($text)->toContain('OK: Calc > Adds');
-        expect($text)->toContain('FAIL: Calc > Subtracts - Expected 1 to be 2');
+        expect($text)->toContain('OK: Calc > Adds')
+            ->and($text)->toContain('FAIL: Calc > Subtracts - Expected 1 to be 2');
     });
 
     it('sums up what it formatted, then says how long the run took', function () {
@@ -78,7 +78,7 @@ describe(FormatterBridge::class, function () {
         (new FormatterBridge($this->extension, $output, $this->outcomes))->format($suite);
         $text = $output->fetch();
 
-        expect($text)->toContain('1 example, 1 scenario (1 passed, 1 undefined)');
-        expect($text)->toContain('Finished in 1.5');
+        expect($text)->toContain('1 example, 1 scenario (1 passed, 1 undefined)')
+            ->and($text)->toContain('Finished in 1.5');
     });
 });

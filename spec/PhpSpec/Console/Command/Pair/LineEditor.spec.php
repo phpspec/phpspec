@@ -84,9 +84,9 @@ describe(LineEditor::class, function () {
 
             expect($editor->readLine('❯ '))->toBe('abcdefghijklm');
             $raw = $this->buffer->fetch();
-            expect($raw)->toContain("\033[1;9r");
-            expect($raw)->toContain("\033[10;1H\033[K\033[36m\u{2500}");
-            expect($raw)->toContain("\033[11;1H\033[K❯ abcdefghij\033[12;1H\033[K  klm\033[12;6H");
+            expect($raw)->toContain("\033[1;9r")
+                ->and($raw)->toContain("\033[10;1H\033[K\033[36m\u{2500}")
+                ->and($raw)->toContain("\033[11;1H\033[K❯ abcdefghij\033[12;1H\033[K  klm\033[12;6H");
         });
     });
 

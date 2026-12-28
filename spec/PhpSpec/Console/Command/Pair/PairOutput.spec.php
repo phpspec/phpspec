@@ -18,9 +18,9 @@ describe(PairOutput::class, function () {
         $plain->prepareForInput();
 
         $text = $this->buffer->fetch();
-        expect($text)->toContain('PhpSpec Pair Programming Mode');
-        expect($text)->not()->toContain("\033[");
-        expect($plain->getOutput())->toBe($this->buffer);
+        expect($text)->toContain('PhpSpec Pair Programming Mode')
+            ->and($text)->not()->toContain("\033[")
+            ->and($plain->getOutput())->toBe($this->buffer);
     });
 
     it('returns the raw output before setupLayout', function () {
@@ -45,9 +45,9 @@ describe(PairOutput::class, function () {
         $this->pairOutput->prepareForInput();
         $output = $this->buffer->fetch();
 
-        expect($output)->toContain('ai: on');
-        expect($output)->toContain('provider: google');
-        expect($output)->toContain('navigator');
+        expect($output)->toContain('ai: on')
+            ->and($output)->toContain('provider: google')
+            ->and($output)->toContain('navigator');
     });
 
     it('no longer draws the static command menu on setupLayout', function () {
@@ -55,8 +55,8 @@ describe(PairOutput::class, function () {
         // command help now lives behind /help.
         $this->pairOutput->setupLayout(true);
         $output = $this->buffer->fetch();
-        expect($output)->not()->toContain('Generate a spec file');
-        expect($output)->not()->toContain('AI assistant');
+        expect($output)->not()->toContain('Generate a spec file')
+            ->and($output)->not()->toContain('AI assistant');
     });
 
     it('shows goodbye message', function () {
@@ -87,10 +87,10 @@ describe(PairOutput::class, function () {
     it('displays a new file with green line numbers and plus markers', function () {
         $this->pairOutput->fileDisplay('/tmp/test.php', "<?php\necho 'hi';", true);
         $output = $this->buffer->fetch();
-        expect($output)->toContain('[NEW FILE]');
-        expect($output)->toContain('/tmp/test.php');
-        expect($output)->toContain('1 + ');
-        expect($output)->toContain('2 + ');
+        expect($output)->toContain('[NEW FILE]')
+            ->and($output)->toContain('/tmp/test.php')
+            ->and($output)->toContain('1 + ')
+            ->and($output)->toContain('2 + ');
     });
 
     it('displays a modified file with MODIFIED label', function () {
@@ -109,8 +109,8 @@ describe(PairOutput::class, function () {
     it('echoes user input as a quoted line', function () {
         $this->pairOutput->echoInput('describe Acme\Greeter');
         $output = $this->buffer->fetch();
-        expect($output)->toContain("\u{2502}");
-        expect($output)->toContain('describe Acme\Greeter');
+        expect($output)->toContain("\u{2502}")
+            ->and($output)->toContain('describe Acme\Greeter');
     });
 
     it('echoes each line of a multi-line input behind the quote bar', function () {
@@ -161,15 +161,15 @@ describe(PairOutput::class, function () {
         it('shows MODIFIED label and path', function () {
             $this->pairOutput->fileDiff('/tmp/file.php', "old\n", "new\n");
             $output = $this->buffer->fetch();
-            expect($output)->toContain('[MODIFIED]');
-            expect($output)->toContain('/tmp/file.php');
+            expect($output)->toContain('[MODIFIED]')
+                ->and($output)->toContain('/tmp/file.php');
         });
 
         it('shows added lines with plus marker', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', '', "line1\nline2");
             $output = $this->buffer->fetch();
-            expect($output)->toContain('+ line1');
-            expect($output)->toContain('+ line2');
+            expect($output)->toContain('+ line1')
+                ->and($output)->toContain('+ line2');
         });
 
         it('shows removed lines with minus marker', function () {
@@ -181,10 +181,10 @@ describe(PairOutput::class, function () {
         it('shows unchanged lines near a change without marker', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', "same\n", "same\nadded\n");
             $output = $this->buffer->fetch();
-            expect($output)->toContain('same');
-            expect($output)->not()->toContain('+ same');
-            expect($output)->not()->toContain('- same');
-            expect($output)->toContain('+ added');
+            expect($output)->toContain('same')
+                ->and($output)->not()->toContain('+ same')
+                ->and($output)->not()->toContain('- same')
+                ->and($output)->toContain('+ added');
         });
 
         it('shows mixed diff with adds, removes, and unchanged', function () {
@@ -192,52 +192,52 @@ describe(PairOutput::class, function () {
             $new = "line1\nchanged\nline3";
             $this->pairOutput->fileDiff('/tmp/f.php', $old, $new);
             $output = $this->buffer->fetch();
-            expect($output)->toContain('- line2');
-            expect($output)->toContain('+ changed');
+            expect($output)->toContain('- line2')
+                ->and($output)->toContain('+ changed');
         });
 
         it('names the file from the project root in diff output', function () {
             $this->pairOutput->fileDiff(getcwd() . '/src/App/Till.php', 'a', 'b');
 
             $output = $this->buffer->fetch();
-            expect($output)->toContain('[MODIFIED] src/App/Till.php');
-            expect($output)->not()->toContain(getcwd());
+            expect($output)->toContain('[MODIFIED] src/App/Till.php')
+                ->and($output)->not()->toContain(getcwd());
         });
 
         it('numbers the lines of the file as it will be in diff output, a removed line having none', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', "a\nb", "a\nc");
             $output = $this->buffer->fetch();
-            expect($output)->toMatch('/ 2 \+ c/');
-            expect($output)->toMatch('/\n {7}- b/');
+            expect($output)->toMatch('/ 2 \+ c/')
+                ->and($output)->toMatch('/\n {7}- b/');
         });
 
         it('handles empty old content with all adds', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', '', "new1\nnew2\nnew3");
             $output = $this->buffer->fetch();
-            expect($output)->toContain('+ new1');
-            expect($output)->toContain('+ new2');
-            expect($output)->toContain('+ new3');
+            expect($output)->toContain('+ new1')
+                ->and($output)->toContain('+ new2')
+                ->and($output)->toContain('+ new3');
         });
 
         it('handles empty new content with all removes', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', "old1\nold2", '');
             $output = $this->buffer->fetch();
-            expect($output)->toContain('- old1');
-            expect($output)->toContain('- old2');
+            expect($output)->toContain('- old1')
+                ->and($output)->toContain('- old2');
         });
 
         it('handles identical content with no markers', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', "a\nb\nc", "a\nb\nc");
             $output = $this->buffer->fetch();
-            expect($output)->not()->toContain('+ ');
-            expect($output)->not()->toContain('- ');
+            expect($output)->not()->toContain('+ ')
+                ->and($output)->not()->toContain('- ');
         });
 
         it('handles appended lines', function () {
             $this->pairOutput->fileDiff('/tmp/f.php', "a\nb", "a\nb\nc");
             $output = $this->buffer->fetch();
-            expect($output)->toContain('+ c');
-            expect($output)->not()->toContain('- a');
+            expect($output)->toContain('+ c')
+                ->and($output)->not()->toContain('- a');
         });
     });
 });

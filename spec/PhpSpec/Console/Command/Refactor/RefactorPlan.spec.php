@@ -12,7 +12,7 @@ describe(RefactorPlan::class, function () {
             'technique' => 'Extract Class',
             'rationale' => 'Till prints its own receipt.',
             'steps' => [['title' => 'Describe Printer', 'doing' => 'Describing Printer']],
-        ]);
-        expect(RefactorPlan::fromArray($plan->toArray()))->toBeLike(new RefactorPlan('Extract Class', 'Till prints its own receipt.', [new PlannedStep('Describe Printer', 'Describing Printer')]));
+        ])
+            ->and(RefactorPlan::fromArray($plan->toArray()))->toBeLike(new RefactorPlan('Extract Class', 'Till prints its own receipt.', [new PlannedStep('Describe Printer', 'Describing Printer')]));
     });
 });

@@ -97,9 +97,9 @@ describe(CommandDispatcher::class, function () {
             fn(string $path) => str_ends_with(str_replace('\\', '/', $path), 'src/App/Basket.php'),
             ARRAY_FILTER_USE_KEY,
         ));
-        expect($classContents)->toContain('namespace App;');
-        expect($classContents)->toContain('class Basket');
-        expect($classContents)->not()->toContain('class App/Basket');
+        expect($classContents)->toContain('namespace App;')
+            ->and($classContents)->toContain('class Basket')
+            ->and($classContents)->not()->toContain('class App/Basket');
     });
 
     it('returns CONTINUE for /help', function () {
@@ -155,9 +155,9 @@ describe(CommandDispatcher::class, function () {
         $result = $this->dispatcher->dispatch('/describe Acme\Greeter');
         expect($result)->toBe(CommandDispatcher::CONTINUE);
         $output = $this->buffer->fetch();
-        expect($output)->toContain('Specification for');
-        expect($output)->toContain('Acme\Greeter');
-        expect($output)->toContain('.spec.php');
+        expect($output)->toContain('Specification for')
+            ->and($output)->toContain('Acme\Greeter')
+            ->and($output)->toContain('.spec.php');
     });
 
     it('describe maps the class it creates for Composer when composer.json autoloads no classes, and says so', function (Filesystem $fs) {
@@ -179,8 +179,8 @@ describe(CommandDispatcher::class, function () {
 
         $dispatcher->dispatch('/describe Pins');
 
-        expect($files['/app/composer.json'])->toContain('"": "src/"');
-        expect($this->buffer->fetch())->toContain('Composer autoload was updated to include "": "src/". Run composer dumpautoload next.');
+        expect($files['/app/composer.json'])->toContain('"": "src/"')
+            ->and($this->buffer->fetch())->toContain('Composer autoload was updated to include "": "src/". Run composer dumpautoload next.');
     });
 
     it('describe creates no class where Composer maps the source path to another namespace, and says why', function (Filesystem $fs) {
@@ -202,9 +202,9 @@ describe(CommandDispatcher::class, function () {
 
         $dispatcher->dispatch('/describe Brew\\Acme\\Sombrero');
 
-        expect($this->buffer->fetch())->toContain('Brew\\Acme\\Sombrero cannot be written under src/: Composer maps src/ to Other\\.');
-        expect(array_filter(array_keys($files->getArrayCopy()), fn(string $path): bool => str_ends_with($path, 'Sombrero.php')))->toBe([]);
-        expect($files['/app/composer.json'])->toBe('{"autoload": {"psr-4": {"Other\\\\": "src/"}}}');
+        expect($this->buffer->fetch())->toContain('Brew\\Acme\\Sombrero cannot be written under src/: Composer maps src/ to Other\\.')
+            ->and(array_filter(array_keys($files->getArrayCopy()), fn(string $path): bool => str_ends_with($path, 'Sombrero.php')))->toBe([])
+            ->and($files['/app/composer.json'])->toBe('{"autoload": {"psr-4": {"Other\\\\": "src/"}}}');
     });
 
     it('describe offers class creation after spec generation', function (Filesystem $fs) {
@@ -264,8 +264,8 @@ describe(CommandDispatcher::class, function () {
 
         $this->dispatcher->dispatch('/describe Acme\Greeter');
         $output = $this->buffer->fetch();
-        expect($output)->toContain('[NEW FILE]');
-        expect($output)->toContain('spec content');
+        expect($output)->toContain('[NEW FILE]')
+            ->and($output)->toContain('spec content');
     });
 
     it('describe displays class file content after generation', function (Filesystem $fs) {
@@ -314,8 +314,8 @@ describe(CommandDispatcher::class, function () {
         $result = $this->dispatcher->dispatch('/exemplify Acme\Calculator add');
         expect($result)->toBe(CommandDispatcher::CONTINUE);
         $output = $this->buffer->fetch();
-        expect($output)->toContain('Example for');
-        expect($output)->toContain('Acme\Calculator::add');
+        expect($output)->toContain('Example for')
+            ->and($output)->toContain('Acme\Calculator::add');
     });
 
     it('exemplify generates spec when it does not exist', function (Filesystem $fs) {
@@ -335,14 +335,14 @@ describe(CommandDispatcher::class, function () {
 
         $this->dispatcher->dispatch('/exemplify Acme\Calculator add');
         $output = $this->buffer->fetch();
-        expect($output)->toContain('already exists');
-        expect($fs->write('', ''))->not()->toBeCalled();
+        expect($output)->toContain('already exists')
+            ->and($fs->write('', ''))->not()->toBeCalled();
     });
 
     it('runs specs with /run', function () {
         $result = $this->dispatcher->dispatch('/run');
-        expect($result)->toBe(CommandDispatcher::CONTINUE);
-        expect($this->specRunner->arguments)->toBe(['']);
+        expect($result)->toBe(CommandDispatcher::CONTINUE)
+            ->and($this->specRunner->arguments)->toBe(['']);
     });
 
     it('says whether the line it dispatched failed: a red run, a run that left no report, or an unknown command', function () {
@@ -367,24 +367,24 @@ describe(CommandDispatcher::class, function () {
 
     it('runs specs at a specific path with /run', function () {
         $result = $this->dispatcher->dispatch('/run spec/NonExistent');
-        expect($result)->toBe(CommandDispatcher::CONTINUE);
-        expect($this->specRunner->arguments)->toBe(['spec/NonExistent']);
+        expect($result)->toBe(CommandDispatcher::CONTINUE)
+            ->and($this->specRunner->arguments)->toBe(['spec/NonExistent']);
     });
 
     context('commands read as commands with or without the slash; prose stays with the AI', function () {
         it('runs a slash command with a path argument', function () {
             $result = $this->dispatcher->dispatch('/run spec/App');
-            expect($result)->toBe(CommandDispatcher::CONTINUE);
-            expect($this->specRunner->arguments)->toBe(['spec/App']);
+            expect($result)->toBe(CommandDispatcher::CONTINUE)
+                ->and($this->specRunner->arguments)->toBe(['spec/App']);
         });
 
         it('routes non-slash prose to the AI (explains AI is off without a provider)', function () {
             $this->dispatcher->dispatch('run the scenarios and fix them');
             $output = $this->buffer->fetch();
             // Prose after the command word → an AI prompt; with no AI it explains, without calling it an unknown command.
-            expect($output)->toContain('natural language');
-            expect($output)->not()->toContain('Unknown command');
-            expect($this->specRunner->arguments)->toBe([]);
+            expect($output)->toContain('natural language')
+                ->and($output)->not()->toContain('Unknown command')
+                ->and($this->specRunner->arguments)->toBe([]);
         });
 
         it('routes a bare "describe Class" to the describe command', function (Filesystem $fs) {
@@ -452,8 +452,8 @@ describe(CommandDispatcher::class, function () {
         it('routes unrecognized prose to the AI fallback', function () {
             $this->dispatcher->dispatch('hello world');
             $output = $this->buffer->fetch();
-            expect($output)->toContain('natural language');
-            expect($output)->not()->toContain('Unknown command');
+            expect($output)->toContain('natural language')
+                ->and($output)->not()->toContain('Unknown command');
         });
     });
 
@@ -510,9 +510,9 @@ describe(CommandDispatcher::class, function () {
             $this->answers = ['3, implement add for real', '1'];
             $dispatcher->dispatch('/generate implement add on App\\Calc');
 
-            expect(count($this->provider->rounds))->toBe(2);
-            expect((string) json_encode($this->provider->rounds[1]))->toContain('implement add for real');
-            expect((string) json_encode($this->provider->rounds[1]))->toContain('declined');
+            expect(count($this->provider->rounds))->toBe(2)
+                ->and((string) json_encode($this->provider->rounds[1]))->toContain('implement add for real')
+                ->and((string) json_encode($this->provider->rounds[1]))->toContain('declined');
             $calc = array_filter($this->written, fn(string $p) => str_ends_with(str_replace('\\', '/', $p), 'src/App/Calc.php'), ARRAY_FILTER_USE_KEY);
             expect(implode('', $calc))->toContain('v2');
         });
@@ -523,9 +523,9 @@ describe(CommandDispatcher::class, function () {
             $this->answers = ['1, now cover subtraction too', '1'];
             $dispatcher->dispatch('/generate implement add on App\\Calc');
 
-            expect(count($this->provider->rounds))->toBe(2);
-            expect((string) json_encode($this->provider->rounds[1]))->toContain('now cover subtraction too');
-            expect((string) json_encode($this->provider->rounds[1]))->toContain('applied');
+            expect(count($this->provider->rounds))->toBe(2)
+                ->and((string) json_encode($this->provider->rounds[1]))->toContain('now cover subtraction too')
+                ->and((string) json_encode($this->provider->rounds[1]))->toContain('applied');
             $calc = array_filter($this->written, fn(string $p) => str_ends_with(str_replace('\\', '/', $p), 'src/App/Calc.php'), ARRAY_FILTER_USE_KEY);
             expect(implode('', $calc))->toContain('v2');
         });
@@ -649,9 +649,9 @@ describe(CommandDispatcher::class, function () {
                 }
             }
 
-            expect($instruction)->toContain('suggest_next');
-            expect($instruction)->not()->toContain('in prose');
-            expect($instruction)->not()->toContain('hand back');
+            expect($instruction)->toContain('suggest_next')
+                ->and($instruction)->not()->toContain('in prose')
+                ->and($instruction)->not()->toContain('hand back');
         });
     });
 
@@ -659,22 +659,22 @@ describe(CommandDispatcher::class, function () {
         it('is ready, with no failure reason, when it is given the provider to ask', function (Filesystem $fs, ProviderInterface $provider) {
             $dispatcher = commandDispatcherWithAi($fs, $this->pairOutput, $this->specRunner, 'google', $provider);
 
-            expect($dispatcher->aiIsReady())->toBe(true);
-            expect($dispatcher->aiUnavailableReason())->toBeNull();
+            expect($dispatcher->aiIsReady())->toBe(true)
+                ->and($dispatcher->aiUnavailableReason())->toBeNull();
         });
 
         it('is not ready, with a reason, when the provider package is not installed', function (Filesystem $fs) {
             $dispatcher = commandDispatcherWithAi($fs, $this->pairOutput, $this->specRunner, 'anthropic');
 
-            expect($dispatcher->aiIsReady())->toBe(false);
-            expect($dispatcher->aiUnavailableReason())->toContain('anthropic');
+            expect($dispatcher->aiIsReady())->toBe(false)
+                ->and($dispatcher->aiUnavailableReason())->toContain('anthropic');
         });
 
         it('degrades gracefully instead of crashing when the provider name is unknown', function (Filesystem $fs) {
             $dispatcher = commandDispatcherWithAi($fs, $this->pairOutput, $this->specRunner, 'nonesuch');
 
-            expect($dispatcher->aiIsReady())->toBe(false);
-            expect($dispatcher->aiUnavailableReason())->toContain('nonesuch');
+            expect($dispatcher->aiIsReady())->toBe(false)
+                ->and($dispatcher->aiUnavailableReason())->toContain('nonesuch');
         });
 
         it('explains why a prompt could not reach the AI when the provider cannot start', function (Filesystem $fs) {
@@ -683,8 +683,8 @@ describe(CommandDispatcher::class, function () {
             $dispatcher->dispatch('write a spec for a Calculator');
             $output = $this->buffer->fetch();
 
-            expect($output)->toContain('could not start');
-            expect($output)->not()->toContain('Unknown command');
+            expect($output)->toContain('could not start')
+                ->and($output)->not()->toContain('Unknown command');
         });
 
         it('reports the provider as configured but unavailable in help', function (Filesystem $fs) {
@@ -693,8 +693,8 @@ describe(CommandDispatcher::class, function () {
             $dispatcher->dispatch('/help');
             $output = $this->buffer->fetch();
 
-            expect($output)->toContain('unavailable');
-            expect($output)->not()->toContain('(available)');
+            expect($output)->toContain('unavailable')
+                ->and($output)->not()->toContain('(available)');
         });
     });
 
@@ -735,8 +735,8 @@ describe(CommandDispatcher::class, function () {
             $dispatcher->dispatch('/generate a Calc class');
 
             $out = $this->buffer->fetch();
-            expect($out)->toContain('[NEW FILE]');
-            expect($written[getcwd() . '/src/App/Calc.php'] ?? '')->toContain('class Calc');
+            expect($out)->toContain('[NEW FILE]')
+                ->and($written[getcwd() . '/src/App/Calc.php'] ?? '')->toContain('class Calc');
         });
     });
 
@@ -913,9 +913,9 @@ describe(CommandDispatcher::class, function () {
             $output = $this->buffer->fetch();
 
             $column = strlen('/exemplify Acme\\Greeter greet') + 2;
-            expect($output)->toContain('  ' . str_pad('/describe Acme\\Greeter', $column) . 'Generate a spec file');
-            expect($output)->toContain('  ' . str_pad('/run spec/path', $column) . 'Run specs at path');
-            expect($output)->toContain('  ' . str_pad('/quit', $column) . 'Exit pair mode');
+            expect($output)->toContain('  ' . str_pad('/describe Acme\\Greeter', $column) . 'Generate a spec file')
+                ->and($output)->toContain('  ' . str_pad('/run spec/path', $column) . 'Run specs at path')
+                ->and($output)->toContain('  ' . str_pad('/quit', $column) . 'Exit pair mode');
         });
     });
 
@@ -930,8 +930,8 @@ describe(CommandDispatcher::class, function () {
 
             expect(file_exists($logFile))->toBeTrue();
             $contents = file_get_contents($logFile);
-            expect($contents)->toContain('[CMD]');
-            expect($contents)->toContain('/help');
+            expect($contents)->toContain('[CMD]')
+                ->and($contents)->toContain('/help');
 
             unlink($logFile);
         });
@@ -961,8 +961,8 @@ describe(CommandDispatcher::class, function () {
             $this->appDispatcher->dispatch('/help');
             $output = $this->buffer->fetch();
 
-            expect(substr_count($output, '/generate'))->toBe(1);
-            expect($output)->toContain('/refactor');
+            expect(substr_count($output, '/generate'))->toBe(1)
+                ->and($output)->toContain('/refactor');
         });
 
         it('handles /next from suite state and returns CONTINUE', function () {
@@ -973,11 +973,11 @@ describe(CommandDispatcher::class, function () {
         it('delegates /refactor with its target actually bound', function () {
             $result = $this->appDispatcher->dispatch('/refactor App\\Calculator');
             $output = $this->buffer->fetch();
-            expect($result)->toBe(CommandDispatcher::CONTINUE);
-            // The target must reach the command: binding past the arguments and
-            // into execute, which asks for the missing AI config by name.
-            expect($output)->not()->toContain('Not enough arguments');
-            expect($output)->toContain('AI configuration required');
+            expect($result)->toBe(CommandDispatcher::CONTINUE)
+                // The target must reach the command: binding past the arguments and
+                // into execute, which asks for the missing AI config by name.
+                ->and($output)->not()->toContain('Not enough arguments')
+                    ->and($output)->toContain('AI configuration required');
         });
 
         it('reads the options typed after /refactor as options, as every slash command does', function () {
@@ -995,32 +995,32 @@ describe(CommandDispatcher::class, function () {
         it('delegates /refactor with no target, which takes the source modified last', function () {
             $result = $this->appDispatcher->dispatch('/refactor');
             $output = $this->buffer->fetch();
-            expect($result)->toBe(CommandDispatcher::CONTINUE);
-            expect($output)->not()->toContain('Not enough arguments');
-            expect($output)->toContain('AI configuration required');
+            expect($result)->toBe(CommandDispatcher::CONTINUE)
+                ->and($output)->not()->toContain('Not enough arguments')
+                ->and($output)->toContain('AI configuration required');
         });
 
         it('delegates a bare "refactor Class" to the refactor command', function () {
             $result = $this->appDispatcher->dispatch('refactor App\\Calculator');
             $output = $this->buffer->fetch();
-            expect($result)->toBe(CommandDispatcher::CONTINUE);
-            expect($output)->not()->toContain('Not enough arguments');
-            expect($output)->toContain('AI configuration required');
+            expect($result)->toBe(CommandDispatcher::CONTINUE)
+                ->and($output)->not()->toContain('Not enough arguments')
+                ->and($output)->toContain('AI configuration required');
         });
 
         it('explains AI is off for non-slash prose when no AI', function () {
             $this->appDispatcher->dispatch('what should I build next');
             $output = $this->buffer->fetch();
-            expect($output)->toContain('natural language');
-            expect($output)->not()->toContain('Unknown command');
+            expect($output)->toContain('natural language')
+                ->and($output)->not()->toContain('Unknown command');
         });
 
         it('shows additional commands in help', function () {
             $this->appDispatcher->dispatch('/help');
             $output = $this->buffer->fetch();
-            expect($output)->toContain('Additional commands');
-            expect($output)->toContain('next');
-            expect($output)->toContain('refactor');
+            expect($output)->toContain('Additional commands')
+                ->and($output)->toContain('next')
+                ->and($output)->toContain('refactor');
         });
 
         it('does not list pair in additional commands', function () {
@@ -1082,8 +1082,8 @@ describe(CommandDispatcher::class, function () {
 
             $result = $this->appDispatcher->dispatch('/broken');
 
-            expect($result)->toBe(CommandDispatcher::CONTINUE);
-            expect($this->buffer->fetch())->toContain('it broke');
+            expect($result)->toBe(CommandDispatcher::CONTINUE)
+                ->and($this->buffer->fetch())->toContain('it broke');
         });
 
         it('refactors unattended when the dispatcher may ask nobody, as pair --prompt runs, by saying --no-interaction', function () {
@@ -1117,9 +1117,9 @@ describe(CommandDispatcher::class, function () {
             expect($dispatcher->dispatch('/refactor Till'))->toBe(CommandDispatcher::CONTINUE);
 
             $output = $this->buffer->fetch();
-            expect($output)->not()->toContain('Would you like to proceed?');
-            expect($output)->toContain('Refactoring done: Extract Class');
-            expect($project->files[$cwd . '/src/App/Printer.php'] ?? null)->toBe("<?php // printer\n");
+            expect($output)->not()->toContain('Would you like to proceed?')
+                ->and($output)->toContain('Refactoring done: Extract Class')
+                ->and($project->files[$cwd . '/src/App/Printer.php'] ?? null)->toBe("<?php // printer\n");
         });
 
         it('refactors asking through the chooser, where always applies the remaining steps', function () {
@@ -1157,11 +1157,11 @@ describe(CommandDispatcher::class, function () {
             expect($dispatcher->dispatch('refactor Till'))->toBe(CommandDispatcher::CONTINUE);
 
             $output = $this->buffer->fetch();
-            expect($output)->toContain('Would you like to proceed?');
-            expect($output)->toContain('always apply the remaining refactoring steps');
-            expect(substr_count($output, 'Apply this step?'))->toBe(1);
-            expect($output)->toContain('Refactoring done: Extract Class');
-            expect($project->files[$cwd . '/src/App/Till.php'])->toBe("<?php // uses printer\n");
+            expect($output)->toContain('Would you like to proceed?')
+                ->and($output)->toContain('always apply the remaining refactoring steps')
+                ->and(substr_count($output, 'Apply this step?'))->toBe(1)
+                ->and($output)->toContain('Refactoring done: Extract Class')
+                ->and($project->files[$cwd . '/src/App/Till.php'])->toBe("<?php // uses printer\n");
         });
     });
 });

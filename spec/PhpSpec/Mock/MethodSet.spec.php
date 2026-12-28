@@ -96,32 +96,32 @@ describe(MethodSet::class, function () {
     it('defines each method once, from every type that declares it', function () {
         $set = MethodSet::of([new ReflectionClass(MethodSetSpecWide::class), new ReflectionClass(MethodSetSpecNarrow::class)], null);
 
-        expect(($this->returns)($set))->toBe(['items' => ': \ArrayIterator', 'title' => ': string']);
-        expect($set->refusal)->toBeNull();
+        expect(($this->returns)($set))->toBe(['items' => ': \ArrayIterator', 'title' => ': string'])
+            ->and($set->refusal)->toBeNull();
     });
 
     it('defines the methods of the interfaces its base brings, as the types narrow them', function () {
         $bag = MethodSet::of([new ReflectionClass(MethodSetSpecBag::class)], ($this->base)(MethodSetSpecBag::class));
         $narrow = MethodSet::of([new ReflectionClass(MethodSetSpecNarrowBag::class)], ($this->base)(MethodSetSpecNarrowBag::class));
 
-        expect(($this->returns)($bag))->toBe(['getIterator' => ': \Traversable']);
-        expect(($this->returns)($narrow))->toBe(['getIterator' => ': \ArrayIterator']);
+        expect(($this->returns)($bag))->toBe(['getIterator' => ': \Traversable'])
+            ->and(($this->returns)($narrow))->toBe(['getIterator' => ': \ArrayIterator']);
     });
 
     it('leaves the methods its base declares final, refusing a type that narrows one', function () {
         $failure = MethodSet::of([new ReflectionClass(MethodSetSpecFailure::class)], ($this->base)(MethodSetSpecFailure::class));
 
-        expect($failure->contracts)->toBe([]);
-        expect($failure->refusal)->toBe('MethodSetSpecFailure::getPrevious() narrows a method Exception declares final.');
-        expect(MethodSet::of([new ReflectionClass(Throwable::class)], ($this->base)(Throwable::class))->refusal)->toBeNull();
+        expect($failure->contracts)->toBe([])
+            ->and($failure->refusal)->toBe('MethodSetSpecFailure::getPrevious() narrows a method Exception declares final.')
+            ->and(MethodSet::of([new ReflectionClass(Throwable::class)], ($this->base)(Throwable::class))->refusal)->toBeNull();
     });
 
     it('keeps the final methods of a class the types name, and merges the others', function () {
         $types = [new ReflectionClass(MethodSetSpecBase::class), new ReflectionClass(MethodSetSpecHasValue::class)];
         $set = MethodSet::of($types, new NativeBase([$types[1]], static fn(string $interface): ?string => null, $types[0]));
 
-        expect(($this->returns)($set))->toBe(['name' => ': string']);
-        expect($set->refusal)->toBeNull();
+        expect(($this->returns)($set))->toBe(['name' => ': string'])
+            ->and($set->refusal)->toBeNull();
     });
 
     it('refuses an interface narrowing a final method of the class the types name', function () {
@@ -150,8 +150,8 @@ describe(MethodSet::class, function () {
         $types = [new ReflectionClass(MethodSetSpecModel::class), new ReflectionClass(MethodSetSpecCreating::class)];
         $creating = MethodSet::of($types, new NativeBase([$types[1]], static fn(string $interface): ?string => null, $types[0]));
 
-        expect(array_map(fn(MethodContract $contract) => [$contract->name, $contract->static], $model->contracts))->toBe([['named', true]]);
-        expect(array_map(fn(MethodContract $contract) => $contract->name, $creating->contracts))->toBe(['named']);
+        expect(array_map(fn(MethodContract $contract) => [$contract->name, $contract->static], $model->contracts))->toBe([['named', true]])
+            ->and(array_map(fn(MethodContract $contract) => $contract->name, $creating->contracts))->toBe(['named']);
     });
 
     it('refuses types no class can implement every declaration of', function () {

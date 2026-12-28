@@ -46,11 +46,11 @@ describe(GenerationReport::class, function () {
         GenerationReport::write($this->path, $outcome);
 
         $read = GenerationReport::read($this->path);
-        expect($read->candidates->missingSpecClasses)->toBe(['App\\Foo' => 'App\\Foo']);
-        expect($read->summary->status())->toBe('red');
-        expect($read->summary->failing())->toBe([
-            ['subject' => 'App\\Foo', 'example' => 'works', 'error' => 'Expected true but got false'],
-        ]);
+        expect($read->candidates->missingSpecClasses)->toBe(['App\\Foo' => 'App\\Foo'])
+            ->and($read->summary->status())->toBe('red')
+            ->and($read->summary->failing())->toBe([
+                ['subject' => 'App\\Foo', 'example' => 'works', 'error' => 'Expected true but got false'],
+            ]);
     });
 
     it('reads a legacy bare-candidates report as an outcome without a summary', function () {
@@ -60,8 +60,8 @@ describe(GenerationReport::class, function () {
         );
 
         $read = GenerationReport::read($this->path);
-        expect($read->candidates->missingSpecClasses)->toBe(['App\\Legacy' => 'App\\Legacy']);
-        expect($read->summary)->toBeNull();
+        expect($read->candidates->missingSpecClasses)->toBe(['App\\Legacy' => 'App\\Legacy'])
+            ->and($read->summary)->toBeNull();
     });
 
     it('reads null when the report file is missing', function () {
