@@ -8,10 +8,10 @@ describe(TemporaryDirectory::class, function () {
         $first = TemporaryDirectory::create('phpspec_tmpdir_spec_');
         $second = TemporaryDirectory::create('phpspec_tmpdir_spec_');
 
-        expect(is_dir($first->path))->toBeTrue();
-        expect(scandir($first->path))->toBe(['.', '..']);
-        expect(basename($first->path))->toStartWith('phpspec_tmpdir_spec_');
-        expect($first->path)->not()->toBe($second->path);
+        expect(is_dir($first->path))->toBeTrue()
+            ->and(scandir($first->path))->toBe(['.', '..'])
+            ->and(basename($first->path))->toStartWith('phpspec_tmpdir_spec_')
+            ->and($first->path)->not()->toBe($second->path);
 
         $first->remove();
         $second->remove();

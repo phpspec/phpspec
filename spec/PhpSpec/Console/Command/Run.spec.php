@@ -37,8 +37,8 @@ describe(Run::class, function () {
             $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
             $tester->execute(['--story' => true]);
 
-            expect($tester->getDisplay())->toContain('No features found under features/.');
-            expect($tester->getDisplay())->not()->toContain('No specs found');
+            expect($tester->getDisplay())->toContain('No features found under features/.')
+                ->and($tester->getDisplay())->not()->toContain('No specs found');
         });
 
         it('says neither suite was found when --all finds nothing', function (Filesystem $execFs) {
@@ -105,8 +105,8 @@ describe(Run::class, function () {
 
             $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
             $exitCode = $tester->execute(['--format' => 'nope']);
-            expect($exitCode)->toBe(1);
-            expect($tester->getDisplay())->toContain('Unknown format: nope');
+            expect($exitCode)->toBe(1)
+                ->and($tester->getDisplay())->toContain('Unknown format: nope');
         });
 
         it('stops when a path it was given does not exist, naming it', function (Filesystem $execFs) {
@@ -115,8 +115,8 @@ describe(Run::class, function () {
 
             $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
             $exitCode = $tester->execute(['files' => ['spec/App/Missing.spec.php:6']]);
-            expect($exitCode)->toBe(1);
-            expect($tester->getDisplay())->toContain('Path not found: spec/App/Missing.spec.php:6');
+            expect($exitCode)->toBe(1)
+                ->and($tester->getDisplay())->toContain('Path not found: spec/App/Missing.spec.php:6');
         });
 
         it('pairs each -o file with its format by position', function (Filesystem $execFs) {
@@ -132,10 +132,10 @@ describe(Run::class, function () {
                 ]);
                 $output = $tester->getDisplay();
 
-                expect($output)->toContain('No specs found');
-                expect((string) file_get_contents($dir . '/report.html'))->toContain('<!DOCTYPE html>');
-                expect((string) file_get_contents($dir . '/report.xml'))->toContain('<testsuites');
-                expect($output)->toContain('Report written to ' . $dir . '/report.html');
+                expect($output)->toContain('No specs found')
+                    ->and((string) file_get_contents($dir . '/report.html'))->toContain('<!DOCTYPE html>')
+                    ->and((string) file_get_contents($dir . '/report.xml'))->toContain('<testsuites')
+                    ->and($output)->toContain('Report written to ' . $dir . '/report.html');
             } finally {
                 @unlink($dir . '/report.html');
                 @unlink($dir . '/report.xml');
@@ -156,9 +156,9 @@ describe(Run::class, function () {
                 ]);
                 $output = $tester->getDisplay();
 
-                expect($output)->toContain('No specs found');
-                expect($output)->not()->toContain('<!DOCTYPE html>');
-                expect((string) file_get_contents($dir . '/report.html'))->toContain('<!DOCTYPE html>');
+                expect($output)->toContain('No specs found')
+                    ->and($output)->not()->toContain('<!DOCTYPE html>')
+                    ->and((string) file_get_contents($dir . '/report.html'))->toContain('<!DOCTYPE html>');
             } finally {
                 @unlink($dir . '/report.html');
                 @rmdir($dir);
@@ -199,8 +199,8 @@ describe(Run::class, function () {
 
             $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
             $tester->execute(['--filter' => 'NonExistent']);
-            expect($tester->getStatusCode())->toBe(1);
-            expect($tester->getDisplay())->toContain('No example or scenario matches --filter "NonExistent".');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and($tester->getDisplay())->toContain('No example or scenario matches --filter "NonExistent".');
         });
 
         it('has a queued worker say it ran a file that met a stop, and wait to be told what next', function () {
@@ -252,10 +252,10 @@ describe(Run::class, function () {
                 $exitCode = $tester->execute(['files' => [$dir], '--filter' => 'wanted']);
                 $output = $tester->getDisplay();
 
-                expect($exitCode)->toBe(0);
-                expect($output)->toContain('does the wanted thing');
-                expect($output)->not()->toContain('another thing');
-                expect($output)->not()->toContain('Beta');
+                expect($exitCode)->toBe(0)
+                    ->and($output)->toContain('does the wanted thing')
+                    ->and($output)->not()->toContain('another thing')
+                    ->and($output)->not()->toContain('Beta');
             } finally {
                 unlink($dir . '/Alpha.spec.php');
                 unlink($dir . '/Beta.spec.php');
@@ -282,9 +282,9 @@ describe(Run::class, function () {
                 $exitCode = $tester->execute(['files' => [$dir . '/Picky.spec.php:4']]);
                 $output = $tester->getDisplay();
 
-                expect($exitCode)->toBe(0);
-                expect($output)->toContain('second example');
-                expect($output)->not()->toContain('first example');
+                expect($exitCode)->toBe(0)
+                    ->and($output)->toContain('second example')
+                    ->and($output)->not()->toContain('first example');
             } finally {
                 unlink($dir . '/Picky.spec.php');
                 rmdir($dir);
@@ -319,8 +319,8 @@ describe(Run::class, function () {
 
             $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
             $exitCode = $tester->execute(['--parallel' => '2']);
-            expect($exitCode)->toBe(0);
-            expect($tester->getDisplay())->toContain('No specs found');
+            expect($exitCode)->toBe(0)
+                ->and($tester->getDisplay())->toContain('No specs found');
         });
 
         it('errors when the paths file does not exist', function (Filesystem $execFs) {
@@ -329,8 +329,8 @@ describe(Run::class, function () {
 
             $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
             $exitCode = $tester->execute(['--paths-from' => 'missing.txt']);
-            expect($exitCode)->toBe(1);
-            expect($tester->getDisplay())->toContain('missing.txt');
+            expect($exitCode)->toBe(1)
+                ->and($tester->getDisplay())->toContain('missing.txt');
         });
 
         it('reads spec paths from the paths file', function (Filesystem $execFs) {
@@ -343,8 +343,8 @@ describe(Run::class, function () {
             try {
                 $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
                 $exitCode = $tester->execute(['--paths-from' => $pathsFile]);
-                expect($exitCode)->toBe(1);
-                expect($tester->getDisplay())->toContain('No example or scenario in ' . sys_get_temp_dir() . '.');
+                expect($exitCode)->toBe(1)
+                    ->and($tester->getDisplay())->toContain('No example or scenario in ' . sys_get_temp_dir() . '.');
             } finally {
                 unlink($pathsFile);
             }
@@ -360,8 +360,8 @@ describe(Run::class, function () {
             try {
                 $tester = new \Symfony\Component\Console\Tester\CommandTester($cmd);
                 $exitCode = $tester->execute(['--paths-from' => $pathsFile]);
-                expect($exitCode)->toBe(1);
-                expect($tester->getDisplay())->toContain('Path not found: spec/App/NotThere.spec.php');
+                expect($exitCode)->toBe(1)
+                    ->and($tester->getDisplay())->toContain('Path not found: spec/App/NotThere.spec.php');
             } finally {
                 unlink($pathsFile);
             }

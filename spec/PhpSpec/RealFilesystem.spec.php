@@ -6,20 +6,20 @@ describe(RealFilesystem::class, function() {
 
     it("checks file existence", function() {
         $fs = new RealFilesystem();
-        expect($fs->exists(__FILE__))->toBe(true);
-        expect($fs->exists('/nonexistent/path/to/file.xyz'))->toBe(false);
+        expect($fs->exists(__FILE__))->toBe(true)
+            ->and($fs->exists('/nonexistent/path/to/file.xyz'))->toBe(false);
     });
 
     it("checks if path is a file", function() {
         $fs = new RealFilesystem();
-        expect($fs->isFile(__FILE__))->toBe(true);
-        expect($fs->isFile(__DIR__))->toBe(false);
+        expect($fs->isFile(__FILE__))->toBe(true)
+            ->and($fs->isFile(__DIR__))->toBe(false);
     });
 
     it("checks if path is a directory", function() {
         $fs = new RealFilesystem();
-        expect($fs->isDir(__DIR__))->toBe(true);
-        expect($fs->isDir(__FILE__))->toBe(false);
+        expect($fs->isDir(__DIR__))->toBe(true)
+            ->and($fs->isDir(__FILE__))->toBe(false);
     });
 
     it("reads file contents", function() {
@@ -31,8 +31,8 @@ describe(RealFilesystem::class, function() {
     it("reads file as lines", function() {
         $fs = new RealFilesystem();
         $lines = $fs->readLines(__FILE__);
-        expect(count($lines) > 0)->toBe(true);
-        expect($lines[0])->toContain('<?php');
+        expect(count($lines) > 0)->toBe(true)
+            ->and($lines[0])->toContain('<?php');
     });
 
     it("writes and reads back a file", function() {
@@ -63,8 +63,8 @@ describe(RealFilesystem::class, function() {
         chmod($dir, 0555);
 
         try {
-            expect(fn() => $fs->write($dir . '/offers.json', '{}'))->toThrow(new RuntimeException(sprintf('Cannot write %s/offers.json: permission denied.', $dir)));
-            expect(fn() => $fs->write($dir . '/ai/journal.jsonl', '{}'))->toThrow(new RuntimeException(sprintf('Cannot create %s/ai: permission denied.', $dir)));
+            expect(fn() => $fs->write($dir . '/offers.json', '{}'))->toThrow(new RuntimeException(sprintf('Cannot write %s/offers.json: permission denied.', $dir)))
+                ->and(fn() => $fs->write($dir . '/ai/journal.jsonl', '{}'))->toThrow(new RuntimeException(sprintf('Cannot create %s/ai: permission denied.', $dir)));
         } finally {
             chmod($dir, 0755);
             rmdir($dir);
@@ -85,8 +85,8 @@ describe(RealFilesystem::class, function() {
     it("scans a directory", function() {
         $fs = new RealFilesystem();
         $entries = $fs->scandir(__DIR__);
-        expect(in_array('.', $entries))->toBe(true);
-        expect(in_array('..', $entries))->toBe(true);
+        expect(in_array('.', $entries))->toBe(true)
+            ->and(in_array('..', $entries))->toBe(true);
     });
 
     it("creates directories recursively", function() {

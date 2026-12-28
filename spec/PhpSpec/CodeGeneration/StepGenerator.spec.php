@@ -23,9 +23,9 @@ describe(StepGenerator::class, function () {
             ['keyword' => 'Then', 'text' => 'an outcome'],
         ]);
 
-        expect($this->written['content'])->toContain('given("a precondition"');
-        expect($this->written['content'])->toContain('when("an action"');
-        expect($this->written['content'])->toContain('then("an outcome"');
+        expect($this->written['content'])->toContain('given("a precondition"')
+            ->and($this->written['content'])->toContain('when("an action"')
+            ->and($this->written['content'])->toContain('then("an outcome"');
     });
 
     it('generates And and But as the keyword of the step they follow', function () {
@@ -39,11 +39,11 @@ describe(StepGenerator::class, function () {
         ]);
 
         $content = $this->written['content'];
-        expect($content)->toContain('given("another precondition"');
-        expect($content)->toContain('when("not another action"');
-        expect($content)->toContain('then("another outcome"');
-        expect($content)->not()->toContain('given("not another action"');
-        expect($content)->not()->toContain('given("another outcome"');
+        expect($content)->toContain('given("another precondition"')
+            ->and($content)->toContain('when("not another action"')
+            ->and($content)->toContain('then("another outcome"')
+            ->and($content)->not()->toContain('given("not another action"')
+            ->and($content)->not()->toContain('given("another outcome"');
     });
 
     it('defaults a leading And with no preceding primary to given', function () {
@@ -99,9 +99,9 @@ describe(StepGenerator::class, function () {
             ['keyword' => 'And', 'text' => 'a note for "Monday":', 'docString' => true],
         ]);
 
-        expect($content)->toStartWith("<?php\n\nuse PhpSpec\\StoryBDD\\DataTable;\n");
-        expect($content)->toContain('given("the menu:", function (DataTable $table)');
-        expect($content)->toContain('given("a note for {string}:", function (string $arg1, string $docString)');
+        expect($content)->toStartWith("<?php\n\nuse PhpSpec\\StoryBDD\\DataTable;\n")
+            ->and($content)->toContain('given("the menu:", function (DataTable $table)')
+            ->and($content)->toContain('given("a note for {string}:", function (string $arg1, string $docString)');
     });
 
     it('imports DataTable once, however many steps take a table, and not at all when none does', function () {
@@ -113,9 +113,9 @@ describe(StepGenerator::class, function () {
         $appended = (new StepGenerator($this->filesystem))->skeleton([['keyword' => 'Given', 'text' => 'the prices:', 'table' => true]], $existing);
         $none = (new StepGenerator($this->filesystem))->skeleton([['keyword' => 'Given', 'text' => 'a basket']]);
 
-        expect(substr_count($twice, 'use PhpSpec\\StoryBDD\\DataTable;'))->toBe(1);
-        expect(substr_count($appended, 'use PhpSpec\\StoryBDD\\DataTable;'))->toBe(1);
-        expect($none)->not()->toContain('DataTable');
+        expect(substr_count($twice, 'use PhpSpec\\StoryBDD\\DataTable;'))->toBe(1)
+            ->and(substr_count($appended, 'use PhpSpec\\StoryBDD\\DataTable;'))->toBe(1)
+            ->and($none)->not()->toContain('DataTable');
     });
 
     it('drafts a complete steps file from parsed steps without touching disk', function () {
@@ -124,10 +124,10 @@ describe(StepGenerator::class, function () {
             ['keyword' => 'When', 'text' => 'I add the task "Buy milk"'],
         ]);
 
-        expect($content)->toContain('<?php');
-        expect($content)->toContain('given("I have a todo list"');
-        expect($content)->toContain('when("I add the task {string}", function (string $arg1)');
-        expect($content)->toContain('pending();');
+        expect($content)->toContain('<?php')
+            ->and($content)->toContain('given("I have a todo list"')
+            ->and($content)->toContain('when("I add the task {string}", function (string $arg1)')
+            ->and($content)->toContain('pending();');
     });
 
     it('appends only the missing steps to an existing steps file', function () {
@@ -153,8 +153,8 @@ describe(StepGenerator::class, function () {
 
     it('writes the steps file it is given, making its directory first', function (Filesystem $fs) {
         allow($fs->exists(any()))->toReturn(false);
-        expect($fs->mkdir('/proj/acceptance'))->toBeCalled();
-        expect($fs->write('/proj/acceptance/steps.php', any()))->toBeCalled();
+        expect($fs->mkdir('/proj/acceptance'))->toBeCalled()
+            ->and($fs->write('/proj/acceptance/steps.php', any()))->toBeCalled();
 
         $written = (new StepGenerator($fs))->generate('/proj/acceptance/steps.php', [['keyword' => 'Given', 'text' => 'a precondition']]);
 
@@ -174,9 +174,9 @@ describe(StepGenerator::class, function () {
             ['keyword' => 'When', 'text' => 'the user reads'],
         ], ['the user reads']);
 
-        expect($content)->toStartWith("<?php\n\ngiven(\"I visit {string}\"");
-        expect($content)->toContain('given("a precondition"');
-        expect($content)->not()->toContain('the user reads');
+        expect($content)->toStartWith("<?php\n\ngiven(\"I visit {string}\"")
+            ->and($content)->toContain('given("a precondition"')
+            ->and($content)->not()->toContain('the user reads');
     });
 
     it('turns a decimal into a {float}, taken as a float, and a whole number into an {int}', function () {
@@ -193,8 +193,8 @@ describe(StepGenerator::class, function () {
             ['keyword' => 'When', 'text' => 'I clear the list'],
         ], '', ['I have a todo list']);
 
-        expect($content)->not()->toContain('I have a todo list');
-        expect($content)->toContain('when("I clear the list"');
+        expect($content)->not()->toContain('I have a todo list')
+            ->and($content)->toContain('when("I clear the list"');
     });
 
     it('recognises a single-quoted existing definition as already defined', function () {

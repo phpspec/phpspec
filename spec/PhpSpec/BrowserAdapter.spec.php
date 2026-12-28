@@ -24,8 +24,8 @@ describe(BrowserAdapter::class, function () {
 
         $response = $adapter->request('GET', 'http://host/widgets');
 
-        expect($this->inner->requests)->toBe([['GET', 'http://host/widgets', []]]);
-        expect($response->status)->toBe(500);
+        expect($this->inner->requests)->toBe([['GET', 'http://host/widgets', []]])
+            ->and($response->status)->toBe(500);
     });
 
     it('reports each exchange through its default callback', function () {

@@ -45,9 +45,9 @@ describe(Accept::class, function () {
         $tester = ($this->tester)();
         $tester->execute(['offer' => [$offer->id]], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(0);
-        expect($tester->getDisplay())->toContain('Created src/App/Basket.php');
-        expect($this->written['/project/src/App/Basket.php'] ?? '')->toContain('class Basket');
+        expect($tester->getStatusCode())->toBe(0)
+            ->and($tester->getDisplay())->toContain('Created src/App/Basket.php')
+            ->and($this->written['/project/src/App/Basket.php'] ?? '')->toContain('class Basket');
     });
 
     it('takes several offers at once', function () {
@@ -58,17 +58,17 @@ describe(Accept::class, function () {
         $tester = ($this->tester)();
         $tester->execute(['offer' => [$first->id, $second->id]], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(0);
-        expect(array_keys($this->written))->toBe(['/project/src/App/Basket.php', '/project/src/App/Cart.php']);
+        expect($tester->getStatusCode())->toBe(0)
+            ->and(array_keys($this->written))->toBe(['/project/src/App/Basket.php', '/project/src/App/Cart.php']);
     });
 
     it('refuses an id it has never heard of, and says how offers are made', function () {
         $tester = ($this->tester)();
         $tester->execute(['offer' => ['o_nothing']], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(1);
-        expect($tester->getDisplay())->toContain('o_nothing');
-        expect($this->written)->toBe([]);
+        expect($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain('o_nothing')
+            ->and($this->written)->toBe([]);
     });
 
     it('refuses an offer that expired, saying when it was made and how long one stays', function (Filesystem $fs) {
@@ -79,9 +79,9 @@ describe(Accept::class, function () {
         $tester = new CommandTester(new Accept($fs, new OfferBook($fs, '/project', static fn(): int => $made + 13 * 86_400), '/project'));
         $tester->execute(['offer' => [$offer->id]], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(1);
-        expect($tester->getDisplay())->toContain('Offer "' . $offer->id . '" has expired: it was made 13 days ago and an offer stays for 20 minutes.');
-        expect($this->written)->toBe([]);
+        expect($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain('Offer "' . $offer->id . '" has expired: it was made 13 days ago and an offer stays for 20 minutes.')
+            ->and($this->written)->toBe([]);
     });
 
     it('tells an agent an offer expired, as an error on its own channel', function (Filesystem $fs) {
@@ -93,9 +93,9 @@ describe(Accept::class, function () {
         $tester->execute(['offer' => [$offer->id], '--format' => 'agent'], ['interactive' => false]);
 
         $document = json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR);
-        expect($document['accepted'])->toBe([]);
-        expect($document['error'])->toContain('has expired: it was made 25 minutes ago and an offer stays for 20 minutes.');
-        expect($tester->getStatusCode())->toBe(1);
+        expect($document['accepted'])->toBe([])
+            ->and($document['error'])->toContain('has expired: it was made 25 minutes ago and an offer stays for 20 minutes.')
+            ->and($tester->getStatusCode())->toBe(1);
     });
 
     it('refuses an offer the code has moved past', function () {
@@ -106,9 +106,9 @@ describe(Accept::class, function () {
         $tester = ($this->tester)();
         $tester->execute(['offer' => [$offer->id]], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(1);
-        expect($tester->getDisplay())->toContain('changed since the offer was made. Run the command that made it again to get a fresh one.');
-        expect($this->written)->toBe([]);
+        expect($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain('changed since the offer was made. Run the command that made it again to get a fresh one.')
+            ->and($this->written)->toBe([]);
     });
 
     it('applies nothing at all when one of several offers is refused', function () {
@@ -118,8 +118,8 @@ describe(Accept::class, function () {
         $tester = ($this->tester)();
         $tester->execute(['offer' => [$good->id, 'o_nothing']], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(1);
-        expect($this->written)->toBe([]);
+        expect($tester->getStatusCode())->toBe(1)
+            ->and($this->written)->toBe([]);
     });
 
     it('answers an agent on its own channel', function () {
@@ -130,14 +130,14 @@ describe(Accept::class, function () {
         $tester->execute(['offer' => [$offer->id], '--format' => 'agent'], ['interactive' => false]);
 
         $document = json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR);
-        expect($document['action'])->toBe('accept');
-        expect($document['accepted'][0])->toBe([
-            'id' => $offer->id,
-            'action' => 'create',
-            'target' => 'src/App/Basket.php',
-            'files' => ['src/App/Basket.php'],
-            'applied' => true,
-        ]);
+        expect($document['action'])->toBe('accept')
+            ->and($document['accepted'][0])->toBe([
+                'id' => $offer->id,
+                'action' => 'create',
+                'target' => 'src/App/Basket.php',
+                'files' => ['src/App/Basket.php'],
+                'applied' => true,
+            ]);
     });
 
     it('reports an offer it could not apply as not applied, with the reason, and exits 1', function () {
@@ -150,11 +150,11 @@ describe(Accept::class, function () {
         $tester->execute(['offer' => [$offer->id], '--format' => 'agent'], ['interactive' => false]);
 
         $document = json_decode(trim($tester->getDisplay()), true, flags: JSON_THROW_ON_ERROR);
-        expect($tester->getStatusCode())->toBe(1);
-        expect($document['accepted'][0]['applied'])->toBeFalse();
-        expect($document['accepted'][0]['reason'])->toContain('Source file not found');
-        expect($document['accepted'][0]['files'])->toBe([]);
-        expect($this->written)->toBe([]);
+        expect($tester->getStatusCode())->toBe(1)
+            ->and($document['accepted'][0]['applied'])->toBeFalse()
+            ->and($document['accepted'][0]['reason'])->toContain('Source file not found')
+            ->and($document['accepted'][0]['files'])->toBe([])
+            ->and($this->written)->toBe([]);
     });
 
     it('tells a person why an offer was not applied', function () {
@@ -166,8 +166,8 @@ describe(Accept::class, function () {
         $tester = ($this->tester)();
         $tester->execute(['offer' => [$offer->id]], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(1);
-        expect($tester->getDisplay())->toContain(sprintf('Offer %s was not applied: Source file not found', $offer->id));
+        expect($tester->getStatusCode())->toBe(1)
+            ->and($tester->getDisplay())->toContain(sprintf('Offer %s was not applied: Source file not found', $offer->id));
     });
 
     it('refuses an offer it already took, saying so', function () {
@@ -178,16 +178,16 @@ describe(Accept::class, function () {
         $again = ($this->tester)();
         $again->execute(['offer' => [$offer->id]], ['interactive' => false]);
 
-        expect($again->getStatusCode())->toBe(1);
-        expect($again->getDisplay())->toContain(sprintf('Offer "%s" was already accepted.', $offer->id));
+        expect($again->getStatusCode())->toBe(1)
+            ->and($again->getDisplay())->toContain(sprintf('Offer "%s" was already accepted.', $offer->id));
     });
 
     it('asks for an offer when given none, on the channel its reader reads', function () {
         $tester = ($this->tester)();
         $tester->execute(['--format' => 'agent'], ['interactive' => false]);
 
-        expect($tester->getStatusCode())->toBe(1);
-        expect(json_decode(trim($tester->getDisplay()), true)['error'] ?? null)->toBe('Name the offer to accept: phpspec accept <id>.');
+        expect($tester->getStatusCode())->toBe(1)
+            ->and(json_decode(trim($tester->getDisplay()), true)['error'] ?? null)->toBe('Name the offer to accept: phpspec accept <id>.');
     });
 
     it('tells an agent why it refused, on the same channel', function () {
@@ -235,15 +235,15 @@ describe(Accept::class, function () {
         it('carries the plan out with nobody asked, naming the files its steps wrote', function () {
             $tester = ($this->take)([($this->step)('src/App/Printer.php', "<?php\nnamespace App;\n\nfinal class Printer {}\n")], [$this->green, $this->green]);
 
-            expect($tester->getStatusCode())->toBe(0);
-            expect(($this->accepted)($tester))->toBe([
-                'id' => $this->offer->id,
-                'action' => 'refactor',
-                'target' => 'App\\Till',
-                'files' => ['src/App/Printer.php'],
-                'applied' => true,
-            ]);
-            expect($this->world->files['/project/src/App/Printer.php'] ?? '')->toContain('final class Printer');
+            expect($tester->getStatusCode())->toBe(0)
+                ->and(($this->accepted)($tester))->toBe([
+                    'id' => $this->offer->id,
+                    'action' => 'refactor',
+                    'target' => 'App\\Till',
+                    'files' => ['src/App/Printer.php'],
+                    'applied' => true,
+                ])
+                ->and($this->world->files['/project/src/App/Printer.php'] ?? '')->toContain('final class Printer');
         });
 
         it('reports a plan that stopped short as not applied, saying where it stopped', function () {
@@ -252,16 +252,16 @@ describe(Accept::class, function () {
                 ($this->step)('src/App/Till.php', "<?php // still broken\n"),
             ], [$this->green, $this->red, $this->red]);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect(($this->accepted)($tester))->toBe([
-                'id' => $this->offer->id,
-                'action' => 'refactor',
-                'target' => 'App\\Till',
-                'files' => [],
-                'applied' => false,
-                'reason' => "Stopped at step 1: step 1 is undone.\nspec/App/Till.spec.php:3  Expected 1 to be 2",
-            ]);
-            expect($this->world->files['/project/src/App/Till.php'])->toContain('final class Till {}');
+            expect($tester->getStatusCode())->toBe(1)
+                ->and(($this->accepted)($tester))->toBe([
+                    'id' => $this->offer->id,
+                    'action' => 'refactor',
+                    'target' => 'App\\Till',
+                    'files' => [],
+                    'applied' => false,
+                    'reason' => "Stopped at step 1: step 1 is undone.\nspec/App/Till.spec.php:3  Expected 1 to be 2",
+                ])
+                ->and($this->world->files['/project/src/App/Till.php'])->toContain('final class Till {}');
         });
 
         it('says in the reason what the model said when it did not answer', function () {
@@ -273,9 +273,9 @@ describe(Accept::class, function () {
         it('refuses to start over specs that do not pass', function () {
             $tester = ($this->take)([], [$this->red]);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect(($this->accepted)($tester)['applied'])->toBeFalse();
-            expect(($this->accepted)($tester)['reason'])->toBe("Specs must pass before refactoring. Fix what the run left first.\nspec/App/Till.spec.php:3  Expected 1 to be 2");
+            expect($tester->getStatusCode())->toBe(1)
+                ->and(($this->accepted)($tester)['applied'])->toBeFalse()
+                ->and(($this->accepted)($tester)['reason'])->toBe("Specs must pass before refactoring. Fix what the run left first.\nspec/App/Till.spec.php:3  Expected 1 to be 2");
         });
 
         it('refuses a plan made reading a file that has changed since', function () {
@@ -283,8 +283,8 @@ describe(Accept::class, function () {
 
             $tester = ($this->take)([], []);
 
-            expect($tester->getStatusCode())->toBe(1);
-            expect(json_decode(trim($tester->getDisplay()), true)['error'])->toBe(sprintf('Offer "%s" no longer fits spec/App/Till.spec.php, which changed since the offer was made. Run the command that made it again to get a fresh one.', $this->offer->id));
+            expect($tester->getStatusCode())->toBe(1)
+                ->and(json_decode(trim($tester->getDisplay()), true)['error'])->toBe(sprintf('Offer "%s" no longer fits spec/App/Till.spec.php, which changed since the offer was made. Run the command that made it again to get a fresh one.', $this->offer->id));
         });
     });
 });

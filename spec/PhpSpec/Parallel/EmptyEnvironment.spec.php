@@ -18,11 +18,11 @@ describe(EmptyEnvironment::class, function () {
         try {
             EmptyEnvironment::restore();
 
-            expect(getenv('EMPTY_ENV_SPEC_ONE'))->toBe('');
-            expect(getenv('EMPTY_ENV_SPEC_TWO'))->toBe('');
-            expect($_ENV['EMPTY_ENV_SPEC_ONE'])->toBe('');
-            expect($_SERVER['EMPTY_ENV_SPEC_TWO'])->toBe('');
-            expect(getenv('PHPSPEC_EMPTY_ENV'))->toBeFalse();
+            expect(getenv('EMPTY_ENV_SPEC_ONE'))->toBe('')
+                ->and(getenv('EMPTY_ENV_SPEC_TWO'))->toBe('')
+                ->and($_ENV['EMPTY_ENV_SPEC_ONE'])->toBe('')
+                ->and($_SERVER['EMPTY_ENV_SPEC_TWO'])->toBe('')
+                ->and(getenv('PHPSPEC_EMPTY_ENV'))->toBeFalse();
         } finally {
             putenv('EMPTY_ENV_SPEC_ONE');
             putenv('EMPTY_ENV_SPEC_TWO');

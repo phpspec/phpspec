@@ -40,8 +40,8 @@ describe(StepRegistry::class, function () {
         try {
             $this->registry->addStep("I filter the list", function () {});
         } catch (RuntimeException $e) {
-            expect($e->getMessage())->toContain('"I filter the list"');
-            expect($e->getMessage())->toContain('StepRegistry.spec.php');
+            expect($e->getMessage())->toContain('"I filter the list"')
+                ->and($e->getMessage())->toContain('StepRegistry.spec.php');
         }
     });
 
@@ -60,8 +60,8 @@ describe(StepRegistry::class, function () {
 
         $this->registry->adopt($other);
 
-        expect($this->registry->count())->toBe(2);
-        expect($this->registry->match("a basket"))->toBeAnInstanceOf(StepMatch::class);
+        expect($this->registry->count())->toBe(2)
+            ->and($this->registry->match("a basket"))->toBeAnInstanceOf(StepMatch::class);
     });
 
     it("refuses a title it already has when adopting, naming both definitions", function () {
@@ -86,22 +86,22 @@ describe(StepRegistry::class, function () {
             $called = true;
         });
         $match = $this->registry->match("I have a greeting");
-        expect($match)->toBeAnInstanceOf(StepMatch::class);
-        expect($match->args)->toHaveCount(0);
+        expect($match)->toBeAnInstanceOf(StepMatch::class)
+            ->and($match->args)->toHaveCount(0);
     });
 
     it("matches {int} placeholder and captures integer", function () {
         $this->registry->addStep("I have {int} cucumbers", function ($n) {});
         $match = $this->registry->match("I have 5 cucumbers");
-        expect($match)->toBeAnInstanceOf(StepMatch::class);
-        expect($match->args[0])->toBe("5");
+        expect($match)->toBeAnInstanceOf(StepMatch::class)
+            ->and($match->args[0])->toBe("5");
     });
 
     it("matches {float} placeholder and captures the decimal", function () {
         $this->registry->addStep("the price is {float}", function ($price) {});
         $match = $this->registry->match("the price is 4.5");
-        expect($match)->toBeAnInstanceOf(StepMatch::class);
-        expect($match->args[0])->toBe("4.5");
+        expect($match)->toBeAnInstanceOf(StepMatch::class)
+            ->and($match->args[0])->toBe("4.5");
     });
 
     it("does not take a decimal for an {int}", function () {
@@ -112,29 +112,29 @@ describe(StepRegistry::class, function () {
     it("matches {string} placeholder and captures quoted text", function () {
         $this->registry->addStep("I greet {string}", function ($name) {});
         $match = $this->registry->match('I greet "World"');
-        expect($match)->toBeAnInstanceOf(StepMatch::class);
-        expect($match->args[0])->toBe("World");
+        expect($match)->toBeAnInstanceOf(StepMatch::class)
+            ->and($match->args[0])->toBe("World");
     });
 
     it("matches {word} placeholder", function () {
         $this->registry->addStep("the color is {word}", function ($color) {});
         $match = $this->registry->match("the color is blue");
-        expect($match)->toBeAnInstanceOf(StepMatch::class);
-        expect($match->args[0])->toBe("blue");
+        expect($match)->toBeAnInstanceOf(StepMatch::class)
+            ->and($match->args[0])->toBe("blue");
     });
 
     it("matches {*} wildcard placeholder", function () {
         $this->registry->addStep("I see {*}", function ($text) {});
         $match = $this->registry->match("I see everything is fine");
-        expect($match)->toBeAnInstanceOf(StepMatch::class);
-        expect($match->args[0])->toBe("everything is fine");
+        expect($match)->toBeAnInstanceOf(StepMatch::class)
+            ->and($match->args[0])->toBe("everything is fine");
     });
 
     it("matches multiple placeholders", function () {
         $this->registry->addStep("I have {int} {word} items", function ($n, $kind) {});
         $match = $this->registry->match("I have 3 red items");
-        expect($match->args[0])->toBe("3");
-        expect($match->args[1])->toBe("red");
+        expect($match->args[0])->toBe("3")
+            ->and($match->args[1])->toBe("red");
     });
 
     it("does not match partial text", function () {

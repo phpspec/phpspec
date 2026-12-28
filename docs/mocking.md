@@ -408,6 +408,26 @@ expect($logger->log('test'))->toBeCalled()->atMost(2)->times();
 expect($logger->log('other'))->not()->toBeCalled();
 ```
 
+`exactly()`, `atLeast()` and `atMost()` are counts once `times()` follows
+them. One left without it fails the example on its line:
+
+```
+exactly(3) was left without times().
+```
+
+### Joining call checks
+
+`and()` joins another expectation to a call check, after the check itself or
+after its count, as it does after [any matcher](matchers.md#joining-expectations):
+
+```php
+expect($logger->log('test'))->toBeCalled()->once()
+    ->and($mailer->send(any()))->not()->toBeCalled();
+
+expect($logger->log('test'))->toHaveBeenCalled()->twice()
+    ->and($mailer->send(any()))->toHaveBeenCalled();
+```
+
 ## Argument Matchers
 
 An argument written as a value matches by value: a scalar strictly, an object

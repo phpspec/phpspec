@@ -38,8 +38,8 @@ describe(OfferBook::class, function () {
         (new OfferBook($fs))->record($second);
 
         $book = new OfferBook($fs);
-        expect($book->find($first->id))->not()->toBeNull();
-        expect($book->find($second->id))->not()->toBeNull();
+        expect($book->find($first->id))->not()->toBeNull()
+            ->and($book->find($second->id))->not()->toBeNull();
     });
 
     it('records the same offer once, however often it is offered', function (Filesystem $fs) {
@@ -64,8 +64,8 @@ describe(OfferBook::class, function () {
         }
 
         $book = new OfferBook($fs);
-        expect($book->find($offers[0]->id))->toBeNull();
-        expect($book->find($offers[count($offers) - 1]->id))->not()->toBeNull();
+        expect($book->find($offers[0]->id))->toBeNull()
+            ->and($book->find($offers[count($offers) - 1]->id))->not()->toBeNull();
     });
 
     it('forgets an offer after twenty minutes, so a stale one is not taken', function (Filesystem $fs) {
@@ -73,8 +73,8 @@ describe(OfferBook::class, function () {
         $offer = Offer::generate('create_class', 'App\\Coupon', []);
         (new OfferBook($fs, null, static fn(): int => $made))->record($offer);
 
-        expect((new OfferBook($fs, null, static fn(): int => $made + 1_199))->find($offer->id))->not()->toBeNull();
-        expect((new OfferBook($fs, null, static fn(): int => $made + 1_200))->find($offer->id))->toBeNull();
+        expect((new OfferBook($fs, null, static fn(): int => $made + 1_199))->find($offer->id))->not()->toBeNull()
+            ->and((new OfferBook($fs, null, static fn(): int => $made + 1_200))->find($offer->id))->toBeNull();
     });
 
     it('still says when an expired offer was made, until the book is next written', function (Filesystem $fs) {
@@ -83,9 +83,9 @@ describe(OfferBook::class, function () {
         (new OfferBook($fs, null, static fn(): int => $made))->record($offer);
 
         $later = new OfferBook($fs, null, static fn(): int => $made + 3_000);
-        expect($later->find($offer->id))->toBeNull();
-        expect($later->ageOf($offer->id))->toBe(3_000);
-        expect($later->ageOf('o_nothing'))->toBeNull();
+        expect($later->find($offer->id))->toBeNull()
+            ->and($later->ageOf($offer->id))->toBe(3_000)
+            ->and($later->ageOf('o_nothing'))->toBeNull();
     });
 
     it('counts the twenty minutes from when the offer was last made', function (Filesystem $fs) {
@@ -103,8 +103,8 @@ describe(OfferBook::class, function () {
         (new OfferBook($fs, null, static fn(): int => $made + 2 * 1_200))->record(Offer::write('src/App/New.php', '<?php', true, ''));
 
         $stored = json_decode($this->stored, true)['offers'];
-        expect($stored)->toHaveLength(1);
-        expect($stored[0]['target'])->toBe('src/App/New.php');
+        expect($stored)->toHaveLength(1)
+            ->and($stored[0]['target'])->toBe('src/App/New.php');
     });
 
     it('survives a book that was damaged on disk', function (Filesystem $fs) {

@@ -38,11 +38,11 @@ describe(CpuCount::class, function () {
     it('is the quota a control group gives, rounded up, never more than the machine has', function () {
         $answering = ($this->answering)('64');
 
-        expect((new CpuCount(($this->cgroups)(['cpu.max' => "150000 100000\n"]), 'Linux', $answering))->count())->toBe(2);
-        expect((new CpuCount(($this->cgroups)(['cpu.max' => "max 100000\n"]), 'Linux', $answering))->count())->toBe(64);
-        expect((new CpuCount(($this->cgroups)(['cpu/cpu.cfs_quota_us' => "200000\n", 'cpu/cpu.cfs_period_us' => "100000\n"]), 'Linux', $answering))->count())->toBe(2);
-        expect((new CpuCount(($this->cgroups)(['cpu/cpu.cfs_quota_us' => "-1\n", 'cpu/cpu.cfs_period_us' => "100000\n"]), 'Linux', $answering))->count())->toBe(64);
-        expect((new CpuCount(($this->cgroups)(['cpu.max' => "1600000 100000\n"]), 'Linux', ($this->answering)('4')))->count())->toBe(4);
+        expect((new CpuCount(($this->cgroups)(['cpu.max' => "150000 100000\n"]), 'Linux', $answering))->count())->toBe(2)
+            ->and((new CpuCount(($this->cgroups)(['cpu.max' => "max 100000\n"]), 'Linux', $answering))->count())->toBe(64)
+            ->and((new CpuCount(($this->cgroups)(['cpu/cpu.cfs_quota_us' => "200000\n", 'cpu/cpu.cfs_period_us' => "100000\n"]), 'Linux', $answering))->count())->toBe(2)
+            ->and((new CpuCount(($this->cgroups)(['cpu/cpu.cfs_quota_us' => "-1\n", 'cpu/cpu.cfs_period_us' => "100000\n"]), 'Linux', $answering))->count())->toBe(64)
+            ->and((new CpuCount(($this->cgroups)(['cpu.max' => "1600000 100000\n"]), 'Linux', ($this->answering)('4')))->count())->toBe(4);
     });
 
     it('asks macOS by sysctl, and reads Windows from its environment', function () {
@@ -53,13 +53,13 @@ describe(CpuCount::class, function () {
             return '10';
         };
 
-        expect((new CpuCount(($this->cgroups)([]), 'Darwin', $answering))->count())->toBe(10);
-        expect($asked)->toBe(['sysctl -n hw.ncpu']);
-        expect((new CpuCount(($this->cgroups)([]), 'Windows', $answering, ['NUMBER_OF_PROCESSORS' => '12']))->count())->toBe(12);
+        expect((new CpuCount(($this->cgroups)([]), 'Darwin', $answering))->count())->toBe(10)
+            ->and($asked)->toBe(['sysctl -n hw.ncpu'])
+            ->and((new CpuCount(($this->cgroups)([]), 'Windows', $answering, ['NUMBER_OF_PROCESSORS' => '12']))->count())->toBe(12);
     });
 
     it('is four when the machine does not say', function () {
-        expect((new CpuCount(($this->cgroups)([]), 'Linux', ($this->answering)(null)))->count())->toBe(4);
-        expect((new CpuCount(($this->cgroups)([]), 'Linux', ($this->answering)("nproc: not found\n")))->count())->toBe(4);
+        expect((new CpuCount(($this->cgroups)([]), 'Linux', ($this->answering)(null)))->count())->toBe(4)
+            ->and((new CpuCount(($this->cgroups)([]), 'Linux', ($this->answering)("nproc: not found\n")))->count())->toBe(4);
     });
 });

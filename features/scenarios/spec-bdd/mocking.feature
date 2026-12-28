@@ -1748,6 +1748,128 @@ Feature: Mocking
     When I run the spec
     Then all examples should pass
 
+  Scenario: A doubled call joined with and is verified as one given to expect
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+          public function level(): string;
+      }
+      """
+    And a spec with example:
+      """
+      $logger = mock(App\Logger::class);
+      allow($logger->level())->toReturn('debug');
+      expect($logger->level())->toBe('debug')
+          ->and($logger->log('hello'))->toBeCalled();
+      $logger->log('hello');
+      """
+    When I run the spec
+    Then all examples should pass
+
+  Scenario: A doubled call joined with and fails the example when the call is never made
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+      }
+      """
+    And a spec with example:
+      """
+      $logger = mock(App\Logger::class);
+      expect(true)->toBeTrue()
+          ->and($logger->log('hello'))->toBeCalled();
+      """
+    When I run the spec
+    Then 1 example should fail
+
+  Scenario: An expectation joins the calls a double is to receive, counts included
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+          public function flush(): void;
+      }
+      """
+    And a spec with example:
+      """
+      $logger = mock(App\Logger::class);
+      expect($logger->log('hello'))->toBeCalled()->twice()
+          ->and($logger->flush())->toBeCalled()
+          ->and($logger->log('bye'))->not()->toBeCalled()
+          ->and(true)->toBeTrue();
+      $logger->log('hello');
+      $logger->log('hello');
+      $logger->flush();
+      """
+    When I run the spec
+    Then all examples should pass
+
+  Scenario: An expectation joins the calls a double has received, counts included
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+          public function flush(): void;
+      }
+      """
+    And a spec with example:
+      """
+      $logger = mock(App\Logger::class);
+      $logger->log('hello');
+      $logger->log('hello');
+      $logger->flush();
+      expect($logger->log('hello'))->toHaveBeenCalled()->twice()
+          ->and($logger->flush())->toHaveBeenCalled()->exactly(1)->times()
+          ->and($logger->log('bye'))->not()->toHaveBeenCalled()
+          ->and($logger->flush())->toHaveBeenCalled()
+          ->and(true)->toBeTrue();
+      """
+    When I run the spec
+    Then all examples should pass
+
+  Scenario: A call check joined with and fails on its own line, naming the count received
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+          public function flush(): void;
+      }
+      """
+    And a spec file "spec/App/Joined.spec.php":
+      """
+      <?php
+      describe('Joined', function () {
+          it('logs once', function () {
+              $logger = mock(App\Logger::class);
+              $logger->log('hello');
+              $logger->log('hello');
+              $logger->flush();
+              expect($logger->flush())->toHaveBeenCalled()->once()
+                  ->and($logger->log('hello'))->toHaveBeenCalled()->once();
+          });
+      });
+      """
+    When I run phpspec run
+    Then the output should contain "Expected App\Logger::log() to have been called exactly 1 time(s), but was called 2 time(s)"
+    And the output should contain "Joined.spec.php:9"
+    And the exit code should be 1
+
   Scenario: Verifying a method was called with specific arguments
     Given an interface "src/App/Logger.php":
       """
@@ -1809,6 +1931,103 @@ Feature: Mocking
     When I run the spec
     Then the output should contain "Expected App\Logger::log() to have been called exactly 1 time(s), but was called 2 time(s)"
     And the exit code should be 1
+
+  Scenario: A count of calls to come, left without times(), fails the example where it is written
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+      }
+      """
+    And a spec file "spec/App/Counted.spec.php":
+      """
+      <?php
+      describe('Counted', function () {
+          it('logs', function () {
+              $logger = mock(App\Logger::class);
+              expect($logger->log('hello'))->toBeCalled()
+                  ->exactly(5);
+              $logger->log('hello');
+          });
+      });
+      """
+    When I run phpspec run
+    Then the output should contain "exactly(5) was left without times()."
+    And the output should contain "Counted.spec.php:6"
+    And the exit code should be 1
+
+  Scenario: A count of calls made, left without times(), fails the example where it is written
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+      }
+      """
+    And a spec file "spec/App/Counted.spec.php":
+      """
+      <?php
+      describe('Counted', function () {
+          it('logged', function () {
+              $logger = mock(App\Logger::class);
+              $logger->log('hello');
+              expect($logger->log('hello'))->toHaveBeenCalled()
+                  ->atLeast(1);
+          });
+      });
+      """
+    When I run phpspec run
+    Then the output should contain "atLeast(1) was left without times()."
+    And the output should contain "Counted.spec.php:7"
+    And the exit code should be 1
+
+  Scenario: A count left without times() fails the example when another expectation is joined to it
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+      }
+      """
+    And a spec with example:
+      """
+      $logger = mock(App\Logger::class);
+      $logger->log('hello');
+      expect($logger->log('hello'))->toHaveBeenCalled()->atMost(3)
+          ->and(true)->toBeTrue();
+      """
+    When I run the spec
+    Then the output should contain "atMost(3) was left without times()."
+    And the exit code should be 1
+
+  Scenario: A count followed by times() is judged as before
+    Given an interface "src/App/Logger.php":
+      """
+      <?php
+      namespace App;
+
+      interface Logger {
+          public function log(string $message): void;
+      }
+      """
+    And a spec with example:
+      """
+      $logger = mock(App\Logger::class);
+      expect($logger->log('hello'))->toBeCalled()->exactly(2)->times();
+      $logger->log('hello');
+      $logger->log('hello');
+      expect($logger->log('hello'))->toHaveBeenCalled()->atLeast(2)->times()
+          ->and($logger->log('hello'))->toHaveBeenCalled()->atMost(2)->times();
+      """
+    When I run the spec
+    Then all examples should pass
 
   Scenario: toHaveBeenCalled() judges the calls made before it was written
     Given an interface "src/App/Logger.php":

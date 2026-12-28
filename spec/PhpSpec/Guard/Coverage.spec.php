@@ -7,17 +7,17 @@ describe(Coverage::class, function () {
     it('answers all three of covered, unreached and not executable', function () {
         $coverage = Coverage::fromHits(['/app/src/Basket.php' => [7 => 1, 8 => -1, 9 => -2]], '/app');
 
-        expect($coverage->covers('src/Basket.php', 7))->toBeTrue();
-        expect($coverage->covers('src/Basket.php', 8))->toBeFalse();
-        expect($coverage->isExecutable('src/Basket.php', 8))->toBeTrue();
-        expect($coverage->isExecutable('src/Basket.php', 9))->toBeFalse();
+        expect($coverage->covers('src/Basket.php', 7))->toBeTrue()
+            ->and($coverage->covers('src/Basket.php', 8))->toBeFalse()
+            ->and($coverage->isExecutable('src/Basket.php', 8))->toBeTrue()
+            ->and($coverage->isExecutable('src/Basket.php', 9))->toBeFalse();
     });
 
     it('knows which files the run loaded', function () {
         $coverage = Coverage::fromHits(['/app/src/Basket.php' => [7 => 1]], '/app');
 
-        expect($coverage->knows('src/Basket.php'))->toBeTrue();
-        expect($coverage->knows('src/Coupon.php'))->toBeFalse();
+        expect($coverage->knows('src/Basket.php'))->toBeTrue()
+            ->and($coverage->knows('src/Coupon.php'))->toBeFalse();
     });
 
     // Guard reads a file the run never loaded from its source, and calls every
@@ -37,8 +37,8 @@ describe(Coverage::class, function () {
 
             $coverage = Coverage::fromHits($hits, $directory . '/src/..');
 
-            expect($coverage->knows('src/Basket.php'))->toBeTrue();
-            expect($coverage->covers('src/Basket.php', 7))->toBeTrue();
+            expect($coverage->knows('src/Basket.php'))->toBeTrue()
+                ->and($coverage->covers('src/Basket.php', 7))->toBeTrue();
         } finally {
             @rmdir($directory . '/src');
             @rmdir($directory);
@@ -46,9 +46,9 @@ describe(Coverage::class, function () {
     });
 
     it('says when it holds no evidence at all', function () {
-        expect(Coverage::nothing()->isEmpty())->toBeTrue();
-        expect(Coverage::fromHits([], '/app')->isEmpty())->toBeTrue();
-        expect(Coverage::fromHits(['/app/src/Basket.php' => [7 => 1]], '/app')->isEmpty())->toBeFalse();
+        expect(Coverage::nothing()->isEmpty())->toBeTrue()
+            ->and(Coverage::fromHits([], '/app')->isEmpty())->toBeTrue()
+            ->and(Coverage::fromHits(['/app/src/Basket.php' => [7 => 1]], '/app')->isEmpty())->toBeFalse();
     });
 
 });

@@ -11,8 +11,8 @@ use PhpSpec\Coverage\LivePhpRuntime;
 describe(TurbocovDriver::class, function () {
 
     it('is a coverage driver, one that can tell of branches', function () {
-        expect(new TurbocovDriver())->toBeAnInstanceOf(CoverageDriver::class);
-        expect(new TurbocovDriver())->toBeAnInstanceOf(BranchDriver::class);
+        expect(new TurbocovDriver())->toBeAnInstanceOf(CoverageDriver::class)
+            ->and(new TurbocovDriver())->toBeAnInstanceOf(BranchDriver::class);
     });
 
     if (!filter_var(ini_get('turbocov.branches'), FILTER_VALIDATE_BOOL)) {
@@ -44,10 +44,10 @@ describe(TurbocovDriver::class, function () {
             $driver->stop();
             $afterBoth = $ranOf($driver);
 
-            expect($afterOne[0])->toBeGreaterThan(0);
-            expect($afterBoth[0])->toBeGreaterThan($afterOne[0]);
-            expect($afterBoth[1])->toBe($afterOne[1]);
-            expect($afterBoth[1])->toBeGreaterThan($afterBoth[0]);
+            expect($afterOne[0])->toBeGreaterThan(0)
+                ->and($afterBoth[0])->toBeGreaterThan($afterOne[0])
+                ->and($afterBoth[1])->toBe($afterOne[1])
+                ->and($afterBoth[1])->toBeGreaterThan($afterBoth[0]);
         });
 
     }
@@ -61,9 +61,9 @@ describe(TurbocovDriver::class, function () {
             CoverageData::countLines([1 => 1, 2 => -2]);
             $data = $driver->stop();
 
-            expect($data)->toHaveKey($probe);
-            expect($data[$probe])->toContain(1);
-            expect($data[$probe])->toContain(-1);
+            expect($data)->toHaveKey($probe)
+                ->and($data[$probe])->toContain(1)
+                ->and($data[$probe])->toContain(-1);
             $values = array_values(array_unique(array_merge(...array_values($data))));
             sort($values);
             expect($values)->toBe([-1, 1]);
@@ -91,8 +91,8 @@ describe(TurbocovDriver::class, function () {
             CoverageData::countLines([1 => 1]);
             $second = $driver->stop();
 
-            expect($first[$probe])->toContain(-1);
-            expect(array_values(array_unique($second[$probe])))->toBe([1]);
+            expect($first[$probe])->toContain(-1)
+                ->and(array_values(array_unique($second[$probe])))->toBe([1]);
         });
 
         it('keeps what it recorded across a pause, for the next stop', function () use ($probe) {
@@ -137,9 +137,9 @@ describe(TurbocovDriver::class, function () {
             $both = array_values(array_unique([...$skipping, ...$counting]));
             sort($both);
 
-            expect(array_diff($skipping, $counting))->not()->toBe([]);
-            expect(array_diff($counting, $skipping))->not()->toBe([]);
-            expect($ranBy([1 => -2], [1 => 1]))->toBe($both);
+            expect(array_diff($skipping, $counting))->not()->toBe([])
+                ->and(array_diff($counting, $skipping))->not()->toBe([])
+                ->and($ranBy([1 => -2], [1 => 1]))->toBe($both);
         });
 
     }

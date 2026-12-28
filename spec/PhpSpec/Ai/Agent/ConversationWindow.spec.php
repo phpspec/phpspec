@@ -28,8 +28,8 @@ describe(ConversationWindow::class, function () {
 
         $result = $window->apply($messages);
 
-        expect(count($result))->toBe(3);
-        expect($result[1]->content)->toBe('a');
+        expect(count($result))->toBe(3)
+            ->and($result[1]->content)->toBe('a');
     });
 
     it('folds the oldest turns into a summary past the threshold, keeping system and recent turns', function () {
@@ -46,20 +46,20 @@ describe(ConversationWindow::class, function () {
         $contents = implode("\n", array_map(fn($m) => is_string($m->content) ? $m->content : '', $result));
 
         // The system prompt is preserved at the head.
-        expect($result[0]->role)->toBe(Role::System);
-        expect($result[0]->content)->toBe('SYS');
+        expect($result[0]->role)->toBe(Role::System)
+            ->and($result[0]->content)->toBe('SYS');
 
         // A rolling summary replaces the oldest turns, and lists their artifacts.
-        expect($result[1]->role)->toBe(Role::User);
-        expect($result[1]->content)->toContain('[Earlier in this session]');
-        expect($result[1]->content)->toContain('src/App/F1.php');
+        expect($result[1]->role)->toBe(Role::User)
+            ->and($result[1]->content)->toContain('[Earlier in this session]')
+            ->and($result[1]->content)->toContain('src/App/F1.php');
 
         // The retained tail begins on a clean user boundary (no orphan tool result).
         expect($result[2]->role)->toBe(Role::User);
 
         // Recent turns survive verbatim; the whole thing is smaller.
-        expect($contents)->toContain('input 6');
-        expect(count($result))->toBeLessThan(count($messages));
+        expect($contents)->toContain('input 6')
+            ->and(count($result))->toBeLessThan(count($messages));
     });
 
     it('records the last suite state seen in the summary', function () {
@@ -92,8 +92,8 @@ describe(ConversationWindow::class, function () {
 
         // Nothing folded: no summary, history intact rather than split mid-turn.
         expect(implode("\n", array_map(fn($m) => is_string($m->content) ? $m->content : '', $result)))
-            ->not()->toContain('[Earlier in this session]');
-        expect(count($result))->toBe(6);
+            ->not()->toContain('[Earlier in this session]')
+            ->and(count($result))->toBe(6);
     });
 
     it('starts the compacted conversation from the system prompt in force where it cuts, so a swapped role survives', function () {
@@ -106,8 +106,8 @@ describe(ConversationWindow::class, function () {
 
         $result = $window->apply($messages);
 
-        expect($result[0]->content)->toBe('DRIVER CONTRACT');
-        expect(array_filter($result, fn(Message $message) => $message->role === Role::System))->toHaveLength(1);
+        expect($result[0]->content)->toBe('DRIVER CONTRACT')
+            ->and(array_filter($result, fn(Message $message) => $message->role === Role::System))->toHaveLength(1);
     });
 
     it('leaves the history alone when the cut would fold nothing but the system prompt', function () {

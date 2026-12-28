@@ -7,9 +7,9 @@ describe(Response::class, function () {
     it('constructs with status, body, and headers', function () {
         $response = new Response(200, 'hello', ['Content-Type' => 'text/plain']);
 
-        expect($response->status)->toBe(200);
-        expect($response->body)->toBe('hello');
-        expect($response->headers)->toBe(['Content-Type' => 'text/plain']);
+        expect($response->status)->toBe(200)
+            ->and($response->body)->toBe('hello')
+            ->and($response->headers)->toBe(['Content-Type' => 'text/plain']);
     });
 
     it('decodes JSON body into json property', function () {
@@ -53,8 +53,8 @@ describe(Response::class, function () {
     it('reports json as isset', function () {
         $response = new Response(200, '{}');
 
-        expect(isset($response->json))->toBeTrue();
-        expect(isset($response->foo))->toBeFalse();
+        expect(isset($response->json))->toBeTrue()
+            ->and(isset($response->foo))->toBeFalse();
     });
 
 });

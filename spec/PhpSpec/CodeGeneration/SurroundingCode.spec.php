@@ -17,9 +17,9 @@ describe(SurroundingCode::class, function () {
         $code = new SurroundingCode('/app/Foo.php', 5, 2, 2, $fs);
         $result = $code->toArray();
 
-        expect($result)->toHaveCount(5);
-        expect(array_key_first($result))->toBe(3);
-        expect(array_key_last($result))->toBe(7);
+        expect($result)->toHaveCount(5)
+            ->and(array_key_first($result))->toBe(3)
+            ->and(array_key_last($result))->toBe(7);
     });
 
     it("handles lines near the start of a file", function (Filesystem $fs) {
@@ -49,9 +49,9 @@ describe(SurroundingCode::class, function () {
         $code = new SurroundingCode('/app/Big.php', 10, 3, 3, $fs);
         $result = $code->toArray();
 
-        expect($result)->toHaveCount(7);
-        expect(array_key_first($result))->toBe(7);
-        expect(array_key_last($result))->toBe(13);
+        expect($result)->toHaveCount(7)
+            ->and(array_key_first($result))->toBe(7)
+            ->and(array_key_last($result))->toBe(13);
     });
 
 });

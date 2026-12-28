@@ -424,8 +424,8 @@ describe(Double::class, function() {
         });
 
         it("doubles a class returning by reference, and a class that takes one in its constructor", function () {
-            expect(Double::getInstance(DoubleSpecHolder::class)->get())->toBe([]);
-            expect(Double::getInstance(DoubleSpecUsesHolder::class))->toBeAnInstanceOf(DoubleSpecUsesHolder::class);
+            expect(Double::getInstance(DoubleSpecHolder::class)->get())->toBe([])
+                ->and(Double::getInstance(DoubleSpecUsesHolder::class))->toBeAnInstanceOf(DoubleSpecUsesHolder::class);
         });
 
         it("hands a callback each default built with new, built afresh on each call", function () {
@@ -437,17 +437,17 @@ describe(Double::class, function() {
                 return $clock->at + $clocks[0]->at;
             });
 
-            expect($double->at())->toBe(5);
-            expect($double->at())->toBe(5);
-            expect($seen[0])->not()->toBe($seen[1]);
+            expect($double->at())->toBe(5)
+                ->and($double->at())->toBe(5)
+                ->and($seen[0])->not()->toBe($seen[1]);
         });
 
         it("builds a default left out before a named argument, and keeps a null given for it", function () {
             $double = Double::getInstance(DoubleSpecNewDefault::class);
             allow($double->maybe(any(), any()))->toReturnUsing(fn(?DoubleSpecClock $clock, int $mode): ?int => $clock === null ? null : $clock->at + $mode);
 
-            expect($double->maybe(mode: 1))->toBe(10);
-            expect($double->maybe(null, 1))->toBeNull();
+            expect($double->maybe(mode: 1))->toBe(10)
+                ->and($double->maybe(null, 1))->toBeNull();
         });
 
         it("writes back through an argument a callback takes by reference", function () {
@@ -476,8 +476,8 @@ describe(Double::class, function() {
             $first = 1;
             $second = 2;
 
-            expect($double->fill($first, $second))->toBe(2);
-            expect([$first, $second])->toBe([2, 3]);
+            expect($double->fill($first, $second))->toBe(2)
+                ->and([$first, $second])->toBe([2, 3]);
         });
 
         it("hands back the reference a callback returns by reference", function () {
@@ -499,8 +499,8 @@ describe(Double::class, function() {
             allow($double->take($anything))->toReturnUsing(fn($value) => $value);
             $value = '7';
 
-            expect($double->take($value))->toBe(7);
-            expect($value)->toBe(7);
+            expect($double->take($value))->toBe(7)
+                ->and($value)->toBe(7);
         });
 
         it("records the named arguments a variadic collects, held to its type", function () {
@@ -508,9 +508,9 @@ describe(Double::class, function() {
 
             $double->log('hi', user: '7');
 
-            expect($double->log('hi', user: 7))->toHaveBeenCalled();
-            expect($double->log('hi', user: 8))->not()->toHaveBeenCalled();
-            expect($double->log('hi', 7))->not()->toHaveBeenCalled();
+            expect($double->log('hi', user: 7))->toHaveBeenCalled()
+                ->and($double->log('hi', user: 8))->not()->toHaveBeenCalled()
+                ->and($double->log('hi', 7))->not()->toHaveBeenCalled();
         });
 
         it("hands a callback the named arguments a by-reference variadic collects, as references", function () {
@@ -526,8 +526,8 @@ describe(Double::class, function() {
             $first = 1;
             $second = 2;
 
-            expect($double->fill($first, second: $second))->toBe(2);
-            expect([$first, $second])->toBe([2, 3]);
+            expect($double->fill($first, second: $second))->toBe(2)
+                ->and([$first, $second])->toBe([2, 3]);
         });
 
         it("records the named arguments a by-reference variadic collects as they were when the call was made", function () {
@@ -588,24 +588,24 @@ describe(Double::class, function() {
             $bag = Double::getInstance(DoubleSpecBag::class);
             allow($bag->getIterator())->toReturn(new ArrayIterator([1, 2]));
 
-            expect(iterator_to_array($bag))->toBe([1, 2]);
-            expect(iterator_to_array(dummy(DoubleSpecBag::class)))->toBe([]);
+            expect(iterator_to_array($bag))->toBe([1, 2])
+                ->and(iterator_to_array(dummy(DoubleSpecBag::class)))->toBe([]);
         });
 
         it("is an Exception when built on Throwable, keeping what Exception declares final", function () {
             $failure = Double::getInstance(DoubleSpecFailure::class);
 
-            expect($failure)->toBeAnInstanceOf(Exception::class);
-            expect($failure->getMessage())->toBe('');
-            expect(fn() => throw $failure)->toThrow(DoubleSpecFailure::class);
+            expect($failure)->toBeAnInstanceOf(Exception::class)
+                ->and($failure->getMessage())->toBe('')
+                ->and(fn() => throw $failure)->toThrow(DoubleSpecFailure::class);
         });
 
         it("is a DateTimeImmutable when built on DateTimeInterface, its methods stubbed", function () {
             $moment = Double::getInstance(DoubleSpecMoment::class);
             allow($moment->format('Y'))->toReturn('2026');
 
-            expect($moment)->toBeAnInstanceOf(DateTimeImmutable::class);
-            expect($moment->format('Y'))->toBe('2026');
+            expect($moment)->toBeAnInstanceOf(DateTimeImmutable::class)
+                ->and($moment->format('Y'))->toBe('2026');
         });
 
         it("refuses one only an enum can implement, saying why", function () {
@@ -616,26 +616,26 @@ describe(Double::class, function() {
         it("stands in for each as a return type, refusing the enum-only one only when it is called", function () {
             $source = dummy(DoubleSpecNativeSource::class);
 
-            expect($source->bag())->toBeAnInstanceOf(DoubleSpecBag::class);
-            expect($source->failure())->toBeAnInstanceOf(DoubleSpecFailure::class);
-            expect($source->moment())->toBeAnInstanceOf(DoubleSpecMoment::class);
-            expect($source->counted())->toBeAnInstanceOf(DoubleSpecSized::class);
-            expect($source->name())->toBe('');
-            expect(fn() => $source->label())
-                ->toThrow(LogicException::class, 'PhpSpec cannot stand in for the return type of DoubleSpecNativeSource::label(): no double of DoubleSpecLabelled can be made. Only an enum can implement UnitEnum, and no enum implementing DoubleSpecLabelled was found.');
+            expect($source->bag())->toBeAnInstanceOf(DoubleSpecBag::class)
+                ->and($source->failure())->toBeAnInstanceOf(DoubleSpecFailure::class)
+                ->and($source->moment())->toBeAnInstanceOf(DoubleSpecMoment::class)
+                ->and($source->counted())->toBeAnInstanceOf(DoubleSpecSized::class)
+                ->and($source->name())->toBe('')
+                ->and(fn() => $source->label())
+                    ->toThrow(LogicException::class, 'PhpSpec cannot stand in for the return type of DoubleSpecNativeSource::label(): no double of DoubleSpecLabelled can be made. Only an enum can implement UnitEnum, and no enum implementing DoubleSpecLabelled was found.');
         });
 
         it("answers the first case of the first enum, by name, implementing one only an enum can implement, a mock as a dummy", function () {
-            expect(Double::getInstance(DoubleSpecShadeSource::class)->shade())->toBe(DoubleSpecAShade::Pale);
-            expect(dummy(DoubleSpecShadeSource::class)->shade())->toBe(DoubleSpecAShade::Pale);
+            expect(Double::getInstance(DoubleSpecShadeSource::class)->shade())->toBe(DoubleSpecAShade::Pale)
+                ->and(dummy(DoubleSpecShadeSource::class)->shade())->toBe(DoubleSpecAShade::Pale);
         });
 
         it("takes a stub of any case implementing it, and answers null where it allows null", function () {
             $source = mock(DoubleSpecShadeSource::class);
             allow($source->shade())->toReturn(DoubleSpecShade::Dark);
 
-            expect($source->shade())->toBe(DoubleSpecShade::Dark);
-            expect(dummy(DoubleSpecShadeSource::class)->maybe())->toBeNull();
+            expect($source->shade())->toBe(DoubleSpecShade::Dark)
+                ->and(dummy(DoubleSpecShadeSource::class)->maybe())->toBeNull();
         });
 
         it("looks for no enum to answer PHP's own BackedEnum with", function () {
@@ -664,15 +664,15 @@ describe(Double::class, function() {
         it("is of that type, refusing to be used, naming the call it answered", function () {
             $page = Double::getInstance(DoubleSpecBook::class)->first();
 
-            expect($page)->toBeAnInstanceOf(DoubleSpecPage::class);
-            expect(double_spec_refusal(fn() => $page->line(3)))->toBe(sprintf('DoubleSpecPage::line(3) was called on what DoubleSpecBook::first() answered, at %s:%d. Stub DoubleSpecBook::first().', DOUBLE_SPEC_FILE, __LINE__));
+            expect($page)->toBeAnInstanceOf(DoubleSpecPage::class)
+                ->and(double_spec_refusal(fn() => $page->line(3)))->toBe(sprintf('DoubleSpecPage::line(3) was called on what DoubleSpecBook::first() answered, at %s:%d. Stub DoubleSpecBook::first().', DOUBLE_SPEC_FILE, __LINE__));
         });
 
         it("is of every type an intersection names, each refusing to be used", function () {
             $numbered = Double::getInstance(DoubleSpecBook::class)->numbered();
 
-            expect(double_spec_refusal(fn() => $numbered->number()))->toContain('DoubleSpecNumbered::number() was called on what DoubleSpecBook::numbered() answered');
-            expect(double_spec_refusal(fn() => $numbered->title()))->toContain('DoubleSpecPage::title() was called on what DoubleSpecBook::numbered() answered');
+            expect(double_spec_refusal(fn() => $numbered->number()))->toContain('DoubleSpecNumbered::number() was called on what DoubleSpecBook::numbered() answered')
+                ->and(double_spec_refusal(fn() => $numbered->title()))->toContain('DoubleSpecPage::title() was called on what DoubleSpecBook::numbered() answered');
         });
 
         it("is of the first type of a union that can have one", function () {
@@ -682,17 +682,17 @@ describe(Double::class, function() {
         it("is of the first type that can have one of a union of the project's types allowing null, and null when none can", function () {
             $shelf = Double::getInstance(DoubleSpecShelf::class);
 
-            expect($shelf->either() instanceof DoubleSpecPage)->toBeTrue();
-            expect($shelf->reversed() instanceof DoubleSpecNumbered)->toBeTrue();
-            expect($shelf->neither())->toBeNull();
+            expect($shelf->either() instanceof DoubleSpecPage)->toBeTrue()
+                ->and($shelf->reversed() instanceof DoubleSpecNumbered)->toBeTrue()
+                ->and($shelf->neither())->toBeNull();
         });
 
         it("is null for a union allowing null that holds a scalar or a built-in type", function () {
             $shelf = Double::getInstance(DoubleSpecShelf::class);
 
-            expect($shelf->worded())->toBeNull();
-            expect($shelf->counted())->toBeNull();
-            expect($shelf->falsy())->toBeNull();
+            expect($shelf->worded())->toBeNull()
+                ->and($shelf->counted())->toBeNull()
+                ->and($shelf->falsy())->toBeNull();
         });
 
         it("is null when stubbed so, for a union allowing null", function () {
@@ -707,15 +707,15 @@ describe(Double::class, function() {
         it("is a dummy of it, so a chain is answered with defaults at any depth", function () {
             $page = dummy(DoubleSpecBook::class)->first();
 
-            expect($page)->toBeAnInstanceOf(DoubleSpecPage::class);
-            expect($page->next()->next()->line(3))->toBe('');
+            expect($page)->toBeAnInstanceOf(DoubleSpecPage::class)
+                ->and($page->next()->next()->line(3))->toBe('');
         });
 
         it("is a dummy of every type an intersection names", function () {
             $numbered = dummy(DoubleSpecBook::class)->numbered();
 
-            expect($numbered->number())->toBe(0);
-            expect($numbered->title())->toBe('');
+            expect($numbered->number())->toBe(0)
+                ->and($numbered->title())->toBe('');
         });
 
         it("is a dummy of the first type of a union that can have one", function () {
@@ -725,31 +725,31 @@ describe(Double::class, function() {
         it("is a dummy of the first type that can have one of a union of the project's types allowing null, and null when none can", function () {
             $shelf = dummy(DoubleSpecShelf::class);
 
-            expect($shelf->either()->title())->toBe('');
-            expect($shelf->reversed()->number())->toBe(0);
-            expect($shelf->neither())->toBeNull();
-            expect($shelf->worded())->toBeNull();
-            expect($shelf->counted())->toBeNull();
-            expect($shelf->falsy())->toBeNull();
+            expect($shelf->either()->title())->toBe('')
+                ->and($shelf->reversed()->number())->toBe(0)
+                ->and($shelf->neither())->toBeNull()
+                ->and($shelf->worded())->toBeNull()
+                ->and($shelf->counted())->toBeNull()
+                ->and($shelf->falsy())->toBeNull();
         });
 
         it("refuses a stub or an expectation, naming the call a mock() should answer instead", function () {
             $page = dummy(DoubleSpecBook::class)->first();
             $refusal = 'DoubleSpecPage::next() was %s on what dummy DoubleSpecBook::first() answered. Use mock() instead of dummy() and stub DoubleSpecBook::first().';
 
-            expect(double_spec_refusal(fn() => allow($page->next())))->toBe(sprintf($refusal, 'stubbed'));
-            expect(double_spec_refusal(fn() => $page->next()->toReturn(dummy(DoubleSpecPage::class))))->toBe(sprintf($refusal, 'stubbed'));
-            expect(double_spec_refusal(fn() => expect($page->next())->toReturn(dummy(DoubleSpecPage::class))))->toBe(sprintf($refusal, 'stubbed'));
-            expect(double_spec_refusal(fn() => expect($page->next())->toBeCalled()))->toBe(sprintf($refusal, 'expected'));
-            expect(double_spec_refusal(fn() => expect($page->next())->toHaveBeenCalled()))->toBe(sprintf($refusal, 'checked'));
+            expect(double_spec_refusal(fn() => allow($page->next())))->toBe(sprintf($refusal, 'stubbed'))
+                ->and(double_spec_refusal(fn() => $page->next()->toReturn(dummy(DoubleSpecPage::class))))->toBe(sprintf($refusal, 'stubbed'))
+                ->and(double_spec_refusal(fn() => expect($page->next())->toReturn(dummy(DoubleSpecPage::class))))->toBe(sprintf($refusal, 'stubbed'))
+                ->and(double_spec_refusal(fn() => expect($page->next())->toBeCalled()))->toBe(sprintf($refusal, 'expected'))
+                ->and(double_spec_refusal(fn() => expect($page->next())->toHaveBeenCalled()))->toBe(sprintf($refusal, 'checked'));
         });
 
         it("names the chain that led to it, and the first call of it as the one to stub", function () {
             $deeper = dummy(DoubleSpecBook::class)->first()->next();
 
-            expect(double_spec_refusal(fn() => allow($deeper->title())))->toBe('DoubleSpecPage::title() was stubbed on what dummy DoubleSpecBook::first()->next() answered. Use mock() instead of dummy() and stub DoubleSpecBook::first().');
-            expect($deeper->price())->toBeAnInstanceOf(DoubleSpecCoin::class);
-            expect(double_spec_refusal(fn() => double_spec_outsider_calls($deeper, 'price')))->toBe('PhpSpec cannot stand in for the return type of DoubleSpecPage::price(): DoubleSpecCoin is final, so no double of it can be made. Use mock() instead of dummy() and stub DoubleSpecBook::first().');
+            expect(double_spec_refusal(fn() => allow($deeper->title())))->toBe('DoubleSpecPage::title() was stubbed on what dummy DoubleSpecBook::first()->next() answered. Use mock() instead of dummy() and stub DoubleSpecBook::first().')
+                ->and($deeper->price())->toBeAnInstanceOf(DoubleSpecCoin::class)
+                ->and(double_spec_refusal(fn() => double_spec_outsider_calls($deeper, 'price')))->toBe('PhpSpec cannot stand in for the return type of DoubleSpecPage::price(): DoubleSpecCoin is final, so no double of it can be made. Use mock() instead of dummy() and stub DoubleSpecBook::first().');
         });
 
         it("names a mock that ignores others as the double to stub the first call of the chain on", function () {
@@ -766,11 +766,11 @@ describe(Double::class, function() {
             $stock = dummy(DoubleSpecStock::class);
             $refusal = '%s() was %s on a dummy. Use mock() instead of dummy().';
 
-            expect(double_spec_refusal(fn() => allow($stock->reserve('tea', 2))->toReturn(true)))->toBe(sprintf($refusal, 'DoubleSpecStock::reserve', 'stubbed'));
-            expect(double_spec_refusal(fn() => allow($book->first())))->toBe(sprintf($refusal, 'DoubleSpecBook::first', 'stubbed'));
-            expect(double_spec_refusal(fn() => $book->first()->toReturn(dummy(DoubleSpecPage::class))))->toBe(sprintf($refusal, 'DoubleSpecBook::first', 'stubbed'));
-            expect(double_spec_refusal(fn() => expect($stock->reserve('tea', 2))->toBeCalled()))->toBe(sprintf($refusal, 'DoubleSpecStock::reserve', 'expected'));
-            expect(double_spec_refusal(fn() => expect($book->first())->toHaveBeenCalled()))->toBe(sprintf($refusal, 'DoubleSpecBook::first', 'checked'));
+            expect(double_spec_refusal(fn() => allow($stock->reserve('tea', 2))->toReturn(true)))->toBe(sprintf($refusal, 'DoubleSpecStock::reserve', 'stubbed'))
+                ->and(double_spec_refusal(fn() => allow($book->first())))->toBe(sprintf($refusal, 'DoubleSpecBook::first', 'stubbed'))
+                ->and(double_spec_refusal(fn() => $book->first()->toReturn(dummy(DoubleSpecPage::class))))->toBe(sprintf($refusal, 'DoubleSpecBook::first', 'stubbed'))
+                ->and(double_spec_refusal(fn() => expect($stock->reserve('tea', 2))->toBeCalled()))->toBe(sprintf($refusal, 'DoubleSpecStock::reserve', 'expected'))
+                ->and(double_spec_refusal(fn() => expect($book->first())->toHaveBeenCalled()))->toBe(sprintf($refusal, 'DoubleSpecBook::first', 'checked'));
         });
 
         it("still has what it answered judged as any value", function () {
@@ -778,8 +778,8 @@ describe(Double::class, function() {
         });
 
         it("says to use mock() instead when it cannot stand in for a final return type the code under spec calls", function () {
-            expect(dummy(DoubleSpecMachine::class)->coin())->toBeAnInstanceOf(DoubleSpecCoin::class);
-            expect(double_spec_refusal(fn() => double_spec_outsider_calls(dummy(DoubleSpecMachine::class), 'coin')))->toBe('PhpSpec cannot stand in for the return type of DoubleSpecMachine::coin(): DoubleSpecCoin is final, so no double of it can be made. Use mock() instead of dummy() and stub DoubleSpecMachine::coin().');
+            expect(dummy(DoubleSpecMachine::class)->coin())->toBeAnInstanceOf(DoubleSpecCoin::class)
+                ->and(double_spec_refusal(fn() => double_spec_outsider_calls(dummy(DoubleSpecMachine::class), 'coin')))->toBe('PhpSpec cannot stand in for the return type of DoubleSpecMachine::coin(): DoubleSpecCoin is final, so no double of it can be made. Use mock() instead of dummy() and stub DoubleSpecMachine::coin().');
         });
     });
 
@@ -788,8 +788,8 @@ describe(Double::class, function() {
             $bag = Double::getInstance(DoubleSpecNarrowBag::class);
             allow($bag->getIterator())->toReturn(new ArrayIterator([1]));
 
-            expect(iterator_to_array($bag))->toBe([1]);
-            expect(fn() => allow($bag->getIterator())->toReturn(new EmptyIterator()))->toThrow(LogicException::class, 'DoubleSpecNarrowBag::getIterator() returns ArrayIterator, so it cannot return EmptyIterator.');
+            expect(iterator_to_array($bag))->toBe([1])
+                ->and(fn() => allow($bag->getIterator())->toReturn(new EmptyIterator()))->toThrow(LogicException::class, 'DoubleSpecNarrowBag::getIterator() returns ArrayIterator, so it cannot return EmptyIterator.');
         });
 
         it("doubles a Serializable interface declaring one of the methods its base brings", function () {
@@ -804,22 +804,22 @@ describe(Double::class, function() {
             $puts = dummy(DoubleSpecPutSource::class)->puts();
             $stub = Double::getInstance(DoubleSpecPutSource::class)->puts();
 
-            expect($puts->put('cover'))->toBe(0);
-            expect($puts->put('cover', 'blue'))->toBe(0);
-            expect(double_spec_refusal(fn() => $stub->put('cover', 'blue')))->toContain('DoubleSpecShortPut::put("cover", "blue") was called on what DoubleSpecPutSource::puts() answered');
+            expect($puts->put('cover'))->toBe(0)
+                ->and($puts->put('cover', 'blue'))->toBe(0)
+                ->and(double_spec_refusal(fn() => $stub->put('cover', 'blue')))->toContain('DoubleSpecShortPut::put("cover", "blue") was called on what DoubleSpecPutSource::puts() answered');
         });
 
         it("refuses only the call answering what no class can be", function () {
             $source = dummy(DoubleSpecPutSource::class);
 
-            expect($source->count())->toBe(0);
-            expect(fn() => $source->fills())->toThrow(LogicException::class, 'PhpSpec cannot stand in for the return type of DoubleSpecPutSource::fills(): no double of DoubleSpecFillByValue&DoubleSpecFillByReference can be made. DoubleSpecFillByValue::fill() takes $slots by value and DoubleSpecFillByReference::fill() takes $slots by reference.');
+            expect($source->count())->toBe(0)
+                ->and(fn() => $source->fills())->toThrow(LogicException::class, 'PhpSpec cannot stand in for the return type of DoubleSpecPutSource::fills(): no double of DoubleSpecFillByValue&DoubleSpecFillByReference can be made. DoubleSpecFillByValue::fill() takes $slots by value and DoubleSpecFillByReference::fill() takes $slots by reference.');
         });
     });
 
     it("implements the built-in magic method an interface declares, and keeps one its base implements", function () {
-        expect((string) dummy(Stringable::class))->toBe('');
-        expect((string) dummy(DoubleSpecFailure::class))->toContain('DoubleSpecFailure');
+        expect((string) dummy(Stringable::class))->toBe('')
+            ->and((string) dummy(DoubleSpecFailure::class))->toContain('DoubleSpecFailure');
     });
 
     it("answers a return type of a DOM interface whose node class keeps its constructor final", function () {
@@ -830,8 +830,8 @@ describe(Double::class, function() {
         eval('interface DoubleSpecParentSource { public function value(): \\Dom\\ParentNode; public function count(): int; }');
         $parents = dummy('DoubleSpecParentSource');
 
-        expect($parents->count())->toBe(0);
-        expect($parents->value())->toBeAnInstanceOf('Dom\\ParentNode');
+        expect($parents->count())->toBe(0)
+            ->and($parents->value())->toBeAnInstanceOf('Dom\\ParentNode');
     });
 
     it("refuses only the call answering an interface PHP lets no user class implement", function () {
@@ -842,8 +842,8 @@ describe(Double::class, function() {
         eval('interface DoubleSpecHandleSource { public function value(): \\Io\\Poll\\Handle; public function count(): int; }');
         $handles = mock('DoubleSpecHandleSource');
 
-        expect($handles->count())->toBe(0);
-        expect(fn() => $handles->value())->toThrow(LogicException::class);
+        expect($handles->count())->toBe(0)
+            ->and(fn() => $handles->value())->toThrow(LogicException::class);
     });
 
     it("tracks method calls", function() {
@@ -876,8 +876,8 @@ describe(Double::class, function() {
         $double = Double::getInstance(DoubleSpecWithStackProperty::class);
         $promoted = Double::getInstance(DoubleSpecClock::class);
 
-        expect((new ReflectionProperty(DoubleSpecWithStackProperty::class, 'stack'))->getValue($double))->toBe('');
-        expect((new ReflectionProperty(DoubleSpecClock::class, 'at'))->isInitialized($promoted))->toBeFalse();
+        expect((new ReflectionProperty(DoubleSpecWithStackProperty::class, 'stack'))->getValue($double))->toBe('')
+            ->and((new ReflectionProperty(DoubleSpecClock::class, 'at'))->isInitialized($promoted))->toBeFalse();
     });
 
     it("is usable via the mock() function", function() {
@@ -937,10 +937,10 @@ describe(Double::class, function() {
     it("returns a usable default for a return type it cannot wrap: an empty iterable, a closure, a generator, itself", function() {
         $machine = Double::getInstance(DoubleSpecMachine::class);
 
-        expect($machine->each())->toBe([]);
-        expect($machine->hook())->toBeAnInstanceOf(\Closure::class);
-        expect($machine->stream())->toBeAnInstanceOf(\Generator::class);
-        expect($machine->same())->toBe($machine);
+        expect($machine->each())->toBe([])
+            ->and($machine->hook())->toBeAnInstanceOf(\Closure::class)
+            ->and($machine->stream())->toBeAnInstanceOf(\Generator::class)
+            ->and($machine->same())->toBe($machine);
     });
 
     it("hands the spec a placeholder for a final return type, so allow() can stub it", function() {
@@ -982,9 +982,9 @@ describe(Double::class, function() {
             expect(double_spec_outsider_reserves($stock))->toBeFalse();
 
             $refusal = HeldCalls::take();
-            expect($refusal)->toBeAnInstanceOf(UnexpectedCallException::class);
-            expect($refusal?->getMessage())->toContain('DoubleSpecStock::reserve("tea", 2) was called but not expected');
-            expect($refusal?->getMessage())->toContain(str_replace('\\', '/', realpath(DOUBLE_SPEC_OUTSIDER)) . ':2');
+            expect($refusal)->toBeAnInstanceOf(UnexpectedCallException::class)
+                ->and($refusal?->getMessage())->toContain('DoubleSpecStock::reserve("tea", 2) was called but not expected')
+                ->and($refusal?->getMessage())->toContain(str_replace('\\', '/', realpath(DOUBLE_SPEC_OUTSIDER)) . ':2');
         });
 
         it("lets toHaveBeenCalled() after the act claim the call it checks", function () {
@@ -1007,8 +1007,8 @@ describe(Double::class, function() {
             $stock = Double::getInstance(DoubleSpecStock::class);
             allow($stock->reserve('tea', 2));
 
-            expect(double_spec_outsider_reserves($stock))->toBeFalse();
-            expect($stock->reserve('tea', 2))->toHaveBeenCalled();
+            expect(double_spec_outsider_reserves($stock))->toBeFalse()
+                ->and($stock->reserve('tea', 2))->toHaveBeenCalled();
         });
 
         it("answers a call that expect() declared before the act", function () {
@@ -1074,8 +1074,8 @@ describe(Double::class, function() {
         $double = Double::getInstance(DoubleSpecClass::class);
         $double->nullableReturn();
 
-        expect($double->nullableReturn())->toHaveBeenCalled();
-        expect($double->nullableUnionReturn())->not()->toHaveBeenCalled();
+        expect($double->nullableReturn())->toHaveBeenCalled()
+            ->and($double->nullableUnionReturn())->not()->toHaveBeenCalled();
     });
 
     it("handles nullable return types", function() {
@@ -1231,8 +1231,8 @@ describe(Double::class, function() {
 
     it("handles never return type", function() {
         $double = Double::getInstance(DoubleSpecNeverReturn::class);
-        expect($double)->toBeAnInstanceOf(DoubleSpecNeverReturn::class);
-        expect(fn() => $double->crash())->toThrow(\RuntimeException::class);
+        expect($double)->toBeAnInstanceOf(DoubleSpecNeverReturn::class)
+            ->and(fn() => $double->crash())->toThrow(\RuntimeException::class);
     });
 
     it("handles void return type", function() {
@@ -1290,8 +1290,8 @@ describe(Double::class, function() {
             return 'called';
         });
         $result = $double->noReturn();
-        expect($called)->toBeTrue();
-        expect($result)->toBe('called');
+        expect($called)->toBeTrue()
+            ->and($result)->toBe('called');
     });
 
     it("stubs return using callback on string-return method via allow()", function() {
@@ -1351,9 +1351,9 @@ describe(Double::class, function() {
     it("exposes args via LastCallDouble", function() {
         $double = Double::getInstance(DoubleSpecClass::class);
         $lcd = new \PhpSpec\Mock\LastCallDouble($double, 'greet', ['a', 'b']);
-        expect($lcd->______PhpSpecGetArgs())->toBe(['a', 'b']);
-        expect($lcd->______PhpSpecGetMethod())->toBe('greet');
-        expect($lcd->______PhpSpecGetDouble())->toBe($double);
+        expect($lcd->______PhpSpecGetArgs())->toBe(['a', 'b'])
+            ->and($lcd->______PhpSpecGetMethod())->toBe('greet')
+            ->and($lcd->______PhpSpecGetDouble())->toBe($double);
     });
 
     it("refuses to double a final class, naming the two ways out", function() {
@@ -1367,11 +1367,11 @@ describe(Double::class, function() {
         expect(fn() => Double::getInstance(DoubleSpecReadonlyClass::class))->toThrow(
             \LogicException::class,
             "Cannot create a test double for readonly class DoubleSpecReadonlyClass. Extract an interface and type-hint against it, or make the class not readonly.",
-        );
-        expect(fn() => Double::getInstance(DoubleSpecFinalReadonlyClass::class))->toThrow(
-            \LogicException::class,
-            "Cannot create a test double for final readonly class DoubleSpecFinalReadonlyClass. Extract an interface and type-hint against it, or make the class neither final nor readonly.",
-        );
+        )
+            ->and(fn() => Double::getInstance(DoubleSpecFinalReadonlyClass::class))->toThrow(
+                \LogicException::class,
+                "Cannot create a test double for final readonly class DoubleSpecFinalReadonlyClass. Extract an interface and type-hint against it, or make the class neither final nor readonly.",
+            );
     });
 
     it("throws when trying to double a trait", function() {
@@ -1430,9 +1430,9 @@ describe(Double::class, function() {
             $stock = Double::getInstance(DoubleSpecStock::class);
             $remedy = ' Write the arguments it is called with, any() for one whose value does not matter, or cetera() for the rest.';
 
-            expect(fn() => $stock->reserve())->toThrow(LogicException::class, 'DoubleSpecStock::reserve() takes 2 arguments (string $item, int $quantity), so a call written with none can never be made.' . $remedy);
-            expect(fn() => $stock->reserve('tea'))->toThrow(LogicException::class, 'DoubleSpecStock::reserve() takes 2 arguments (string $item, int $quantity), so a call written with 1 can never be made.' . $remedy);
-            expect(fn() => Double::getInstance(DoubleSpecTill::class)->pay())->toThrow(LogicException::class, "DoubleSpecTill::pay() takes at least 1 argument (int \$amount, string \$currency = 'EUR'), so a call written with none can never be made." . $remedy);
+            expect(fn() => $stock->reserve())->toThrow(LogicException::class, 'DoubleSpecStock::reserve() takes 2 arguments (string $item, int $quantity), so a call written with none can never be made.' . $remedy)
+                ->and(fn() => $stock->reserve('tea'))->toThrow(LogicException::class, 'DoubleSpecStock::reserve() takes 2 arguments (string $item, int $quantity), so a call written with 1 can never be made.' . $remedy)
+                ->and(fn() => Double::getInstance(DoubleSpecTill::class)->pay())->toThrow(LogicException::class, "DoubleSpecTill::pay() takes at least 1 argument (int \$amount, string \$currency = 'EUR'), so a call written with none can never be made." . $remedy);
         });
 
         it("names the parameters as the method declares them, defaults included", function () {
@@ -1442,17 +1442,17 @@ describe(Double::class, function() {
         it("is refused where the spec writes it with more arguments than the method takes", function () {
             $stock = Double::getInstance(DoubleSpecStock::class);
 
-            expect(fn() => $stock->reserve('tea', 2, 'now'))->toThrow(LogicException::class, 'DoubleSpecStock::reserve() takes at most 2 arguments (string $item, int $quantity); the call is written with 3.');
-            expect(fn() => Double::getInstance(DoubleSpecTill::class)->tally('a', 'b', 'c', 'd'))->not()->toThrow();
+            expect(fn() => $stock->reserve('tea', 2, 'now'))->toThrow(LogicException::class, 'DoubleSpecStock::reserve() takes at most 2 arguments (string $item, int $quantity); the call is written with 3.')
+                ->and(fn() => Double::getInstance(DoubleSpecTill::class)->tally('a', 'b', 'c', 'd'))->not()->toThrow();
         });
 
         it("takes any() for one argument and cetera() for the rest, the rest being last", function () {
             $stock = Double::getInstance(DoubleSpecStock::class);
 
-            expect(fn() => $stock->reserve(any(), any()))->not()->toThrow();
-            expect(fn() => $stock->reserve('tea', cetera()))->not()->toThrow();
-            expect(fn() => $stock->reserve(cetera()))->not()->toThrow();
-            expect(fn() => $stock->reserve(cetera(), 2))->toThrow(LogicException::class, 'cetera() stands for the rest of the arguments to DoubleSpecStock::reserve(), so nothing can follow it.');
+            expect(fn() => $stock->reserve(any(), any()))->not()->toThrow()
+                ->and(fn() => $stock->reserve('tea', cetera()))->not()->toThrow()
+                ->and(fn() => $stock->reserve(cetera()))->not()->toThrow()
+                ->and(fn() => $stock->reserve(cetera(), 2))->toThrow(LogicException::class, 'cetera() stands for the rest of the arguments to DoubleSpecStock::reserve(), so nothing can follow it.');
         });
 
         it("fails a call the code under spec makes with too few arguments, as PHP would, however the method was declared", function () {
@@ -1474,8 +1474,8 @@ describe(Double::class, function() {
             $stock = Double::getInstance(DoubleSpecStock::class);
             allow($stock->reserve(cetera()))->toReturn(true);
 
-            expect(fn() => double_spec_outsider_reserves_with($stock, 'tea', 'two'))->toThrow(TypeError::class, sprintf('DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, string given, called in %s on line 5', str_replace('\\', '/', realpath(DOUBLE_SPEC_OUTSIDER))));
-            expect(fn() => double_spec_strict_outsider_reserves_with($stock, 'tea', '2'))->toThrow(TypeError::class, sprintf('DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, string given, called in %s on line 5', str_replace('\\', '/', realpath(DOUBLE_SPEC_STRICT_OUTSIDER))));
+            expect(fn() => double_spec_outsider_reserves_with($stock, 'tea', 'two'))->toThrow(TypeError::class, sprintf('DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, string given, called in %s on line 5', str_replace('\\', '/', realpath(DOUBLE_SPEC_OUTSIDER))))
+                ->and(fn() => double_spec_strict_outsider_reserves_with($stock, 'tea', '2'))->toThrow(TypeError::class, sprintf('DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, string given, called in %s on line 5', str_replace('\\', '/', realpath(DOUBLE_SPEC_STRICT_OUTSIDER))));
         });
 
         it("takes an argument the way the code under spec hands it to the real object, coerced where its file allows", function () {
@@ -1488,9 +1488,9 @@ describe(Double::class, function() {
         it("is refused where the spec writes it with an argument the method could never take", function () {
             $stock = Double::getInstance(DoubleSpecStock::class);
 
-            expect(fn() => $stock->reserve('tea', 'two'))->toThrow(LogicException::class, 'DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, string given, so a call written with it can never be made.');
-            expect(fn() => $stock->reserve(any(), [2]))->toThrow(LogicException::class, 'DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, array given, so a call written with it can never be made.');
-            expect(fn() => $stock->reserve('tea', any()))->not()->toThrow();
+            expect(fn() => $stock->reserve('tea', 'two'))->toThrow(LogicException::class, 'DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, string given, so a call written with it can never be made.')
+                ->and(fn() => $stock->reserve(any(), [2]))->toThrow(LogicException::class, 'DoubleSpecStock::reserve(): Argument #2 ($quantity) must be of type int, array given, so a call written with it can never be made.')
+                ->and(fn() => $stock->reserve('tea', any()))->not()->toThrow();
         });
 
         it("takes a call that leaves out an argument with a default as the call with that default", function () {
@@ -1498,8 +1498,8 @@ describe(Double::class, function() {
             allow($till->pay(10))->toReturn(1);
             allow($till->pay(20, 'EUR'))->toReturn(2);
 
-            expect(double_spec_outsider_pays($till, 10, 'EUR'))->toBe(1);
-            expect(double_spec_outsider_pays($till, 20))->toBe(2);
+            expect(double_spec_outsider_pays($till, 10, 'EUR'))->toBe(1)
+                ->and(double_spec_outsider_pays($till, 20))->toBe(2);
             double_spec_outsider_pays($till, 10, 'USD');
             expect(HeldCalls::take())->toBeAnInstanceOf(UnexpectedCallException::class);
         });
@@ -1509,8 +1509,8 @@ describe(Double::class, function() {
             allow($till->pay(cetera()))->toReturnUsing(fn(int $amount) => $amount * 2);
             allow($till->pay(any()))->toThrow(new \RuntimeException('Closed'));
 
-            expect(double_spec_outsider_pays($till, 5))->toBe(10);
-            expect(fn() => double_spec_outsider_pays($till, 5))->toThrow(\RuntimeException::class, 'Closed');
+            expect(double_spec_outsider_pays($till, 5))->toBe(10)
+                ->and(fn() => double_spec_outsider_pays($till, 5))->toThrow(\RuntimeException::class, 'Closed');
         });
 
         it("lets an error a stub's callback raises through, where it used to answer with a default", function () {
@@ -1525,9 +1525,9 @@ describe(Double::class, function() {
             $till = Double::getInstance(DoubleSpecTill::class);
             allow($till->find())->toReturn('first');
 
-            expect($till->find())->toBe('first');
-            expect($till->find(0))->toBe('first');
-            expect($till->find(5))->toBe('');
+            expect($till->find())->toBe('first')
+                ->and($till->find(0))->toBe('first')
+                ->and($till->find(5))->toBe('');
         });
     });
 
@@ -1535,11 +1535,11 @@ describe(Double::class, function() {
         it("is refused where the value is not of the type the method returns, held strictly", function () {
             $ledger = Double::getInstance(DoubleSpecLedger::class);
 
-            expect(fn() => allow($ledger->total())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so it cannot return string "42".');
-            expect(fn() => expect($ledger->total())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so it cannot return string "42".');
-            expect(fn() => allow($ledger->owner())->toReturn(new stdClass()))->toThrow(LogicException::class, 'DoubleSpecLedger::owner() returns ?DoubleSpecContract, so it cannot return stdClass.');
-            expect(fn() => allow($ledger->either())->toReturn(1.5))->toThrow(LogicException::class, 'DoubleSpecLedger::either() returns string|int, so it cannot return float 1.5.');
-            expect(fn() => allow($ledger->same())->toReturn(new stdClass()))->toThrow(LogicException::class, 'DoubleSpecLedger::same() returns static, so it cannot return stdClass.');
+            expect(fn() => allow($ledger->total())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so it cannot return string "42".')
+                ->and(fn() => expect($ledger->total())->toReturn('42'))->toThrow(LogicException::class, 'DoubleSpecLedger::total() returns int, so it cannot return string "42".')
+                ->and(fn() => allow($ledger->owner())->toReturn(new stdClass()))->toThrow(LogicException::class, 'DoubleSpecLedger::owner() returns ?DoubleSpecContract, so it cannot return stdClass.')
+                ->and(fn() => allow($ledger->either())->toReturn(1.5))->toThrow(LogicException::class, 'DoubleSpecLedger::either() returns string|int, so it cannot return float 1.5.')
+                ->and(fn() => allow($ledger->same())->toReturn(new stdClass()))->toThrow(LogicException::class, 'DoubleSpecLedger::same() returns static, so it cannot return stdClass.');
         });
 
         it("takes what the method could return", function () {
@@ -1549,15 +1549,15 @@ describe(Double::class, function() {
             allow($ledger->either())->toReturn('many');
             allow($ledger->same())->toReturn($ledger);
 
-            expect($ledger->rate())->toBe(3.0);
-            expect($ledger->either())->toBe('many');
+            expect($ledger->rate())->toBe(3.0)
+                ->and($ledger->either())->toBe('many');
         });
 
         it("answers a method returning true or false, unstubbed, with that value", function () {
             $kinds = Double::getInstance(DoubleSpecKinds::class);
 
-            expect($kinds->yes())->toBeTrue();
-            expect($kinds->no())->toBeFalse();
+            expect($kinds->yes())->toBeTrue()
+                ->and($kinds->no())->toBeFalse();
         });
 
         it("holds each kind of type as PHP holds a return under strict types", function () {
@@ -1576,8 +1576,8 @@ describe(Double::class, function() {
             ];
 
             foreach ($holds as [$stub, $could, $never]) {
-                expect(fn() => $stub()->toReturn($could))->not()->toThrow();
-                expect(fn() => $stub()->toReturn($never))->toThrow(LogicException::class);
+                expect(fn() => $stub()->toReturn($could))->not()->toThrow()
+                    ->and(fn() => $stub()->toReturn($never))->toThrow(LogicException::class);
             }
         });
 
@@ -1610,9 +1610,9 @@ describe(Double::class, function() {
             allow($till->pay(1))->toThrow(new \RuntimeException('Declined'));
             allow($till->pay(1))->toReturn(5);
 
-            expect(fn() => double_spec_outsider_pays($till, 1))->toThrow(\RuntimeException::class, 'Declined');
-            expect(double_spec_outsider_pays($till, 1))->toBe(5);
-            expect(double_spec_outsider_pays($till, 1))->toBe(5);
+            expect(fn() => double_spec_outsider_pays($till, 1))->toThrow(\RuntimeException::class, 'Declined')
+                ->and(double_spec_outsider_pays($till, 1))->toBe(5)
+                ->and(double_spec_outsider_pays($till, 1))->toBe(5);
         });
 
         it("are used in order whatever arguments they overlap on", function () {
@@ -1620,9 +1620,9 @@ describe(Double::class, function() {
             allow($till->find(any()))->toReturn('default');
             allow($till->find(42))->toReturn('special');
 
-            expect(double_spec_outsider_finds($till, 42))->toBe('default');
-            expect(double_spec_outsider_finds($till, 42))->toBe('special');
-            expect(double_spec_outsider_finds($till, 99))->toBe('default');
+            expect(double_spec_outsider_finds($till, 42))->toBe('default')
+                ->and(double_spec_outsider_finds($till, 42))->toBe('special')
+                ->and(double_spec_outsider_finds($till, 99))->toBe('default');
         });
 
         it("are read by the spec without being used up, an exception showing only to toThrow()", function () {
@@ -1630,11 +1630,11 @@ describe(Double::class, function() {
             allow($till->pay(2))->toReturn(7);
             allow($till->pay(3))->toThrow(new \RuntimeException('No'));
 
-            expect($till->pay(2))->toBe(7);
-            expect($till->pay(3))->toBe(0);
-            expect(fn() => $till->pay(3))->toThrow(\RuntimeException::class, 'No');
-            expect(double_spec_outsider_pays($till, 2))->toBe(7);
-            expect(fn() => double_spec_outsider_pays($till, 3))->toThrow(\RuntimeException::class, 'No');
+            expect($till->pay(2))->toBe(7)
+                ->and($till->pay(3))->toBe(0)
+                ->and(fn() => $till->pay(3))->toThrow(\RuntimeException::class, 'No')
+                ->and(double_spec_outsider_pays($till, 2))->toBe(7)
+                ->and(fn() => double_spec_outsider_pays($till, 3))->toThrow(\RuntimeException::class, 'No');
         });
     });
 

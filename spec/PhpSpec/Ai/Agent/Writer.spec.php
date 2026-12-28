@@ -26,8 +26,8 @@ describe(Writer::class, function () {
 
         (new Writer($fs, '/proj'))->apply(new Proposal('features/steps/adding.steps.php', '', '<?php // steps', true, 'write_steps'));
 
-        expect($this->made)->toContain('/proj/features/steps');
-        expect($this->written['/proj/features/steps/adding.steps.php'])->toBe('<?php // steps');
+        expect($this->made)->toContain('/proj/features/steps')
+            ->and($this->written['/proj/features/steps/adding.steps.php'])->toBe('<?php // steps');
     });
 
     it('writes into an existing directory without recreating it', function (Filesystem $fs) {
@@ -35,8 +35,8 @@ describe(Writer::class, function () {
 
         (new Writer($fs, '/proj'))->apply(new Proposal('src/Calc.php', '<?php // old', '<?php // new', false));
 
-        expect($this->made)->toBe([]);
-        expect($this->written['/proj/src/Calc.php'])->toBe('<?php // new');
+        expect($this->made)->toBe([])
+            ->and($this->written['/proj/src/Calc.php'])->toBe('<?php // new');
     });
 
     it('reverts a change by writing back what the file held, and a new file by deleting it', function (Filesystem $fs) {
@@ -49,7 +49,7 @@ describe(Writer::class, function () {
         $writer->revert(new Proposal('src/Calc.php', '<?php // old', '<?php // new', false));
         $writer->revert(new Proposal('src/Adder.php', '', '<?php // new', true));
 
-        expect($this->written)->toBe(['/proj/src/Calc.php' => '<?php // old']);
-        expect($deleted)->toBe(['/proj/src/Adder.php']);
+        expect($this->written)->toBe(['/proj/src/Calc.php' => '<?php // old'])
+            ->and($deleted)->toBe(['/proj/src/Adder.php']);
     });
 });

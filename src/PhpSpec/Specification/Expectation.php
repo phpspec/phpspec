@@ -20,6 +20,7 @@ use Countable;
 use InvalidArgumentException;
 use PhpSpec\Browser\Response;
 use PhpSpec\Mock\Expectation as MockExpectation;
+use PhpSpec\Mock\MatchableDouble;
 use PhpSpec\ObjectName;
 use Psr\Http\Message\ResponseInterface;
 use ReflectionClass;
@@ -33,6 +34,8 @@ use Traversable;
  */
 class Expectation
 {
+    use ConjunctionTrait;
+
     /**
      * What a matcher states when it has no target at all: a predicate decides
      * for itself and can only report the subject it decided about. Said out
@@ -139,6 +142,40 @@ class Expectation
         private ?EventfulExpectation $eventCreator = null,
     ) {
         $this->eventCreator = $eventCreator ?? new EventfulExpectation($subject, $file, $line);
+    }
+
+    /**
+     * The expectation about a subject, stated at a line of a spec. A doubled
+     * call gets the one that stubs and verifies calls, which judges what the
+     * call returned when a stub gave it a value.
+     *
+     * @param mixed $subject value or doubled call the expectation is about
+     * @param string $file the spec file it is stated in
+     * @param int $line the line it is stated on
+     */
+    public static function about(mixed $subject, string $file, int $line): self
+    {
+        if ($subject instanceof MatchableDouble) {
+            MockExpectation::$lastDouble = null;
+            MockExpectation::$lastMockReturn = null;
+            MockExpectation::$lastCallForAllow = null;
+
+            return new MockExpectation($subject, $file, $line);
+        }
+
+        if (MockExpectation::$lastDouble !== null) {
+            $lastDouble = MockExpectation::$lastDouble;
+            $lastReturn = MockExpectation::$lastMockReturn;
+            MockExpectation::$lastDouble = null;
+            MockExpectation::$lastMockReturn = null;
+            MockExpectation::$lastCallForAllow = null;
+
+            if ($subject === $lastReturn) {
+                return new MockExpectation($lastDouble, $file, $line, $subject);
+            }
+        }
+
+        return new self($subject, $file, $line);
     }
 
     /**

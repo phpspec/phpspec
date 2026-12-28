@@ -24,11 +24,13 @@ final readonly class CallCountIntermediate
      * @param CallCountExpectation $parent the parent expectation to apply the constraint to
      * @param string $constraint the constraint type ('exactly', 'atLeast', or 'atMost')
      * @param int $count the expected call count
+     * @param CountAwaitingTimes $awaiting what fails the example if times() never follows
      */
     public function __construct(
         private CallCountExpectation $parent,
         private string $constraint,
         private int $count,
+        private CountAwaitingTimes $awaiting,
     ) {}
 
     /**
@@ -36,7 +38,9 @@ final readonly class CallCountIntermediate
      */
     public function times(): CallCountExpectation
     {
+        $this->awaiting->followed();
         $this->parent->setConstraint($this->constraint, $this->count);
+
         return $this->parent;
     }
 }

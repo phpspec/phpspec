@@ -30,12 +30,12 @@ describe(Junit::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('<?xml');
-        expect($text)->toContain('<testsuites>');
-        expect($text)->toContain('<testsuite');
-        expect($text)->toContain('name="MySpec"');
-        expect($text)->toContain('<testcase');
-        expect($text)->toContain('name="passes"');
+        expect($text)->toContain('<?xml')
+            ->and($text)->toContain('<testsuites>')
+            ->and($text)->toContain('<testsuite')
+            ->and($text)->toContain('name="MySpec"')
+            ->and($text)->toContain('<testcase')
+            ->and($text)->toContain('name="passes"');
     });
 
     it("writes in a failure what failed and where, as PHPUnit does", function() {
@@ -67,10 +67,10 @@ describe(Junit::class, function() {
         ]));
         $text = str_replace(PHP_EOL, "\n", $output->fetch());
 
-        expect($text)->toContain("<system-err>Warning: careful &lt;now&gt; at src/Noisy.php:17\nDeprecation: going away at src/Noisy.php:9\nNotice: fyi</system-err>");
-        expect($text)->toContain("spec/Noisy.spec.php:8</failure>\n      <system-err>Warning: careful at src/Noisy.php:17</system-err>");
-        expect($text)->toContain("<system-err>Warning: careful at features/steps/noisy.php:5</system-err>");
-        expect(substr_count($text, '<system-err>'))->toBe(3);
+        expect($text)->toContain("<system-err>Warning: careful &lt;now&gt; at src/Noisy.php:17\nDeprecation: going away at src/Noisy.php:9\nNotice: fyi</system-err>")
+            ->and($text)->toContain("spec/Noisy.spec.php:8</failure>\n      <system-err>Warning: careful at src/Noisy.php:17</system-err>")
+            ->and($text)->toContain("<system-err>Warning: careful at features/steps/noisy.php:5</system-err>")
+            ->and(substr_count($text, '<system-err>'))->toBe(3);
     });
 
     it("formats failing results with failure element", function() {
@@ -84,9 +84,9 @@ describe(Junit::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('<failure');
-        expect($text)->toContain('Expected a to be b');
-        expect($text)->toContain('failures="1"');
+        expect($text)->toContain('<failure')
+            ->and($text)->toContain('Expected a to be b')
+            ->and($text)->toContain('failures="1"');
     });
 
     it("formats error results with error element", function() {
@@ -100,10 +100,10 @@ describe(Junit::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('<error');
-        expect($text)->toContain('boom');
-        expect($text)->toContain('type="RuntimeException"');
-        expect($text)->toContain('errors="1"');
+        expect($text)->toContain('<error')
+            ->and($text)->toContain('boom')
+            ->and($text)->toContain('type="RuntimeException"')
+            ->and($text)->toContain('errors="1"');
     });
 
     it("formats pending results with skipped element", function() {
@@ -116,8 +116,8 @@ describe(Junit::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('<skipped');
-        expect($text)->toContain('skipped="1"');
+        expect($text)->toContain('<skipped')
+            ->and($text)->toContain('skipped="1"');
     });
 
     it("marks a skipped example skipped too, each with the reason it gave", function() {
@@ -131,9 +131,9 @@ describe(Junit::class, function() {
         $formatter->format($suite);
         $text = $output->fetch();
 
-        expect($text)->toContain('<skipped message="Needs the rates API"/>');
-        expect($text)->toContain('<skipped message="No network here"/>');
-        expect($text)->toContain('skipped="2"');
+        expect($text)->toContain('<skipped message="Needs the rates API"/>')
+            ->and($text)->toContain('<skipped message="No network here"/>')
+            ->and($text)->toContain('skipped="2"');
     });
 
     context('feature formatting', function () {
@@ -153,9 +153,9 @@ describe(Junit::class, function() {
             $formatter->format($suite);
             $text = $output->fetch();
 
-            expect($text)->toContain('<testsuite name="User authentication" type="feature" tests="1"');
-            expect($text)->toContain('<testcase name="Successful login" classname="User authentication"');
-            expect($text)->not()->toContain('Given a user');
+            expect($text)->toContain('<testsuite name="User authentication" type="feature" tests="1"')
+                ->and($text)->toContain('<testcase name="Successful login" classname="User authentication"')
+                ->and($text)->not()->toContain('Given a user');
         });
 
         it('gives a scenario left pending or skipped the reason its deciding step gave', function () {
@@ -169,8 +169,8 @@ describe(Junit::class, function() {
             $formatter->format(new SuiteResult([new FeatureResult('Shop', [$scenario])]));
 
             $text = $output->fetch();
-            expect($text)->toContain('<skipped message="Needs the payment gateway"/>');
-            expect($text)->toContain('skipped="1"');
+            expect($text)->toContain('<skipped message="Needs the payment gateway"/>')
+                ->and($text)->toContain('skipped="1"');
         });
 
         it('formats pending steps with skipped element', function () {
@@ -199,8 +199,8 @@ describe(Junit::class, function() {
             (new Junit($output, $this->outcomes))->format(new SuiteResult([new FeatureResult('Shop', [$scenario, new ScenarioResult('Browsing', [new StepResult('When I browse', 'passed')])])]));
 
             $text = $output->fetch();
-            expect($text)->toMatch('/<testsuite name="Shop" type="feature" tests="2" failures="1" errors="0" skipped="0"/');
-            expect($text)->not()->toContain('type="scenario"');
+            expect($text)->toMatch('/<testsuite name="Shop" type="feature" tests="2" failures="1" errors="0" skipped="0"/')
+                ->and($text)->not()->toContain('type="scenario"');
         });
 
         it('fails an undefined step, as it fails the run', function () {
@@ -233,8 +233,8 @@ describe(Junit::class, function() {
             $formatter->format($suite);
             $text = $output->fetch();
 
-            expect($text)->toContain('<failure');
-            expect($text)->toContain('Assertion failed');
+            expect($text)->toContain('<failure')
+                ->and($text)->toContain('Assertion failed');
         });
 
         it('formats mixed specs and features', function () {
@@ -253,9 +253,9 @@ describe(Junit::class, function() {
             $formatter->format($suite);
             $text = $output->fetch();
 
-            expect($text)->toContain('name="MySpec"');
-            expect($text)->toContain('type="feature"');
-            expect($text)->toContain('name="Feature"');
+            expect($text)->toContain('name="MySpec"')
+                ->and($text)->toContain('type="feature"')
+                ->and($text)->toContain('name="Feature"');
         });
     });
 
@@ -275,9 +275,9 @@ describe(Junit::class, function() {
 
         $formatter->format(new SuiteResult([$spec]));
         $text = $output->fetch();
-        expect($text)->toContain('<testcase name="opens" classname="HappyHour &gt; HappyHour"');
-        expect($text)->toContain('<testcase name="takes 20% off" classname="HappyHour &gt; HappyHour &gt; at 5pm"');
-        expect($text)->toContain('<testcase name="takes 20% off" classname="HappyHour &gt; HappyHour &gt; at 9am &gt; on a Monday"');
+        expect($text)->toContain('<testcase name="opens" classname="HappyHour &gt; HappyHour"')
+            ->and($text)->toContain('<testcase name="takes 20% off" classname="HappyHour &gt; HappyHour &gt; at 5pm"')
+            ->and($text)->toContain('<testcase name="takes 20% off" classname="HappyHour &gt; HappyHour &gt; at 9am &gt; on a Monday"');
     });
 
     it("records how long each example and the suite ran, in seconds, as time", function() {
@@ -291,9 +291,9 @@ describe(Junit::class, function() {
 
         $formatter->format(new SuiteResult([new SpecificationResult("Timed", [$quick, $slow])]));
         $text = $output->fetch();
-        expect($text)->toContain('<testcase name="is quick" classname="Timed" time="0.012500"');
-        expect($text)->toContain('<testcase name="is slow" classname="Timed" time="0.500000"');
-        expect($text)->toContain('<testsuite name="Timed" tests="2" failures="0" errors="0" skipped="0" time="0.512500"');
+        expect($text)->toContain('<testcase name="is quick" classname="Timed" time="0.012500"')
+            ->and($text)->toContain('<testcase name="is slow" classname="Timed" time="0.500000"')
+            ->and($text)->toContain('<testsuite name="Timed" tests="2" failures="0" errors="0" skipped="0" time="0.512500"');
     });
 
     it("records how long each scenario and feature ran as time, and where each scenario is written", function() {
@@ -308,8 +308,8 @@ describe(Junit::class, function() {
 
         $formatter->format(new SuiteResult([$feature]));
         $text = $output->fetch();
-        expect($text)->toContain('<testcase name="Paying" classname="Checkout" file="features/checkout.feature" line="3" time="1.000000"');
-        expect($text)->toContain('<testsuite name="Checkout" type="feature" file="features/checkout.feature" tests="1" failures="0" errors="0" skipped="0" time="1.000000"');
+        expect($text)->toContain('<testcase name="Paying" classname="Checkout" file="features/checkout.feature" line="3" time="1.000000"')
+            ->and($text)->toContain('<testsuite name="Checkout" type="feature" file="features/checkout.feature" tests="1" failures="0" errors="0" skipped="0" time="1.000000"');
     });
 
     it("formats results with nested contexts", function() {
@@ -324,8 +324,8 @@ describe(Junit::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('<testsuite');
-        expect($text)->toContain('inner test');
+        expect($text)->toContain('<testsuite')
+            ->and($text)->toContain('inner test');
     });
 
 });

@@ -29,8 +29,8 @@ describe(Greeter::class, function () {
         (new Greeter($runner, $pairOutput, true, new Notes()))->greet();
 
         $text = $buffer->fetch();
-        expect($text)->toContain('red');
-        expect($text)->toContain('App\\Calculator');
+        expect($text)->toContain('red')
+            ->and($text)->toContain('App\\Calculator');
     });
 
     it('runs the whole suite quietly, without leaking the run output', function () {
@@ -55,10 +55,10 @@ describe(Greeter::class, function () {
         (new Greeter($runner, $pairOutput, false, new Notes()))->greet();
 
         $text = $buffer->fetch();
-        expect($runner->argument)->toBe('');
-        expect($text)->not()->toContain('dot noise');
-        expect($text)->toContain('Green');
-        expect($text)->toContain('describe');
+        expect($runner->argument)->toBe('')
+            ->and($text)->not()->toContain('dot noise')
+            ->and($text)->toContain('Green')
+            ->and($text)->toContain('describe');
     });
 
 
@@ -79,9 +79,9 @@ describe(Greeter::class, function () {
 
         $brief = $notes->brief('yes');
 
-        expect($brief)->toContain("App\\Calculator");
-        expect($brief)->toContain('Want to start there?');
-        expect($brief)->not()->toContain('/quit');
-        expect($notes->brief('yes'))->toBe('yes');
+        expect($brief)->toContain("App\\Calculator")
+            ->and($brief)->toContain('Want to start there?')
+            ->and($brief)->not()->toContain('/quit')
+            ->and($notes->brief('yes'))->toBe('yes');
     });
 });

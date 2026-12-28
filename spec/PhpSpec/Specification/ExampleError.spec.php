@@ -8,8 +8,8 @@ describe(ExampleError::class, function() {
     it("wraps an exception", function() {
         $original = new \RuntimeException("something broke");
         $error = new ExampleError("something broke", $original);
-        expect($error)->toBeAnInstanceOf(ExampleError::class);
-        expect($error->getMessage())->toBe("something broke");
+        expect($error)->toBeAnInstanceOf(ExampleError::class)
+            ->and($error->getMessage())->toBe("something broke");
     });
 
     it("knows the error type", function() {
@@ -28,8 +28,8 @@ describe(ExampleError::class, function() {
     it("preserves file and line from original exception", function() {
         $original = new \RuntimeException("fail");
         $error = new ExampleError("fail", $original);
-        expect($error->getFile())->toBe(__FILE__);
-        expect($error->getLine())->toBeOfType('int');
+        expect($error->getFile())->toBe(__FILE__)
+            ->and($error->getLine())->toBeOfType('int');
     });
 
     it("filters trace frames without file key", function() {
@@ -51,8 +51,8 @@ describe(ExampleError::class, function() {
         // No frames should contain src/PhpSpec/ or vendor/
         foreach ($trace as $frame) {
             if (isset($frame['file'])) {
-                expect(str_contains($frame['file'], 'src/PhpSpec/'))->toBe(false);
-                expect(str_contains($frame['file'], 'vendor/'))->toBe(false);
+                expect(str_contains($frame['file'], 'src/PhpSpec/'))->toBe(false)
+                    ->and(str_contains($frame['file'], 'vendor/'))->toBe(false);
             }
         }
     });
@@ -74,11 +74,11 @@ describe(ExampleError::class, function() {
             ['file' => '/project/spec/App/Basket.spec.php', 'line' => 7, 'function' => '{closure}'],
         ]);
 
-        expect($error->getFile())->toBe('/project/src/App/Basket.php');
-        expect($error->getLine())->toBe(12);
-        expect($error->blame())->toBe(['file' => '/project/src/App/Basket.php', 'line' => 12]);
-        expect($error->lineIn('/project/spec/App/Basket.spec.php'))->toBe(7);
-        expect($error->getFilteredTrace())->toHaveCount(2);
+        expect($error->getFile())->toBe('/project/src/App/Basket.php')
+            ->and($error->getLine())->toBe(12)
+            ->and($error->blame())->toBe(['file' => '/project/src/App/Basket.php', 'line' => 12])
+            ->and($error->lineIn('/project/spec/App/Basket.spec.php'))->toBe(7)
+            ->and($error->getFilteredTrace())->toHaveCount(2);
     });
 
     it("broke where a reader should look: its site in the project's code, else the line of the declaring file it came through, else, with no declaring file, the project's nearest frame", function() {
@@ -88,11 +88,11 @@ describe(ExampleError::class, function() {
         $besideTheSpec = ExampleError::fromReport("boom", "LogicException", "/project/vendor/acme/Client.php", 5, [['file' => '/project/src/App/Gateway.php', 'line' => 8]]);
         $nowhere = ExampleError::fromReport("boom", "LogicException", "/project/vendor/acme/Client.php", 5);
 
-        expect((string) $inTheProject->brokeAt($spec))->toBe('/project/src/App/Basket.php:12');
-        expect((string) $throughTheSpec->brokeAt($spec))->toBe($spec . ':7');
-        expect((string) $throughTheSpec->brokeAt())->toBe('/project/src/App/Gateway.php:8');
-        expect((string) $besideTheSpec->brokeAt())->toBe('/project/src/App/Gateway.php:8');
-        expect($nowhere->brokeAt())->toBeNull();
+        expect((string) $inTheProject->brokeAt($spec))->toBe('/project/src/App/Basket.php:12')
+            ->and((string) $throughTheSpec->brokeAt($spec))->toBe($spec . ':7')
+            ->and((string) $throughTheSpec->brokeAt())->toBe('/project/src/App/Gateway.php:8')
+            ->and((string) $besideTheSpec->brokeAt())->toBe('/project/src/App/Gateway.php:8')
+            ->and($nowhere->brokeAt())->toBeNull();
     });
 
     it("broke nowhere it can name when it did not come through the file that declares what ran, as when PhpSpec broke resolving its arguments", function() {
@@ -104,11 +104,11 @@ describe(ExampleError::class, function() {
     it("carries no site when rebuilt from a report that had none", function() {
         $error = ExampleError::fromReport("Something went wrong", "LogicException");
 
-        expect($error->getMessage())->toBe("Something went wrong");
-        expect($error->getType())->toBe("LogicException");
-        expect($error->getFile())->toBe('');
-        expect($error->getLine())->toBe(0);
-        expect($error->getSurroundingCode())->toBe([]);
+        expect($error->getMessage())->toBe("Something went wrong")
+            ->and($error->getType())->toBe("LogicException")
+            ->and($error->getFile())->toBe('')
+            ->and($error->getLine())->toBe(0)
+            ->and($error->getSurroundingCode())->toBe([]);
     });
 
     it("blames the site when the error was thrown in the spec", function() {
@@ -126,10 +126,10 @@ describe(ExampleError::class, function() {
             $error = new ExampleError($e->getMessage(), $e);
         }
 
-        expect($error->blame())->toBe(['file' => realpath(BLAME_SPEC_OUTSIDER), 'line' => 2]);
-        expect($error->lineIn(__FILE__))->toBe($line);
-        expect($error->lineIn(realpath(BLAME_SPEC_OUTSIDER)))->toBe(2);
-        expect($error->lineIn('/nowhere/Else.spec.php'))->toBeNull();
+        expect($error->blame())->toBe(['file' => realpath(BLAME_SPEC_OUTSIDER), 'line' => 2])
+            ->and($error->lineIn(__FILE__))->toBe($line)
+            ->and($error->lineIn(realpath(BLAME_SPEC_OUTSIDER)))->toBe(2)
+            ->and($error->lineIn('/nowhere/Else.spec.php'))->toBeNull();
     });
 
     it("blames the first frame in the spec when the error was thrown inside PhpSpec itself", function() {
@@ -140,8 +140,8 @@ describe(ExampleError::class, function() {
             $error = new ExampleError($e->getMessage(), $e);
         }
 
-        expect($error->blame())->toBe(['file' => __FILE__, 'line' => $line]);
-        expect(implode("\n", $error->getSurroundingCode()))->toContain("Double::getInstance('Nope\\Missing')");
+        expect($error->blame())->toBe(['file' => __FILE__, 'line' => $line])
+            ->and(implode("\n", $error->getSurroundingCode()))->toContain("Double::getInstance('Nope\\Missing')");
     });
 
 });

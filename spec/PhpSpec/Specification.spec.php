@@ -42,9 +42,9 @@ describe(Specification::class, function() {
         unlink($file);
 
         $examples = $result->getResults();
-        expect($examples)->toHaveCount(1);
-        expect($examples[0]->isError())->toBeTrue();
-        expect($examples[0]->getError()?->getType())->toBe('ParseError');
+        expect($examples)->toHaveCount(1)
+            ->and($examples[0]->isError())->toBeTrue()
+            ->and($examples[0]->getError()?->getType())->toBe('ParseError');
     });
 
     it("reports what the spec file raises as it loads on its first example", function() {
@@ -58,8 +58,8 @@ describe(Specification::class, function() {
         }
 
         [$one, $two] = $loud->getResults();
-        expect(array_column($one->getWarnings(), 'message'))->toBe(['the file loads']);
-        expect($two->getWarnings())->toBe([]);
+        expect(array_column($one->getWarnings(), 'message'))->toBe(['the file loads'])
+            ->and($two->getWarnings())->toBe([]);
     });
 
     it("announces the spec file to the active coverage collector", function (CoverageDriver $driver) {

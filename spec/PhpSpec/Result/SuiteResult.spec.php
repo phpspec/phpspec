@@ -12,15 +12,15 @@ describe(SuiteResult::class, function() {
 
     it("is empty with no results", function() {
         $result = new SuiteResult([]);
-        expect($result->isEmpty())->toBe(true);
-        expect($result->getResults())->toHaveCount(0);
+        expect($result->isEmpty())->toBe(true)
+            ->and($result->getResults())->toHaveCount(0);
     });
 
     it("is not empty with results", function() {
         $spec = new SpecificationResult("spec", []);
         $result = new SuiteResult([$spec]);
-        expect($result->isEmpty())->toBe(false);
-        expect($result->getResults())->toHaveCount(1);
+        expect($result->isEmpty())->toBe(false)
+            ->and($result->getResults())->toHaveCount(1);
     });
 
     it("counts the examples a focus left out, anywhere in the tree", function() {
@@ -30,8 +30,8 @@ describe(SuiteResult::class, function() {
         $nested = new ContextResult("inner", [$leftOut]);
         $suite = new SuiteResult([new SpecificationResult("spec", [$leftOut, $deferred, $nested])]);
 
-        expect($suite->leftOutByFocus())->toBe(2);
-        expect((new SuiteResult([new SpecificationResult("spec", [$deferred])]))->leftOutByFocus())->toBe(0);
+        expect($suite->leftOutByFocus())->toBe(2)
+            ->and((new SuiteResult([new SpecificationResult("spec", [$deferred])]))->leftOutByFocus())->toBe(0);
     });
 
     it("returns 0 when all examples pass", function() {
@@ -89,10 +89,10 @@ describe(SuiteResult::class, function() {
         $result = new SuiteResult([$spec]);
 
         $slowest = $result->getSlowestExamples(2);
-        expect($slowest)->toHaveCount(2);
-        expect($slowest[0]->path)->toBe("slow");
-        expect($slowest[0]->duration)->toBe(0.5);
-        expect($slowest[1]->path)->toBe("medium");
+        expect($slowest)->toHaveCount(2)
+            ->and($slowest[0]->path)->toBe("slow")
+            ->and($slowest[0]->duration)->toBe(0.5)
+            ->and($slowest[1]->path)->toBe("medium");
     });
 
     it("collects slowest examples from nested contexts", function() {
@@ -106,9 +106,9 @@ describe(SuiteResult::class, function() {
         $result = new SuiteResult([$spec]);
 
         $slowest = $result->getSlowestExamples(10);
-        expect($slowest)->toHaveCount(2);
-        expect($slowest[0]->path)->toBe("ctx > nested");
-        expect($slowest[1]->path)->toBe("top");
+        expect($slowest)->toHaveCount(2)
+            ->and($slowest[0]->path)->toBe("ctx > nested")
+            ->and($slowest[1]->path)->toBe("top");
     });
 
     it("collects the slowest scenarios too, each named by its feature, its steps' time its own", function() {
@@ -136,8 +136,8 @@ describe(SuiteResult::class, function() {
         $result = new SuiteResult([$spec]);
 
         $slowest = $result->getSlowestExamples(10);
-        expect($slowest)->toHaveCount(1);
-        expect($slowest[0]->path)->toBe("passing");
+        expect($slowest)->toHaveCount(1)
+            ->and($slowest[0]->path)->toBe("passing");
     });
 
     it("getAllExamples collects from nested contexts", function() {

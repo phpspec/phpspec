@@ -29,8 +29,8 @@ describe(Suite::class, function() {
         $suite = new Suite([$specification]);
         $result = $suite->run();
 
-        expect($result)->toBeAnInstanceOf(SuiteResult::class);
-        expect($result->getResults())->toHaveCount(1);
+        expect($result)->toBeAnInstanceOf(SuiteResult::class)
+            ->and($result->getResults())->toHaveCount(1);
     });
 
     it("runs multiple specifications", function(Specification $spec1, Specification $spec2, Results $results1, Results $results2) {
@@ -40,8 +40,8 @@ describe(Suite::class, function() {
         $suite = new Suite([$spec1, $spec2]);
         $result = $suite->run();
 
-        expect($result)->toBeAnInstanceOf(SuiteResult::class);
-        expect($result->getResults())->toHaveCount(2);
+        expect($result)->toBeAnInstanceOf(SuiteResult::class)
+            ->and($result->getResults())->toHaveCount(2);
     });
 
     it("stops on first failure when onFailure is set", function(Specification $spec1, Specification $spec2) {

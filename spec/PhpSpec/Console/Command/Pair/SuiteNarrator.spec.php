@@ -21,9 +21,9 @@ describe(SuiteNarrator::class, function () {
 
         $text = implode("\n", $this->narrator->greeting($outcome, true));
 
-        expect($text)->toContain('red');
-        expect($text)->toContain('App\\Calculator');
-        expect($text)->toContain('adds numbers');
+        expect($text)->toContain('red')
+            ->and($text)->toContain('App\\Calculator')
+            ->and($text)->toContain('adds numbers');
     });
 
     it('names the nearest pending gap on a green suite', function () {
@@ -55,8 +55,8 @@ describe(SuiteNarrator::class, function () {
     it('invites plain English and a first sentence for an empty project when AI is on', function () {
         $text = implode("\n", $this->narrator->greeting(null, true));
 
-        expect($text)->toContain('building');
-        expect($text)->toContain('plain English works');
+        expect($text)->toContain('building')
+            ->and($text)->toContain('plain English works');
     });
 
     // AI not configured: steer to the deterministic commands, never promise plain English.
@@ -64,8 +64,8 @@ describe(SuiteNarrator::class, function () {
     it('steers an empty project to describe when AI is off', function () {
         $text = implode("\n", $this->narrator->greeting(null, false));
 
-        expect($text)->toContain('describe');
-        expect($text)->not()->toContain('plain English');
+        expect($text)->toContain('describe')
+            ->and($text)->not()->toContain('plain English');
     });
 
     it('offers the deterministic commands in the footer when AI is off', function () {
@@ -76,12 +76,12 @@ describe(SuiteNarrator::class, function () {
 
         $text = implode("\n", $this->narrator->greeting($outcome, false));
 
-        expect($text)->toContain('describe');
-        expect($text)->toContain('exemplify');
-        expect($text)->toContain('run');
-        expect($text)->toContain('next');
-        expect($text)->toContain('/swap');
-        expect($text)->not()->toContain('plain English');
+        expect($text)->toContain('describe')
+            ->and($text)->toContain('exemplify')
+            ->and($text)->toContain('run')
+            ->and($text)->toContain('next')
+            ->and($text)->toContain('/swap')
+            ->and($text)->not()->toContain('plain English');
     });
 
     it('promises plain English in the footer when AI is on', function () {
@@ -92,9 +92,9 @@ describe(SuiteNarrator::class, function () {
 
         $text = implode("\n", $this->narrator->greeting($outcome, true));
 
-        expect($text)->toContain('plain English works');
-        expect($text)->toContain('/swap');
-        expect($text)->toContain('/help');
+        expect($text)->toContain('plain English works')
+            ->and($text)->toContain('/swap')
+            ->and($text)->toContain('/help');
     });
 
     // next() — the role-dependent next step, drawn from real suite state.
@@ -110,9 +110,9 @@ describe(SuiteNarrator::class, function () {
 
         expect($next['action'])->toBe('run');
         $text = implode("\n", $next['lines']);
-        expect($text)->toContain('App\\Calculator');
-        expect($text)->toContain('run');
-        expect($text)->not()->toContain('describe');
+        expect($text)->toContain('App\\Calculator')
+            ->and($text)->toContain('run')
+            ->and($text)->not()->toContain('describe');
     });
 
     it('points at the nearest pending gap on a green suite', function () {
@@ -125,15 +125,15 @@ describe(SuiteNarrator::class, function () {
 
         $next = $this->narrator->next($outcome, PairRole::HumanDrives);
 
-        expect($next['action'])->toBe('exemplify');
-        expect(implode("\n", $next['lines']))->toContain('reconciles entries');
+        expect($next['action'])->toBe('exemplify')
+            ->and(implode("\n", $next['lines']))->toContain('reconciles entries');
     });
 
     it('invites a first spec for an empty project', function () {
         $next = $this->narrator->next(null, PairRole::HumanDrives);
 
-        expect($next['action'])->toBe('describe');
-        expect(implode("\n", $next['lines']))->toContain('describe');
+        expect($next['action'])->toBe('describe')
+            ->and(implode("\n", $next['lines']))->toContain('describe');
     });
 
     it('speaks as the driver when the AI holds the keyboard', function () {
@@ -145,8 +145,8 @@ describe(SuiteNarrator::class, function () {
 
         $next = $this->narrator->next($outcome, PairRole::AiDrives);
 
-        expect($next['action'])->toBe('run');
-        expect(implode("\n", $next['lines']))->toContain("I'll");
+        expect($next['action'])->toBe('run')
+            ->and(implode("\n", $next['lines']))->toContain("I'll");
     });
 
     // next() — feature-first, outside-in. Features lead when present.
@@ -164,8 +164,8 @@ describe(SuiteNarrator::class, function () {
         $next = $this->narrator->next($outcome, PairRole::HumanDrives);
 
         $text = implode("\n", $next['lines']);
-        expect($text)->toContain('adding.feature');
-        expect($text)->toContain('steps');
+        expect($text)->toContain('adding.feature')
+            ->and($text)->toContain('steps');
     });
 
     it('drops into the inner cycle, naming the failing example, when a scenario is red', function () {
@@ -180,8 +180,8 @@ describe(SuiteNarrator::class, function () {
 
         $next = $this->narrator->next($outcome, PairRole::HumanDrives);
 
-        expect($next['action'])->toBe('run');
-        expect(implode("\n", $next['lines']))->toContain('App\\Calculator');
+        expect($next['action'])->toBe('run')
+            ->and(implode("\n", $next['lines']))->toContain('App\\Calculator');
     });
 
     it('advises running to drive out the behaviour a red scenario needs, even with no failing example yet', function () {
@@ -196,8 +196,8 @@ describe(SuiteNarrator::class, function () {
 
         $next = $this->narrator->next($outcome, PairRole::HumanDrives);
 
-        expect($next['action'])->toBe('run');
-        expect(implode("\n", $next['lines']))->toContain('checkout.feature');
+        expect($next['action'])->toBe('run')
+            ->and(implode("\n", $next['lines']))->toContain('checkout.feature');
     });
 
     it('offers refactor, a new scenario, or a new feature when the features are green', function () {
@@ -213,11 +213,11 @@ describe(SuiteNarrator::class, function () {
         $next = $this->narrator->next($outcome, PairRole::HumanDrives, 'features/adding.feature', 'src/App/Calculator.php');
 
         $text = implode("\n", $next['lines']);
-        expect($text)->toContain('refactor');
-        expect($text)->toContain('Calculator.php');
-        expect($text)->toContain('new scenario');
-        expect($text)->toContain('adding.feature');
-        expect($text)->toContain('new feature');
+        expect($text)->toContain('refactor')
+            ->and($text)->toContain('Calculator.php')
+            ->and($text)->toContain('new scenario')
+            ->and($text)->toContain('adding.feature')
+            ->and($text)->toContain('new feature');
     });
 
     it('falls back to the spec flow when there are no features', function () {

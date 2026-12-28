@@ -14,9 +14,9 @@ describe(ExampleSubscriber::class, function() {
         $example = new Example("test", function() {});
         $subscriber = new ExampleSubscriber($example);
         $events = $subscriber->getSubscribedEvents();
-        expect($events)->toHaveKey(ExampleRunned::NAME);
-        expect($events)->toHaveKey(MatchCreated::NAME);
-        expect($events)->toHaveKey(ExampleErrored::NAME);
+        expect($events)->toHaveKey(ExampleRunned::NAME)
+            ->and($events)->toHaveKey(MatchCreated::NAME)
+            ->and($events)->toHaveKey(ExampleErrored::NAME);
     });
 
     it("collects matches and produces result on example runned", function() {

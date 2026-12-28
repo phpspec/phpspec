@@ -15,8 +15,8 @@ describe(Activation::class, function () {
             $written = $content;
         });
 
-        expect((new Activation($fs, '/app'))->turnOn())->toBe('/app/phpspec.yml');
-        expect($written)->toBe("# the paths this project uses\nspec_path: spec\n\nguard:\n  status: active\n");
+        expect((new Activation($fs, '/app'))->turnOn())->toBe('/app/phpspec.yml')
+            ->and($written)->toBe("# the paths this project uses\nspec_path: spec\n\nguard:\n  status: active\n");
     });
 
     it('turns an existing guard block on rather than adding a second one', function (Filesystem $fs) {
@@ -52,8 +52,8 @@ describe(Activation::class, function () {
             $written = $content;
         });
 
-        expect((new Activation($fs, '/app'))->turnOn())->toBe('/app/phpspec.yml');
-        expect($written)->toBe("guard:\n  status: active\n");
+        expect((new Activation($fs, '/app'))->turnOn())->toBe('/app/phpspec.yml')
+            ->and($written)->toBe("guard:\n  status: active\n");
     });
 
     it('sets the status in a JSON config, which has no comments to lose', function (Filesystem $fs) {

@@ -75,11 +75,11 @@ describe(PapiProvider::class, function () {
         $this->provider->chat([Message::user('hi')], ['tools' => [$tool]]);
 
         $sent = $this->papi->options['tools'][0];
-        expect(is_array($sent))->toBeTrue();
-        expect($sent['name'])->toBe('suggest_next');
-        expect($sent['description'])->toBe('Register the next step.');
-        expect($sent['input_schema']['type'])->toBe('object');
-        expect($sent['input_schema']['properties']['target']['type'])->toBe('string');
+        expect(is_array($sent))->toBeTrue()
+            ->and($sent['name'])->toBe('suggest_next')
+            ->and($sent['description'])->toBe('Register the next step.')
+            ->and($sent['input_schema']['type'])->toBe('object')
+            ->and($sent['input_schema']['properties']['target']['type'])->toBe('string');
     });
 
     it('passes already-serialised tool arrays through untouched', function () {
@@ -93,8 +93,8 @@ describe(PapiProvider::class, function () {
     it('leaves the other options intact', function () {
         $this->provider->chat([Message::user('hi')], ['effort' => 'low', 'maxTokens' => 64]);
 
-        expect($this->papi->options['effort'])->toBe('low');
-        expect($this->papi->options['maxTokens'])->toBe(64);
+        expect($this->papi->options['effort'])->toBe('low')
+            ->and($this->papi->options['maxTokens'])->toBe(64);
     });
 
     it('carries how many tokens the model wrote, none when the provider does not say', function () {
@@ -109,9 +109,9 @@ describe(PapiProvider::class, function () {
         $this->papi->stoppedBecause = StopReason::MaxTokens;
 
         expect(fn() => $this->provider->chat([Message::user('hi')], ['maxTokens' => 64]))
-            ->toThrow(new UnansweredException('The answer was cut off at 64 tokens.'));
-        expect(fn() => $this->provider->chat([Message::user('hi')]))
-            ->toThrow(new UnansweredException('The answer was cut off at the token ceiling.'));
+            ->toThrow(new UnansweredException('The answer was cut off at 64 tokens.'))
+            ->and(fn() => $this->provider->chat([Message::user('hi')]))
+                ->toThrow(new UnansweredException('The answer was cut off at the token ceiling.'));
     });
 
     it('takes an answer that ended any other way', function () {
@@ -128,7 +128,7 @@ describe(PapiProvider::class, function () {
         $answer = $this->provider->chat([Message::user('hi')]);
         $this->provider->chat([Message::user('hi'), $answer->toMessage(), Message::user('and then?')]);
 
-        expect($answer->replay)->toBe(['fake' => ['signature' => 'sig']]);
-        expect($this->papi->messages[1]->replay)->toBe(['fake' => ['signature' => 'sig']]);
+        expect($answer->replay)->toBe(['fake' => ['signature' => 'sig']])
+            ->and($this->papi->messages[1]->replay)->toBe(['fake' => ['signature' => 'sig']]);
     });
 });

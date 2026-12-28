@@ -25,15 +25,15 @@ describe(ScrollRegionOutput::class, function () {
         $this->output->prepareForInput();
         $raw = $this->inner->fetch();
         // Should contain escape to divider row 22 and input row 23
-        expect($raw)->toContain("\033[22;1H");
-        expect($raw)->toContain("\033[23;1H");
+        expect($raw)->toContain("\033[22;1H")
+            ->and($raw)->toContain("\033[23;1H");
     });
 
     it('emits clear line escape on returnToContent', function () {
         $this->output->returnToContent();
         $raw = $this->inner->fetch();
-        expect($raw)->toContain("\033[23;1H");
-        expect($raw)->toContain("\033[K");
+        expect($raw)->toContain("\033[23;1H")
+            ->and($raw)->toContain("\033[K");
     });
 
     it('repositions cursor to scroll region after prepareForInput then write', function () {
@@ -43,14 +43,14 @@ describe(ScrollRegionOutput::class, function () {
         $this->output->write('after input');
         $raw = $this->inner->fetch();
         // Should reposition to scrollBottom row 20 before writing content
-        expect($raw)->toContain("\033[20;1H");
-        expect($raw)->toContain('after input');
+        expect($raw)->toContain("\033[20;1H")
+            ->and($raw)->toContain('after input');
     });
 
     it('delegates verbosity methods', function () {
         $this->output->setVerbosity(BufferedOutput::VERBOSITY_VERBOSE);
-        expect($this->output->getVerbosity())->toBe(BufferedOutput::VERBOSITY_VERBOSE);
-        expect($this->output->isVerbose())->toBeTrue();
+        expect($this->output->getVerbosity())->toBe(BufferedOutput::VERBOSITY_VERBOSE)
+            ->and($this->output->isVerbose())->toBeTrue();
     });
 
     it('delegates decorated flag', function () {
@@ -66,8 +66,8 @@ describe(ScrollRegionOutput::class, function () {
     it('echoes input as a quoted line in the scroll region', function () {
         $this->output->echoInput('Y');
         $raw = $this->inner->fetch();
-        expect($raw)->toContain("\u{2502}");
-        expect($raw)->toContain('Y');
+        expect($raw)->toContain("\u{2502}")
+            ->and($raw)->toContain('Y');
     });
 
     it('echoes each line of a multi-line input behind the quote bar', function () {
@@ -83,8 +83,8 @@ describe(ScrollRegionOutput::class, function () {
         $this->output->echoInput('n');
         $raw = $this->inner->fetch();
         // Should reposition to scrollBottom then write
-        expect($raw)->toContain("\033[20;1H");
-        expect($raw)->toContain('n');
+        expect($raw)->toContain("\033[20;1H")
+            ->and($raw)->toContain('n');
     });
 
     it('repositions cursor to scroll region after returnToContent then writeln', function () {
@@ -93,8 +93,8 @@ describe(ScrollRegionOutput::class, function () {
 
         $this->output->writeln('after return');
         $raw = $this->inner->fetch();
-        expect($raw)->toContain("\033[20;1H");
-        expect($raw)->toContain('after return');
+        expect($raw)->toContain("\033[20;1H")
+            ->and($raw)->toContain('after return');
     });
 
     it('does not reposition when already in content', function () {
@@ -143,10 +143,10 @@ describe(ScrollRegionOutput::class, function () {
             $area = $this->framed->resizeInput(3);
             $raw = $this->inner->fetch();
 
-            expect($area)->toBeLike(new InputArea(19, 3));
-            expect($raw)->toContain("\033[19;1H\n\n");
-            expect($raw)->toContain("\033[1;17r");
-            expect($raw)->toContain("\033[18;1H\033[K\033[36m\u{2500}");
+            expect($area)->toBeLike(new InputArea(19, 3))
+                ->and($raw)->toContain("\033[19;1H\n\n")
+                ->and($raw)->toContain("\033[1;17r")
+                ->and($raw)->toContain("\033[18;1H\033[K\033[36m\u{2500}");
         });
 
         it('gives the rows back as it shrinks: the content scrolls down into them', function () {
@@ -155,8 +155,8 @@ describe(ScrollRegionOutput::class, function () {
 
             expect($this->framed->resizeInput(1))->toBeLike(new InputArea(21, 1));
             $raw = $this->inner->fetch();
-            expect($raw)->toContain("\033[1;19r\033[1;1H\033M\033M");
-            expect($raw)->toContain("\033[20;1H\033[K\033[36m\u{2500}");
+            expect($raw)->toContain("\033[1;19r\033[1;1H\033M\033M")
+                ->and($raw)->toContain("\033[20;1H\033[K\033[36m\u{2500}");
         });
 
         it('gives the rows back without erasing the content scrolled down into them', function () {
@@ -166,8 +166,8 @@ describe(ScrollRegionOutput::class, function () {
             $this->framed->resizeInput(1);
             $raw = $this->inner->fetch();
 
-            expect($raw)->not()->toContain("\033[18;1H\033[K");
-            expect($raw)->not()->toContain("\033[19;1H\033[K");
+            expect($raw)->not()->toContain("\033[18;1H\033[K")
+                ->and($raw)->not()->toContain("\033[19;1H\033[K");
         });
 
         it('puts the top divider back in its place when the input collapses into the content', function () {
@@ -215,8 +215,8 @@ describe(ScrollRegionOutput::class, function () {
         expect($raw)->toContain("\033[23;1H"); // status row
         expect($raw)->toContain("\033[24;1H"); // role row
         expect($raw)->toContain("\033[21;1H"); // input row
-        expect($raw)->toContain('ai: on');
-        expect($raw)->toContain('provider: google');
-        expect($raw)->toContain('navigator');
+        expect($raw)->toContain('ai: on')
+            ->and($raw)->toContain('provider: google')
+            ->and($raw)->toContain('navigator');
     });
 });

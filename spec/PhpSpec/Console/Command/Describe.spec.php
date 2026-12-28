@@ -71,8 +71,8 @@ describe(Describe::class, function() {
             $output = new BufferedOutput();
             $exit = (new Describe(new SpecGenerator('spec', $fs), $mapped(), $prompt))->run(new ArrayInput(['class' => 'Acme/Thing']), $output);
 
-            expect($exit)->toBe(0);
-            expect($output->fetch())->toContain('[1] Brew\Acme\Thing')->toContain('[2] Another\Acme\Thing')->toContain('[0] Acme\Thing, as written')->toContain('Another\Acme\Thing created in spec/Another/Acme/Thing.spec.php');
+            expect($exit)->toBe(0)
+                ->and($output->fetch())->toContain('[1] Brew\Acme\Thing')->toContain('[2] Another\Acme\Thing')->toContain('[0] Acme\Thing, as written')->toContain('Another\Acme\Thing created in spec/Another/Acme/Thing.spec.php');
         });
 
         it("keeps the name as written when told to", function (Filesystem $fs, Prompt $prompt) use ($mapped, $specFile) {
@@ -97,8 +97,8 @@ describe(Describe::class, function() {
             $output = new BufferedOutput();
             (new Describe(new SpecGenerator('spec', $fs), $mapped(), $prompt, new ComposerJson('/app/composer.json', $fs)))->run(new ArrayInput(['class' => 'Acme/Thing']), $output);
 
-            expect($files['/app/composer.json'])->toContain('"": "src/"');
-            expect($output->fetch())->toContain('Composer autoload was updated to include "": "src/". Run composer dumpautoload next.');
+            expect($files['/app/composer.json'])->toContain('"": "src/"')
+                ->and($output->fetch())->toContain('Composer autoload was updated to include "": "src/". Run composer dumpautoload next.');
         });
 
         it("does not offer the name as written where Composer maps the source path to another namespace", function (Filesystem $fs, Prompt $prompt) use ($specFile) {
@@ -116,32 +116,32 @@ describe(Describe::class, function() {
             (new Describe(new SpecGenerator('spec', $fs), new SourceLayout('src', ['Other\\' => 'src']), $prompt, new ComposerJson('/app/composer.json', $fs)))->run(new ArrayInput(['class' => 'Brew/Acme/Sombrero']), $output);
 
             $said = $output->fetch();
-            expect($said)->not()->toContain('as written');
-            expect($said)->toContain('from 1 to 1');
-            expect($files['/app/composer.json'])->toBe('{"autoload": {"psr-4": {"Other\\\\": "src/"}}}');
+            expect($said)->not()->toContain('as written')
+                ->and($said)->toContain('from 1 to 1')
+                ->and($files['/app/composer.json'])->toBe('{"autoload": {"psr-4": {"Other\\\\": "src/"}}}');
         });
 
         it("puts it into the default namespace without asking", function (Filesystem $fs, Prompt $prompt) use ($mapped, $specFile) {
             allow($fs->exists(any()))->toReturn(false);
             allow($fs->mkdir(any()));
-            expect($fs->write(satisfy($specFile('spec/Brew/Acme/Thing.spec.php')), any()))->toBeCalled();
-            expect($prompt->ask(any()))->not()->toBeCalled();
+            expect($fs->write(satisfy($specFile('spec/Brew/Acme/Thing.spec.php')), any()))->toBeCalled()
+                ->and($prompt->ask(any()))->not()->toBeCalled();
 
             (new Describe(new SpecGenerator('spec', $fs), $mapped('Brew'), $prompt))->run(new ArrayInput(['class' => 'Acme/Thing']), new NullOutput());
         });
 
         it("writes nothing and says why when nobody can answer, with the remedies", function (Filesystem $fs, Prompt $prompt) use ($mapped) {
             allow($fs->exists(any()))->toReturn(false);
-            expect($fs->write(cetera()))->not()->toBeCalled();
-            expect($prompt->ask(any()))->not()->toBeCalled();
+            expect($fs->write(cetera()))->not()->toBeCalled()
+                ->and($prompt->ask(any()))->not()->toBeCalled();
 
             $input = new ArrayInput(['class' => 'Acme/Thing']);
             $input->setInteractive(false);
             $output = new BufferedOutput();
             $exit = (new Describe(new SpecGenerator('spec', $fs), $mapped(), $prompt))->run($input, $output);
 
-            expect($exit)->toBe(1);
-            expect($output->fetch())->toContain('Acme\Thing is under none of the mapped namespaces: Brew\, Another\.')->toContain('Brew\Acme\Thing or Another\Acme\Thing')->toContain('default_namespace');
+            expect($exit)->toBe(1)
+                ->and($output->fetch())->toContain('Acme\Thing is under none of the mapped namespaces: Brew\, Another\.')->toContain('Brew\Acme\Thing or Another\Acme\Thing')->toContain('default_namespace');
         });
 
         it("answers an agent with the error and the remedy", function (Filesystem $fs, Prompt $prompt) use ($mapped) {
@@ -152,10 +152,10 @@ describe(Describe::class, function() {
             $exit = (new Describe(new SpecGenerator('spec', $fs), $mapped(), $prompt))->run(new ArrayInput(['class' => 'Acme/Thing', '--format' => 'agent']), $output);
 
             $doc = json_decode(trim($output->fetch()), true, flags: JSON_THROW_ON_ERROR);
-            expect($exit)->toBe(1);
-            expect($doc['action'])->toBe('describe');
-            expect($doc['error'])->toContain('under none of the mapped namespaces');
-            expect($doc['remedy'])->toContain('default_namespace');
+            expect($exit)->toBe(1)
+                ->and($doc['action'])->toBe('describe')
+                ->and($doc['error'])->toContain('under none of the mapped namespaces')
+                ->and($doc['remedy'])->toContain('default_namespace');
         });
 
         it("treats an empty answer as the first choice and asks again on a number it does not have", function (Filesystem $fs, Prompt $prompt) use ($mapped, $specFile) {
@@ -207,8 +207,8 @@ describe(Describe::class, function() {
         $this->describe->run(new ArrayInput(['class' => 'App/Basket']), $output);
 
         $text = $output->fetch();
-        expect($text)->toContain('Specification for App/Basket already exists in spec/App/Basket.spec.php');
-        expect($text)->not()->toContain('created');
+        expect($text)->toContain('Specification for App/Basket already exists in spec/App/Basket.spec.php')
+            ->and($text)->not()->toContain('created');
     });
 
     it("says the example already existed when -e names a method the spec has", function(Filesystem $fs) {
@@ -220,8 +220,8 @@ describe(Describe::class, function() {
         $this->describe->run(new ArrayInput(['class' => 'Some/Spec', '--exemplify' => 'greet']), $output);
 
         $text = $output->fetch();
-        expect($text)->toContain('Example for method greet already exists.');
-        expect($text)->not()->toContain('added');
+        expect($text)->toContain('Example for method greet already exists.')
+            ->and($text)->not()->toContain('added');
     });
 
     it("reports created false in the receipt when the spec already exists", function(Filesystem $fs) {

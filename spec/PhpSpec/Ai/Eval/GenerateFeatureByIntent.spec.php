@@ -36,8 +36,8 @@ describe('E2 generate: feature by intent', function () {
         expect($outcome->proposals[0]->path)->toMatch('~^features/.+\.feature$~'); // a feature under features/
         expect($outcome->proposals[0]->path)->not()->toEndWith('.spec.php');       // not a spec
         expect($outcome->proposals[0]->new)->toContain('Feature:');                 // valid Gherkin
-        expect($outcome->proposals[0]->new)->toContain('Scenario:');
-        expect($outcome->proposals[0]->new)->not()->toContain('describe(');         // the recorded spec died at the rail
+        expect($outcome->proposals[0]->new)->toContain('Scenario:')
+            ->and($outcome->proposals[0]->new)->not()->toContain('describe(');         // the recorded spec died at the rail
     });
 
 });

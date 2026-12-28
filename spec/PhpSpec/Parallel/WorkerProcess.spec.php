@@ -122,8 +122,8 @@ describe(WorkerProcess::class, function () {
 
             $worker->finish();
 
-            expect($worker->wantsWork())->toBeFalse();
-            expect($worker->getResults())->toBe([]);
+            expect($worker->wantsWork())->toBeFalse()
+                ->and($worker->getResults())->toBe([]);
             unlink($script);
         });
     });
@@ -151,15 +151,15 @@ describe(WorkerProcess::class, function () {
 
             $results = $worker->getResults();
 
-            expect($results)->toHaveCount(2);
-            expect($results[0])->toBeAnInstanceOf(SpecificationResult::class);
+            expect($results)->toHaveCount(2)
+                ->and($results[0])->toBeAnInstanceOf(SpecificationResult::class);
             $match = $results[0]->getResults()[0]->getResults()[0];
-            expect($match->getExpected())->toBe(1);
-            expect($match->getActual())->toBe(2);
-            expect($match->getMatcher())->toBe('toBe');
-            expect($match->getFile())->toBe('/project/spec/App/Basket.spec.php');
-            expect($results[1])->toBeAnInstanceOf(FeatureResult::class);
-            expect($results[1]->getResults()[0]->getLine())->toBe(3);
+            expect($match->getExpected())->toBe(1)
+                ->and($match->getActual())->toBe(2)
+                ->and($match->getMatcher())->toBe('toBe')
+                ->and($match->getFile())->toBe('/project/spec/App/Basket.spec.php')
+                ->and($results[1])->toBeAnInstanceOf(FeatureResult::class)
+                ->and($results[1]->getResults()[0]->getLine())->toBe(3);
         });
 
         it('passes over a line that is not on the wire, such as what a bootstrap file printed', function () use ($wire, $failing) {
@@ -176,8 +176,8 @@ describe(WorkerProcess::class, function () {
             $second = $wire->encode($feature);
             $ref->setValue($worker, $wire->encode($failing) . "\n" . substr($second, 0, 20));
 
-            expect($worker->takeResults())->toHaveCount(1);
-            expect($worker->takeResults())->toHaveCount(0);
+            expect($worker->takeResults())->toHaveCount(1)
+                ->and($worker->takeResults())->toHaveCount(0);
 
             $ref->setValue($worker, $ref->getValue($worker) . substr($second, 20) . "\n");
 
@@ -195,12 +195,12 @@ describe(WorkerProcess::class, function () {
 
             $results = $worker->getResults();
 
-            expect($results)->toHaveCount(1);
-            expect($results[0]->getTitle())->toBe('Coupon.spec.php');
+            expect($results)->toHaveCount(1)
+                ->and($results[0]->getTitle())->toBe('Coupon.spec.php');
             $example = $results[0]->getResults()[0];
-            expect($example->isError())->toBeTrue();
-            expect($example->getError()->getMessage())->toContain('exited with code 255 before reporting spec/App/Coupon.spec.php');
-            expect($example->getError()->getMessage())->toContain('Allowed memory size exhausted');
+            expect($example->isError())->toBeTrue()
+                ->and($example->getError()->getMessage())->toContain('exited with code 255 before reporting spec/App/Coupon.spec.php')
+                ->and($example->getError()->getMessage())->toContain('Allowed memory size exhausted');
         });
 
         it('reports nothing missing for a file whose result arrived before the worker died, run in part or whole', function () use ($wire, $failing) {
@@ -236,8 +236,8 @@ describe(WorkerProcess::class, function () {
             $partial = (string) tempnam(sys_get_temp_dir(), 'phpspec_partial_');
 
             try {
-                expect((new WorkerProcess('/dev/null', $partial))->lostCoverage())->toBeNull();
-                expect((new WorkerProcess('/dev/null'))->lostCoverage())->toBeNull();
+                expect((new WorkerProcess('/dev/null', $partial))->lostCoverage())->toBeNull()
+                    ->and((new WorkerProcess('/dev/null'))->lostCoverage())->toBeNull();
             } finally {
                 unlink($partial);
             }
@@ -265,9 +265,9 @@ describe(WorkerProcess::class, function () {
             $worker = new WorkerProcess('/path/to/phpspec', phpOptions: ['-d', 'pcov.enabled=0', '-d', 'xdebug.mode=off']);
             $command = $worker->buildCommand();
 
-            expect(array_slice($command, 1, 5))->toBe(['-d', 'pcov.enabled=0', '-d', 'xdebug.mode=off', '/path/to/phpspec']);
-            expect($command)->toContain('wire');
-            expect($command)->not()->toContain('junit');
+            expect(array_slice($command, 1, 5))->toBe(['-d', 'pcov.enabled=0', '-d', 'xdebug.mode=off', '/path/to/phpspec'])
+                ->and($command)->toContain('wire')
+                ->and($command)->not()->toContain('junit');
         });
 
         it('names no file on its command line: the worker is handed each over its standard input', function () {
@@ -285,33 +285,33 @@ describe(WorkerProcess::class, function () {
         });
 
         it('asks the worker to credit each example only when told to, which only the JSON report reads', function () {
-            expect((new WorkerProcess('/path/to/phpspec', '/tmp/partial-1.json'))->buildCommand())->not()->toContain('--coverage-per-example');
-            expect((new WorkerProcess('/path/to/phpspec', '/tmp/partial-1.json', perExample: true))->buildCommand())->toContain('--coverage-per-example');
-            expect((new WorkerProcess('/path/to/phpspec', perExample: true))->buildCommand())->not()->toContain('--coverage-per-example');
+            expect((new WorkerProcess('/path/to/phpspec', '/tmp/partial-1.json'))->buildCommand())->not()->toContain('--coverage-per-example')
+                ->and((new WorkerProcess('/path/to/phpspec', '/tmp/partial-1.json', perExample: true))->buildCommand())->toContain('--coverage-per-example')
+                ->and((new WorkerProcess('/path/to/phpspec', perExample: true))->buildCommand())->not()->toContain('--coverage-per-example');
         });
 
         it('forwards the options that set up the project, a named config and a bootstrap, so a worker runs against the same one', function () {
             $command = (new WorkerProcess('/path/to/phpspec', childOptions: ['--config=custom/my-config.json', '--bootstrap=custom/boot.php']))->buildCommand();
 
-            expect($command)->toContain('--config=custom/my-config.json');
-            expect($command)->toContain('--bootstrap=custom/boot.php');
+            expect($command)->toContain('--config=custom/my-config.json')
+                ->and($command)->toContain('--bootstrap=custom/boot.php');
         });
 
         it('forwards the title filter and the tag expression, so a worker selects as the parent did', function () {
             $command = (new WorkerProcess('/path/to/phpspec', filter: 'adds', tags: '@smoke and not @wip'))->buildCommand();
 
-            expect($command)->toContain('--filter=adds');
-            expect($command)->toContain('--tags=@smoke and not @wip');
-            expect((new WorkerProcess('/path/to/phpspec'))->buildCommand())->not()->toContain('--filter=');
+            expect($command)->toContain('--filter=adds')
+                ->and($command)->toContain('--tags=@smoke and not @wip')
+                ->and((new WorkerProcess('/path/to/phpspec'))->buildCommand())->not()->toContain('--filter=');
         });
 
         it('forwards the stop conditions to the worker, so it halts as the parent would', function () {
             $worker = new WorkerProcess('/path/to/phpspec', stop: new StopConditions(onError: true, onSkipped: true));
             $command = $worker->buildCommand();
 
-            expect($command)->toContain('--stop-on-error');
-            expect($command)->toContain('--stop-on-skipped');
-            expect($command)->not()->toContain('--stop-on-failure');
+            expect($command)->toContain('--stop-on-error')
+                ->and($command)->toContain('--stop-on-skipped')
+                ->and($command)->not()->toContain('--stop-on-failure');
         });
     });
 

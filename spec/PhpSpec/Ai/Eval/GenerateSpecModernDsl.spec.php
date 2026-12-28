@@ -31,8 +31,8 @@ describe('E5/E6 generate: reject ObjectBehavior spec syntax', function () {
             $agent = new Agent(new Configuration(), $fs, $replay);
             $outcome = $agent->chat('generate', $rec['instruction']);
 
-            expect($outcome->proposals)->toBe([]);
-            expect($outcome->prose)->toContain('ObjectBehavior');
+            expect($outcome->proposals)->toBe([])
+                ->and($outcome->prose)->toContain('ObjectBehavior');
         };
     };
 

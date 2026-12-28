@@ -4,8 +4,20 @@ use PhpSpec\Mock\CallCountExpectation;
 use PhpSpec\Mock\MethodCallsStack;
 use PhpSpec\Mock\MockedMethod;
 use PhpSpec\Result\MatchResult;
+use PhpSpec\Specification\Expectation;
 
 describe(CallCountExpectation::class, function () {
+
+    it('joins another expectation to the call it counts, about a subject of its own', function () {
+        $calls = new MethodCallsStack();
+        $calls->push(new MockedMethod(new stdClass(), 'foo', []));
+        $counted = new CallCountExpectation('foo', $calls, 'stdClass', __FILE__, __LINE__, false, null);
+
+        $joined = $counted->once()->and('value');
+
+        expect(get_class($joined))->toBe(Expectation::class);
+        $joined->toBe('value');
+    });
 
     it('passes when expected once and called once', function () {
         $calls = new MethodCallsStack();
@@ -150,8 +162,8 @@ describe(CallCountExpectation::class, function () {
         $exp->setConstraint('custom', 5);
         $ref = new ReflectionMethod($exp, 'evaluate');
         $result = $ref->invoke($exp);
-        expect($result->isFailure())->toBeTrue();
-        expect((string) $result->getMessage())->toContain('custom 5');
+        expect($result->isFailure())->toBeTrue()
+            ->and((string) $result->getMessage())->toContain('custom 5');
 
         // Reset to passing
         $exp->setConstraint('atLeast', 0);
@@ -168,9 +180,9 @@ describe(CallCountExpectation::class, function () {
         // Back to a constraint the deferred check meets.
         $exp->setConstraint('atLeast', 0);
 
-        expect($result->getMatcher())->toBe('toBeCalled');
-        expect($result->getActual())->toBe(['method' => 'App\\Logger::log', 'arguments' => ['paid'], 'times' => 'exactly 1']);
-        expect($result->getExpected())->toBe(['method' => 'App\\Logger::log', 'calls' => [['arguments' => ['paid later']]]]);
+        expect($result->getMatcher())->toBe('toBeCalled')
+            ->and($result->getActual())->toBe(['method' => 'App\\Logger::log', 'arguments' => ['paid'], 'times' => 'exactly 1'])
+            ->and($result->getExpected())->toBe(['method' => 'App\\Logger::log', 'calls' => [['arguments' => ['paid later']]]]);
     });
 
 });

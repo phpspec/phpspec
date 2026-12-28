@@ -29,8 +29,8 @@ describe(GherkinParser::class, function () {
           I want to be greeted
           So that I feel welcome
         GHERKIN);
-        expect($feature->description)->toContain("As a user");
-        expect($feature->description)->toContain("I want to be greeted");
+        expect($feature->description)->toContain("As a user")
+            ->and($feature->description)->toContain("I want to be greeted");
     });
 
     it("parses a scenario with steps", function () {
@@ -41,9 +41,9 @@ describe(GherkinParser::class, function () {
             When I greet "World"
             Then I should see "Hello, World!"
         GHERKIN);
-        expect($feature->scenarios)->toHaveCount(1);
-        expect($feature->scenarios[0]->title)->toBe("Say hello");
-        expect($feature->scenarios[0]->steps)->toHaveCount(3);
+        expect($feature->scenarios)->toHaveCount(1)
+            ->and($feature->scenarios[0]->title)->toBe("Say hello")
+            ->and($feature->scenarios[0]->steps)->toHaveCount(3);
     });
 
     it("parses step keywords correctly", function () {
@@ -57,11 +57,11 @@ describe(GherkinParser::class, function () {
             But not this
         GHERKIN);
         $steps = $feature->scenarios[0]->steps;
-        expect($steps[0]->keyword)->toBe("Given");
-        expect($steps[1]->keyword)->toBe("When");
-        expect($steps[2]->keyword)->toBe("Then");
-        expect($steps[3]->keyword)->toBe("And");
-        expect($steps[4]->keyword)->toBe("But");
+        expect($steps[0]->keyword)->toBe("Given")
+            ->and($steps[1]->keyword)->toBe("When")
+            ->and($steps[2]->keyword)->toBe("Then")
+            ->and($steps[3]->keyword)->toBe("And")
+            ->and($steps[4]->keyword)->toBe("But");
     });
 
     it("parses step text without keyword", function () {
@@ -82,9 +82,9 @@ describe(GherkinParser::class, function () {
           Scenario: Second
             Given step two
         GHERKIN);
-        expect($feature->scenarios)->toHaveCount(2);
-        expect($feature->scenarios[0]->title)->toBe("First");
-        expect($feature->scenarios[1]->title)->toBe("Second");
+        expect($feature->scenarios)->toHaveCount(2)
+            ->and($feature->scenarios[0]->title)->toBe("First")
+            ->and($feature->scenarios[1]->title)->toBe("Second");
     });
 
     it("merges background steps into each scenario via pickles", function () {
@@ -98,13 +98,13 @@ describe(GherkinParser::class, function () {
             Then something happens
         GHERKIN);
         // Pickles merge background steps into scenarios; no separate BackgroundNode
-        expect($feature->background)->toBeNull();
-        expect($feature->scenarios)->toHaveCount(1);
-        // The scenario should contain the background step followed by its own steps
-        expect($feature->scenarios[0]->steps)->toHaveCount(3);
-        expect($feature->scenarios[0]->steps[0]->text)->toBe("a common precondition");
-        expect($feature->scenarios[0]->steps[1]->text)->toBe("I do something");
-        expect($feature->scenarios[0]->steps[2]->text)->toBe("something happens");
+        expect($feature->background)->toBeNull()
+            ->and($feature->scenarios)->toHaveCount(1)
+            // The scenario should contain the background step followed by its own steps
+            ->and($feature->scenarios[0]->steps)->toHaveCount(3)
+                ->and($feature->scenarios[0]->steps[0]->text)->toBe("a common precondition")
+                ->and($feature->scenarios[0]->steps[1]->text)->toBe("I do something")
+                ->and($feature->scenarios[0]->steps[2]->text)->toBe("something happens");
     });
 
     it("ignores comment lines", function () {
@@ -117,8 +117,8 @@ describe(GherkinParser::class, function () {
             # Inline comment
             Then another step
         GHERKIN);
-        expect($feature->title)->toBe("Comments");
-        expect($feature->scenarios[0]->steps)->toHaveCount(2);
+        expect($feature->title)->toBe("Comments")
+            ->and($feature->scenarios[0]->steps)->toHaveCount(2);
     });
 
     it("returns null background when none defined", function () {
@@ -163,8 +163,8 @@ describe(GherkinParser::class, function () {
           Scenario: Tagged
             Given a step
         GHERKIN);
-        expect($feature->tags)->toBe(["feature-tag"]);
-        expect($feature->scenarios[0]->tags)->toBe(["scenario-tag"]);
+        expect($feature->tags)->toBe(["feature-tag"])
+            ->and($feature->scenarios[0]->tags)->toBe(["scenario-tag"]);
     });
 
     it("parses a data table under a step", function () {
@@ -177,10 +177,10 @@ describe(GherkinParser::class, function () {
               | Bob   | 25  |
         GHERKIN);
         $step = $feature->scenarios[0]->steps[0];
-        expect($step->table)->toBeAnInstanceOf(DataTable::class);
-        expect($step->table)->toHaveCount(2);
-        expect($step->table[0]['name'])->toBe("Alice");
-        expect($step->table[1]['age'])->toBe("25");
+        expect($step->table)->toBeAnInstanceOf(DataTable::class)
+            ->and($step->table)->toHaveCount(2)
+            ->and($step->table[0]['name'])->toBe("Alice")
+            ->and($step->table[1]['age'])->toBe("25");
     });
 
     it("parses steps without tables as having null table", function () {
@@ -206,11 +206,11 @@ describe(GherkinParser::class, function () {
               | 20    | 5   | 15   |
         GHERKIN);
         // Pickles expand outlines into individual scenarios
-        expect($feature->scenarios)->toHaveCount(2);
-        expect($feature->scenarios[0])->toBeAnInstanceOf(ScenarioNode::class);
-        expect($feature->scenarios[0]->steps)->toHaveCount(3);
-        expect($feature->scenarios[0]->steps[0]->text)->toBe("there are 12 cucumbers");
-        expect($feature->scenarios[1]->steps[0]->text)->toBe("there are 20 cucumbers");
+        expect($feature->scenarios)->toHaveCount(2)
+            ->and($feature->scenarios[0])->toBeAnInstanceOf(ScenarioNode::class)
+            ->and($feature->scenarios[0]->steps)->toHaveCount(3)
+            ->and($feature->scenarios[0]->steps[0]->text)->toBe("there are 12 cucumbers")
+            ->and($feature->scenarios[1]->steps[0]->text)->toBe("there are 20 cucumbers");
     });
 
     it("parses a tagged scenario outline", function () {
@@ -224,8 +224,8 @@ describe(GherkinParser::class, function () {
               | value |
               | 1     |
         GHERKIN);
-        expect($feature->scenarios[0]->tags)->toBe(["slow"]);
-        expect($feature->scenarios[0])->toBeAnInstanceOf(ScenarioNode::class);
+        expect($feature->scenarios[0]->tags)->toBe(["slow"])
+            ->and($feature->scenarios[0])->toBeAnInstanceOf(ScenarioNode::class);
     });
 
     it("parses a doc string under a step", function () {
@@ -241,8 +241,8 @@ describe(GherkinParser::class, function () {
               """
         GHERKIN);
         $step = $feature->scenarios[0]->steps[0];
-        expect($step->docString)->toContain('"name": "Alice"');
-        expect($step->docString)->toContain('"role": "admin"');
+        expect($step->docString)->toContain('"name": "Alice"')
+            ->and($step->docString)->toContain('"role": "admin"');
     });
 
     it("parses steps without doc strings as having null docString", function () {
@@ -265,9 +265,9 @@ describe(GherkinParser::class, function () {
             Then something should happen
         GHERKIN);
         $steps = $feature->scenarios[0]->steps;
-        expect($steps)->toHaveCount(2);
-        expect($steps[0]->docString)->toContain("Hello World");
-        expect($steps[1]->docString)->toBeNull();
+        expect($steps)->toHaveCount(2)
+            ->and($steps[0]->docString)->toContain("Hello World")
+            ->and($steps[1]->docString)->toBeNull();
     });
 
     it("preserves doc string content exactly", function () {
@@ -282,9 +282,9 @@ describe(GherkinParser::class, function () {
               """
         GHERKIN);
         $doc = $feature->scenarios[0]->steps[0]->docString;
-        expect($doc)->toContain("line one");
-        expect($doc)->toContain("  indented line");
-        expect($doc)->toContain("line three");
+        expect($doc)->toContain("line one")
+            ->and($doc)->toContain("  indented line")
+            ->and($doc)->toContain("line three");
     });
 
     it("handles doc string with only empty lines", function () {
@@ -310,10 +310,10 @@ describe(GherkinParser::class, function () {
             Then there should be 1 user
         GHERKIN);
         $steps = $feature->scenarios[0]->steps;
-        expect($steps)->toHaveCount(2);
-        expect($steps[0]->table)->toBeAnInstanceOf(DataTable::class);
-        expect($steps[0]->table)->toHaveCount(1);
-        expect($steps[1]->table)->toBeNull();
+        expect($steps)->toHaveCount(2)
+            ->and($steps[0]->table)->toBeAnInstanceOf(DataTable::class)
+            ->and($steps[0]->table)->toHaveCount(1)
+            ->and($steps[1]->table)->toBeNull();
     });
 
     it("throws on invalid Gherkin", function () {
@@ -322,8 +322,8 @@ describe(GherkinParser::class, function () {
 
     it("returns empty feature for content with no Feature keyword", function () {
         $feature = $this->parser->parse("");
-        expect($feature->title)->toBe("");
-        expect($feature->scenarios)->toHaveCount(0);
+        expect($feature->title)->toBe("")
+            ->and($feature->scenarios)->toHaveCount(0);
     });
 
     it("handles Rule children transparently", function () {
@@ -337,10 +337,10 @@ describe(GherkinParser::class, function () {
             Scenario: Rule scenario two
               Given a step in rule two
         GHERKIN);
-        expect($feature->scenarios)->toHaveCount(2);
-        expect($feature->scenarios[0]->title)->toBe("Rule scenario one");
-        expect($feature->scenarios[1]->title)->toBe("Rule scenario two");
-        expect($feature->scenarios[0]->steps[0]->text)->toBe("a step in rule one");
+        expect($feature->scenarios)->toHaveCount(2)
+            ->and($feature->scenarios[0]->title)->toBe("Rule scenario one")
+            ->and($feature->scenarios[1]->title)->toBe("Rule scenario two")
+            ->and($feature->scenarios[0]->steps[0]->text)->toBe("a step in rule one");
     });
 
     it("merges background within a Rule into its scenarios", function () {
@@ -353,10 +353,10 @@ describe(GherkinParser::class, function () {
             Scenario: In rule
               When I act
         GHERKIN);
-        expect($feature->scenarios)->toHaveCount(1);
-        expect($feature->scenarios[0]->steps)->toHaveCount(2);
-        expect($feature->scenarios[0]->steps[0]->text)->toBe("a rule-level setup");
-        expect($feature->scenarios[0]->steps[1]->text)->toBe("I act");
+        expect($feature->scenarios)->toHaveCount(1)
+            ->and($feature->scenarios[0]->steps)->toHaveCount(2)
+            ->and($feature->scenarios[0]->steps[0]->text)->toBe("a rule-level setup")
+            ->and($feature->scenarios[0]->steps[1]->text)->toBe("I act");
     });
 
     it("preserves doc strings on steps", function () {
@@ -379,9 +379,9 @@ describe(GherkinParser::class, function () {
             When an action
             Then an outcome
         GHERKIN);
-        expect($feature->scenarios[0]->steps[0]->keyword)->toBe("Given");
-        expect($feature->scenarios[0]->steps[1]->keyword)->toBe("When");
-        expect($feature->scenarios[0]->steps[2]->keyword)->toBe("Then");
+        expect($feature->scenarios[0]->steps[0]->keyword)->toBe("Given")
+            ->and($feature->scenarios[0]->steps[1]->keyword)->toBe("When")
+            ->and($feature->scenarios[0]->steps[2]->keyword)->toBe("Then");
     });
 
     it("filters feature tags from scenario tags", function () {
@@ -392,8 +392,8 @@ describe(GherkinParser::class, function () {
           Scenario: Tagged scenario
             Given a step
         GHERKIN);
-        expect($feature->tags)->toBe(["feature-tag"]);
-        expect($feature->scenarios[0]->tags)->toBe(["scenario-tag"]);
+        expect($feature->tags)->toBe(["feature-tag"])
+            ->and($feature->scenarios[0]->tags)->toBe(["scenario-tag"]);
     });
 
     it("records the line number of each scenario", function () {
@@ -405,9 +405,9 @@ describe(GherkinParser::class, function () {
           Scenario: Second
             Given a step
         GHERKIN);
-        expect($feature->scenarios[0]->line)->toBe(2);
-        expect($feature->scenarios[0]->exampleLine)->toBeNull();
-        expect($feature->scenarios[1]->line)->toBe(5);
+        expect($feature->scenarios[0]->line)->toBe(2)
+            ->and($feature->scenarios[0]->exampleLine)->toBeNull()
+            ->and($feature->scenarios[1]->line)->toBe(5);
     });
 
     it("gives outline-expanded scenarios the outline line and their example row line", function () {
@@ -421,11 +421,11 @@ describe(GherkinParser::class, function () {
               | 1 |
               | 2 |
         GHERKIN);
-        expect($feature->scenarios)->toHaveCount(2);
-        expect($feature->scenarios[0]->line)->toBe(2);
-        expect($feature->scenarios[1]->line)->toBe(2);
-        expect($feature->scenarios[0]->exampleLine)->toBe(7);
-        expect($feature->scenarios[1]->exampleLine)->toBe(8);
+        expect($feature->scenarios)->toHaveCount(2)
+            ->and($feature->scenarios[0]->line)->toBe(2)
+            ->and($feature->scenarios[1]->line)->toBe(2)
+            ->and($feature->scenarios[0]->exampleLine)->toBe(7)
+            ->and($feature->scenarios[1]->exampleLine)->toBe(8);
     });
 
 });

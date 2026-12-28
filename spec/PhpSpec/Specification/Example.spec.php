@@ -12,9 +12,9 @@ describe(Example::class, function() {
         $example = new Example("returns the total", function() { expect(true)->toBeTrue(); });
         $example->numberAmongNamesakes(2);
 
-        expect($example->writtenTitle())->toBe("returns the total");
-        expect($example->run()->getTitle())->toBe("returns the total #2");
-        expect($example->withWorld(new PhpSpec\Specification\Subject())->run()->getTitle())->toBe("returns the total #2");
+        expect($example->writtenTitle())->toBe("returns the total")
+            ->and($example->run()->getTitle())->toBe("returns the total #2")
+            ->and($example->withWorld(new PhpSpec\Specification\Subject())->run()->getTitle())->toBe("returns the total #2");
     });
 
     it("instantiates", function() {
@@ -58,9 +58,9 @@ describe(Example::class, function() {
         );
         $result = $example->run();
 
-        expect($ran)->toBe(false);
-        expect($result->isPending())->toBe(true);
-        expect($result->getReason())->toBeNull();
+        expect($ran)->toBe(false)
+            ->and($result->isPending())->toBe(true)
+            ->and($result->getReason())->toBeNull();
     });
 
     it("returns pending result when closure throws PendingException", function() {
@@ -73,8 +73,8 @@ describe(Example::class, function() {
         );
         $result = $example->run();
 
-        expect($result->isPending())->toBe(true);
-        expect($result->getReason())->toBe("not done yet");
+        expect($result->isPending())->toBe(true)
+            ->and($result->getReason())->toBe("not done yet");
     });
 
     it("is declared where it was told to be, over where its closure is, when it has no body of its own", function() {
@@ -82,16 +82,16 @@ describe(Example::class, function() {
         $example->setPending(true);
         $example->declaredAt("/project/spec/App/Basket.spec.php", 12);
 
-        expect($example->containsLine(12))->toBeTrue();
-        expect($example->containsLine(13))->toBeFalse();
+        expect($example->containsLine(12))->toBeTrue()
+            ->and($example->containsLine(13))->toBeFalse();
 
         \PhpSpec\EventDispatcher\DispatcherRegistry::dispatcher()->addSubscriber(
             new \PhpSpec\EventDispatcher\Subscriber\ExampleSubscriber($example)
         );
         $result = $example->run();
 
-        expect($result->getFile())->toBe("/project/spec/App/Basket.spec.php");
-        expect($result->getLine())->toBe(12);
+        expect($result->getFile())->toBe("/project/spec/App/Basket.spec.php")
+            ->and($result->getLine())->toBe(12);
     });
 
     it("keeps where it was declared on the copy bound to a world", function() {
@@ -114,8 +114,8 @@ describe(Example::class, function() {
             $checksSomething->addMatch(static fn() => \PhpSpec\Result\MatchResult::passed());
         });
 
-        expect($checksNothing->run()->isRisky())->toBe(true);
-        expect($checksSomething->run()->isRisky())->toBe(false);
+        expect($checksNothing->run()->isRisky())->toBe(true)
+            ->and($checksSomething->run()->isRisky())->toBe(false);
     });
 
     it("tracks focus state", function() {
@@ -155,10 +155,10 @@ describe(Example::class, function() {
         );
         $result = $example->run();
 
-        expect($result->isSkipped())->toBe(true);
-        expect($result->isPending())->toBe(false);
-        expect($result->isError())->toBe(false);
-        expect($result->getReason())->toBe("not applicable");
+        expect($result->isSkipped())->toBe(true)
+            ->and($result->isPending())->toBe(false)
+            ->and($result->isError())->toBe(false)
+            ->and($result->getReason())->toBe("not applicable");
     });
 
     it("catches errors in closure and marks as error", function() {
@@ -197,8 +197,8 @@ describe(Example::class, function() {
             trigger_error("test warning", E_USER_WARNING);
         });
         $result = $example->run();
-        expect($result->hasWarnings())->toBe(true);
-        expect($result->getWarnings()[0]['message'])->toBe("test warning");
+        expect($result->hasWarnings())->toBe(true)
+            ->and($result->getWarnings()[0]['message'])->toBe("test warning");
     });
 
     it("captures and classifies deprecations during example run", function() {
@@ -206,8 +206,8 @@ describe(Example::class, function() {
             trigger_error("test deprecation", E_USER_DEPRECATED);
         });
         $result = $example->run();
-        expect($result->hasDeprecations())->toBe(true);
-        expect($result->getDeprecations()[0]['message'])->toBe("test deprecation");
+        expect($result->hasDeprecations())->toBe(true)
+            ->and($result->getDeprecations()[0]['message'])->toBe("test deprecation");
     });
 
     it("captures and classifies notices during example run", function() {
@@ -215,8 +215,8 @@ describe(Example::class, function() {
             trigger_error("test notice", E_USER_NOTICE);
         });
         $result = $example->run();
-        expect($result->hasNotices())->toBe(true);
-        expect($result->getNotices()[0]['message'])->toBe("test notice");
+        expect($result->hasNotices())->toBe(true)
+            ->and($result->getNotices()[0]['message'])->toBe("test notice");
     });
 
     it("keeps the notes raised before pending() or skip(), each under its kind", function() {
@@ -229,9 +229,9 @@ describe(Example::class, function() {
             skip("no printer");
         }))->run();
 
-        expect($pending->getWarnings())->toBe([]);
-        expect($pending->getDeprecations()[0]['message'])->toBe("wait() is deprecated");
-        expect($skipped->getWarnings()[0]['message'])->toBe("the printer is offline");
+        expect($pending->getWarnings())->toBe([])
+            ->and($pending->getDeprecations()[0]['message'])->toBe("wait() is deprecated")
+            ->and($skipped->getWarnings()[0]['message'])->toBe("the printer is offline");
     });
 
     it("measures execution duration", function() {
@@ -260,8 +260,8 @@ describe(Example::class, function() {
         );
         $result = $example->run();
 
-        expect($result->getFile())->toBe(__FILE__);
-        expect($result->getLine())->toBe($line);
+        expect($result->getFile())->toBe(__FILE__)
+            ->and($result->getLine())->toBe($line);
     });
 
     it("knows whether a line falls within its closure", function() {
@@ -271,11 +271,11 @@ describe(Example::class, function() {
         });
         $end = $start + 2;
 
-        expect($example->containsLine($start))->toBeTrue();
-        expect($example->containsLine($start + 1))->toBeTrue();
-        expect($example->containsLine($end))->toBeTrue();
-        expect($example->containsLine($start - 1))->toBeFalse();
-        expect($example->containsLine($end + 1))->toBeFalse();
+        expect($example->containsLine($start))->toBeTrue()
+            ->and($example->containsLine($start + 1))->toBeTrue()
+            ->and($example->containsLine($end))->toBeTrue()
+            ->and($example->containsLine($start - 1))->toBeFalse()
+            ->and($example->containsLine($end + 1))->toBeFalse();
     });
 
     it("is skipped or pending, with the reason, when a hook signals so before it runs", function() {
@@ -286,11 +286,11 @@ describe(Example::class, function() {
         $skip = $skipped->leftOutBy(new SkippedException('no service'));
         $wait = $pending->leftOutBy(new PendingException('needs the gateway'));
 
-        expect($skip->isSkipped())->toBeTrue();
-        expect($skip->getReason())->toBe('no service');
-        expect($skip->getLine())->toBe($line);
-        expect($wait->isPending())->toBeTrue();
-        expect($wait->getReason())->toBe('needs the gateway');
+        expect($skip->isSkipped())->toBeTrue()
+            ->and($skip->getReason())->toBe('no service')
+            ->and($skip->getLine())->toBe($line)
+            ->and($wait->isPending())->toBeTrue()
+            ->and($wait->getReason())->toBe('needs the gateway');
     });
 
     it("reports a hook that threw as its own error, declared where it is", function() {
@@ -299,11 +299,11 @@ describe(Example::class, function() {
 
         $result = $example->failedInHook(new ExampleError('no setup', new \RuntimeException('no setup')));
 
-        expect($result->isError())->toBeTrue();
-        expect($result->getMessage())->toBe('no setup');
-        expect($result->getTitle())->toBe('never started');
-        expect($result->getFile())->toBe(__FILE__);
-        expect($result->getLine())->toBe($line);
+        expect($result->isError())->toBeTrue()
+            ->and($result->getMessage())->toBe('no setup')
+            ->and($result->getTitle())->toBe('never started')
+            ->and($result->getFile())->toBe(__FILE__)
+            ->and($result->getLine())->toBe($line);
     });
 
     it("is known by the id a run reports it under: its file and the titles above it, then its own", function() {

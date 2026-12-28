@@ -37,9 +37,9 @@ describe(SpecFileCache::class, function () {
 
         $templates = SpecFileCache::templates($this->file);
 
-        expect($templates)->toHaveCount(1);
-        expect($templates[0])->toBeAnInstanceOf(Context::class);
-        expect($templates[0])->toBeAnInstanceOf(Rebindable::class);
+        expect($templates)->toHaveCount(1)
+            ->and($templates[0])->toBeAnInstanceOf(Context::class)
+            ->and($templates[0])->toBeAnInstanceOf(Rebindable::class);
     });
 
     it('loads the file only once while its content is unchanged', function () {
@@ -86,7 +86,7 @@ describe(SpecFileCache::class, function () {
         $first = $template->withWorld(new Subject());
         $second = $template->withWorld(new Subject());
 
-        expect($first)->not()->toBe($template);
-        expect($second)->not()->toBe($first);
+        expect($first)->not()->toBe($template)
+            ->and($second)->not()->toBe($first);
     });
 });

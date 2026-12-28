@@ -174,8 +174,8 @@ then('the header should state {string} as {string}', function (string $key, stri
         $expected = $value;
     }
 
-    expect(array_key_exists($key, $header))->toBeTrue();
-    expect($header[$key])->toBe($expected);
+    expect(array_key_exists($key, $header))->toBeTrue()
+        ->and($header[$key])->toBe($expected);
 });
 
 then('the header should state {string}', function (string $key) use ($events) {
@@ -224,9 +224,9 @@ then('the failing step should report expected {int} and actual {int}', function 
     $entry = $entries($events($this->stdout ?? $this->output))[0] ?? [];
     $failing = array_values(array_filter($entry['steps'] ?? [], fn(array $step) => $step['state'] === 'failing'));
 
-    expect($failing)->not()->toBe([]);
-    expect($failing[0]['expectation']['expected'])->toBe($expected);
-    expect($failing[0]['expectation']['actual'])->toBe($actual);
+    expect($failing)->not()->toBe([])
+        ->and($failing[0]['expectation']['expected'])->toBe($expected)
+        ->and($failing[0]['expectation']['actual'])->toBe($actual);
 });
 
 // Both sides of a failure, plainly named and compared as the JSON a reader
@@ -234,8 +234,8 @@ then('the failing step should report expected {int} and actual {int}', function 
 then('the reported entry should expect {string} and have got {string}', function (string $expected, string $actual) use ($events, $entries) {
     $expectation = $entries($events($this->stdout ?? $this->output))[0]['expectation'] ?? [];
 
-    expect(json_encode($expectation['expected'] ?? null))->toBe($expected);
-    expect(json_encode($expectation['actual'] ?? null))->toBe($actual);
+    expect(json_encode($expectation['expected'] ?? null))->toBe($expected)
+        ->and(json_encode($expectation['actual'] ?? null))->toBe($actual);
 });
 
 // Context only the test could reach, handed over under a name and read while
@@ -250,15 +250,15 @@ then('the reported entry {string} should have attached {string} containing {stri
     $named = array_values(array_filter($entries($events($this->stdout ?? $this->output)), fn(array $entry) => ($entry['example'] ?? null) === $example));
     $attached = $named[0]['attachments'][$name] ?? null;
 
-    expect($named)->toHaveLength(1);
-    expect(is_array($attached) ? ($attached['value'] ?? $attached['error'] ?? '') : (string) $attached)->toContain($text);
+    expect($named)->toHaveLength(1)
+        ->and(is_array($attached) ? ($attached['value'] ?? $attached['error'] ?? '') : (string) $attached)->toContain($text);
 });
 
 then('the reported entry {string} should have attached nothing', function (string $example) use ($events, $entries) {
     $named = array_values(array_filter($entries($events($this->stdout ?? $this->output)), fn(array $entry) => ($entry['example'] ?? null) === $example));
 
-    expect($named)->toHaveLength(1);
-    expect($named[0]['attachments'] ?? [])->toBe([]);
+    expect($named)->toHaveLength(1)
+        ->and($named[0]['attachments'] ?? [])->toBe([]);
 });
 
 // What the subject printed is a diagnosis about the entry it printed under, and
@@ -275,9 +275,9 @@ then('the summary should state {string} as {string}', function (string $key, str
     $stream = $events($this->stdout ?? $this->output);
     $summary = end($stream) ?: [];
 
-    expect($summary['event'] ?? null)->toBe('summary');
-    expect(array_key_exists($key, $summary))->toBeTrue();
-    expect(json_encode($summary[$key]))->toBe($value);
+    expect($summary['event'] ?? null)->toBe('summary')
+        ->and(array_key_exists($key, $summary))->toBeTrue()
+        ->and(json_encode($summary[$key]))->toBe($value);
 });
 
 then('the reported entry\'s first step should be {string} at {string}', function (string $state, string $at) use ($events, $entries) {
@@ -289,8 +289,8 @@ then('the reported entry\'s first step should be {string} at {string}', function
 then('the reported entry should be {string} at {string}', function (string $state, string $spec) use ($events, $entries) {
     $entry = $entries($events($this->stdout ?? $this->output))[0] ?? [];
 
-    expect($entry['state'] ?? null)->toBe($state);
-    expect($entry['spec'] ?? null)->toBe($spec);
+    expect($entry['state'] ?? null)->toBe($state)
+        ->and($entry['spec'] ?? null)->toBe($spec);
 });
 
 // A PHP note rides in the list named after its kind, saying what PHP said and
@@ -305,8 +305,8 @@ then('the step {string} should carry the {word} {string} raised at {string}', fu
     $entry = $entries($events($this->stdout ?? $this->output))[0] ?? [];
     $steps = array_values(array_filter($entry['steps'] ?? [], fn(array $step) => $step['title'] === $title));
 
-    expect($steps)->toHaveLength(1);
-    expect($steps[0][$kind . 's'] ?? [])->toContain(['message' => $message, 'at' => $at]);
+    expect($steps)->toHaveLength(1)
+        ->and($steps[0][$kind . 's'] ?? [])->toContain(['message' => $message, 'at' => $at]);
 });
 
 $entryNamed = static function (array $entries, string $name): array {
@@ -324,8 +324,8 @@ then('the entry {string} should carry the {word} {string} raised at {string}', f
 then('the step {string} of {string} should carry the {word} {string} raised at {string}', function (string $title, string $name, string $kind, string $message, string $at) use ($events, $entries, $entryNamed) {
     $steps = array_values(array_filter($entryNamed($entries($events($this->stdout ?? $this->output)), $name)['steps'] ?? [], fn(array $step) => $step['title'] === $title));
 
-    expect($steps)->toHaveLength(1);
-    expect($steps[0][$kind . 's'] ?? [])->toContain(['message' => $message, 'at' => $at]);
+    expect($steps)->toHaveLength(1)
+        ->and($steps[0][$kind . 's'] ?? [])->toContain(['message' => $message, 'at' => $at]);
 });
 
 // What re-runs a report, as the line to paste and as the arguments to hand a
@@ -355,8 +355,8 @@ then('the summary should rerun with the arguments:', function (string $arguments
 $rerunsById = static function (array $entry): void {
     $file = explode(':', (string) ($entry['spec'] ?? ''))[0];
 
-    expect($entry['rerun'] ?? null)->toBe('run ' . $file . '@' . ($entry['id'] ?? ''));
-    expect($entry['rerun_argv'][1] ?? null)->toBe($file . '@' . ($entry['id'] ?? ''));
+    expect($entry['rerun'] ?? null)->toBe('run ' . $file . '@' . ($entry['id'] ?? ''))
+        ->and($entry['rerun_argv'][1] ?? null)->toBe($file . '@' . ($entry['id'] ?? ''));
 };
 
 then('each reported entry should rerun its spec file at its id', function () use ($events, $entries, $rerunsById) {
@@ -383,8 +383,8 @@ then('the replay should report the failure the run reported', function () use ($
     $failure = fn(array $entry): array => array_intersect_key($entry, array_flip(['id', 'state', 'message', 'expectation']));
     $original = $failure($entries($events($this->original))[0] ?? []);
 
-    expect($original['state'] ?? null)->toBe('failing');
-    expect($failure($entries($events($this->stdout))[0] ?? []))->toBe($original);
+    expect($original['state'] ?? null)->toBe('failing')
+        ->and($failure($entries($events($this->stdout))[0] ?? []))->toBe($original);
 });
 
 // What stopped a run short, as the one fatal event in the stream says it.
@@ -409,8 +409,8 @@ then('the fatal event should name {string}', function (string $culprit) use ($ev
 then('the only receipt should be an error naming {string}', function (string $culprit) use ($events) {
     $receipts = $events($this->stdout ?? $this->output);
 
-    expect($receipts)->toHaveLength(1);
-    expect($receipts[0]['error'] ?? '')->toContain($culprit);
+    expect($receipts)->toHaveLength(1)
+        ->and($receipts[0]['error'] ?? '')->toContain($culprit);
 });
 
 // Every reported entry must be addressable on its own: an id that two entries
@@ -418,8 +418,8 @@ then('the only receipt should be an error naming {string}', function (string $cu
 then('the failing entries should have distinct ids', function () use ($events, $entries) {
     $ids = array_column($entries($events($this->stdout ?? $this->output)), 'id');
 
-    expect(count($ids))->toBeGreaterThan(1);
-    expect(array_unique($ids))->toHaveLength(count($ids));
+    expect(count($ids))->toBeGreaterThan(1)
+        ->and(array_unique($ids))->toHaveLength(count($ids));
 });
 
 // Standard output on its own, for the runs where the error stream carries text
@@ -506,15 +506,15 @@ then('the file {string} should record the method {string} spanning lines {int} t
         $methods += $source['methods'] ?? [];
     }
 
-    expect($methods)->toHaveKey($method);
-    expect($methods[$method])->toBe(['start' => $start, 'end' => $end]);
+    expect($methods)->toHaveKey($method)
+        ->and($methods[$method])->toBe(['start' => $start, 'end' => $end]);
 });
 
 then('the file {string} should attribute line {int} of {string} to {string} only', function (string $path, int $line, string $source, string $test) {
     $report = json_decode((string) file_get_contents($this->projectDir . '/' . $path), true, 512, JSON_THROW_ON_ERROR);
 
-    expect($report['sources'])->toHaveKey($source);
-    expect($report['sources'][$source]['lines'][$line] ?? [])->toBe([$test]);
+    expect($report['sources'])->toHaveKey($source)
+        ->and($report['sources'][$source]['lines'][$line] ?? [])->toBe([$test]);
 });
 
 then('the file {string} should contain:', function (string $path, string $text) {

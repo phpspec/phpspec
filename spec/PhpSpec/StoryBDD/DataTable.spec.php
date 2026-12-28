@@ -10,8 +10,8 @@ describe(DataTable::class, function () {
             ['Alice', '30'],
             ['Bob', '25'],
         ]);
-        expect($table->getHeaders())->toBe(['name', 'age']);
-        expect($table)->toHaveCount(2);
+        expect($table->getHeaders())->toBe(['name', 'age'])
+            ->and($table)->toHaveCount(2);
     });
 
     it("returns rows as associative arrays", function () {
@@ -28,16 +28,16 @@ describe(DataTable::class, function () {
             ['Alice'],
             ['Bob'],
         ]);
-        expect($table[0]['name'])->toBe('Alice');
-        expect($table[1]['name'])->toBe('Bob');
-        expect(isset($table[0]))->toBeTrue();
-        expect(isset($table[5]))->toBeFalse();
+        expect($table[0]['name'])->toBe('Alice')
+            ->and($table[1]['name'])->toBe('Bob')
+            ->and(isset($table[0]))->toBeTrue()
+            ->and(isset($table[5]))->toBeFalse();
     });
 
     it("is immutable via array access", function () {
         $table = new DataTable([['name'], ['Alice']]);
-        expect(fn() => $table->offsetSet(0, 'x'))->toThrow(\LogicException::class);
-        expect(fn() => $table->offsetUnset(0))->toThrow(\LogicException::class);
+        expect(fn() => $table->offsetSet(0, 'x'))->toThrow(\LogicException::class)
+            ->and(fn() => $table->offsetUnset(0))->toThrow(\LogicException::class);
     });
 
     it("is iterable", function () {
@@ -98,9 +98,9 @@ describe(DataTable::class, function () {
             ['Alice', '30'],
         ]);
         $objects = $table->asClass(\stdClass::class);
-        expect($objects)->toHaveCount(1);
-        expect($objects[0]->name)->toBe('Alice');
-        expect($objects[0]->age)->toBe('30');
+        expect($objects)->toHaveCount(1)
+            ->and($objects[0]->name)->toBe('Alice')
+            ->and($objects[0]->age)->toBe('30');
     });
 
     it("converts to plain array", function () {
@@ -125,9 +125,9 @@ describe(DataTable::class, function () {
 
     it("handles empty input", function () {
         $table = new DataTable([]);
-        expect($table)->toHaveCount(0);
-        expect($table->getHeaders())->toBe([]);
-        expect($table->getRows())->toBe([]);
+        expect($table)->toHaveCount(0)
+            ->and($table->getHeaders())->toBe([])
+            ->and($table->getRows())->toBe([]);
     });
 
 });

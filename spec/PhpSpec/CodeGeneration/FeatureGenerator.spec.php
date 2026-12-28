@@ -7,17 +7,17 @@ describe(FeatureGenerator::class, function () {
     it('produces valid Gherkin with a Feature and a Scenario', function () {
         $content = (new FeatureGenerator())->skeleton('User adds tasks');
 
-        expect($content)->toContain('Feature: User adds tasks');
-        expect($content)->toContain('Scenario:');
-        expect($content)->toContain('Given ');
-        expect($content)->toContain('Then ');
+        expect($content)->toContain('Feature: User adds tasks')
+            ->and($content)->toContain('Scenario:')
+            ->and($content)->toContain('Given ')
+            ->and($content)->toContain('Then ');
     });
 
     it('ends every line with a line feed alone, whatever line ending its own source was checked out with', function () {
         $content = (new FeatureGenerator())->skeleton('User adds tasks');
 
-        expect($content)->toContain("\n");
-        expect($content)->not()->toContain("\r");
+        expect($content)->toContain("\n")
+            ->and($content)->not()->toContain("\r");
     });
 
     it('derives a human title from a feature file path', function () {

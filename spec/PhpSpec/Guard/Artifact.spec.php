@@ -46,12 +46,12 @@ describe(Artifact::class, function () {
 
         $coverage = (new Artifact($fs))->read('cov.json');
 
-        expect($coverage)->toBeAnInstanceOf(Coverage::class);
-        expect($coverage->covers('src/Basket.php', 9))->toBeTrue();
-        expect($coverage->covers('src/Basket.php', 14))->toBeFalse();
-        expect($coverage->isExecutable('src/Basket.php', 14))->toBeTrue();
-        // Never code, so guard has nothing to say about it.
-        expect($coverage->isExecutable('src/Basket.php', 13))->toBeFalse();
+        expect($coverage)->toBeAnInstanceOf(Coverage::class)
+            ->and($coverage->covers('src/Basket.php', 9))->toBeTrue()
+            ->and($coverage->covers('src/Basket.php', 14))->toBeFalse()
+            ->and($coverage->isExecutable('src/Basket.php', 14))->toBeTrue()
+            // Never code, so guard has nothing to say about it.
+            ->and($coverage->isExecutable('src/Basket.php', 13))->toBeFalse();
     });
 
     // Reports made before guard existed have no "executable" list; what ran is
@@ -64,8 +64,8 @@ describe(Artifact::class, function () {
 
         $coverage = (new Artifact($fs))->read('cov.json');
 
-        expect($coverage->covers('src/Basket.php', 9))->toBeTrue();
-        expect($coverage->knows('src/Basket.php'))->toBeTrue();
+        expect($coverage->covers('src/Basket.php', 9))->toBeTrue()
+            ->and($coverage->knows('src/Basket.php'))->toBeTrue();
     });
 
     // A report is a photograph of a moment. Read against a tree that has moved

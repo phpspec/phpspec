@@ -31,10 +31,10 @@ describe('E1 generate: feature at an explicit path', function () {
         $outcome = $agent->chat('generate', $rec['instruction']);
 
         expect($replay->requests)->toHaveLength(2);                                // consulted, then re-asked once
-        expect($outcome->proposals[0]->path)->toBe('features/user_adds_tasks.feature');
-        expect($outcome->proposals[0]->new)->toContain('Feature:');                 // valid Gherkin
-        expect($outcome->proposals[0]->new)->toContain('Scenario:');
-        expect($outcome->proposals[0]->new)->not()->toContain('describe(');         // the recorded spec died at the rail
+        expect($outcome->proposals[0]->path)->toBe('features/user_adds_tasks.feature')
+            ->and($outcome->proposals[0]->new)->toContain('Feature:');                 // valid Gherkin
+        expect($outcome->proposals[0]->new)->toContain('Scenario:')
+            ->and($outcome->proposals[0]->new)->not()->toContain('describe(');         // the recorded spec died at the rail
     });
 
 });

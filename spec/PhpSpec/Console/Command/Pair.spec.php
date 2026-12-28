@@ -36,7 +36,7 @@ describe(Pair::class, function () {
 
         $tester = new CommandTester($cmd);
         $exitCode = $tester->execute([], ['interactive' => false]);
-        expect($exitCode)->toBe(1);
-        expect($tester->getDisplay())->toContain('interactive terminal');
+        expect($exitCode)->toBe(1)
+            ->and($tester->getDisplay())->toContain('interactive terminal');
     });
 });

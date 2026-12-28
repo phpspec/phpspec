@@ -51,9 +51,9 @@ describe(KeyDecoder::class, function () {
     });
 
     it('reads a character as text, a wide one or one the terminal reported by its code', function () {
-        expect($this->decoder->decode('a'))->toBeLike(new Key(KeyName::Text, 'a'));
-        expect($this->decoder->decode('é'))->toBeLike(new Key(KeyName::Text, 'é'));
-        expect($this->decoder->decode("\033[65;2u"))->toBeLike(new Key(KeyName::Text, 'A'));
+        expect($this->decoder->decode('a'))->toBeLike(new Key(KeyName::Text, 'a'))
+            ->and($this->decoder->decode('é'))->toBeLike(new Key(KeyName::Text, 'é'))
+            ->and($this->decoder->decode("\033[65;2u"))->toBeLike(new Key(KeyName::Text, 'A'));
     });
 
     it('reads a paste as its text, its line breaks kept and its tabs made spaces', function () {

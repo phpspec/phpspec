@@ -124,8 +124,8 @@ describe(StepVocabulary::class, function () {
             '/project/features',
         );
 
-        expect($message)->toContain('"I filter the list"');
-        expect($message)->toContain('twice');
+        expect($message)->toContain('"I filter the list"')
+            ->and($message)->toContain('twice');
     });
 
     it('rejects content redefining a title another steps file owns, naming that file', function (Filesystem $fs) {
@@ -146,9 +146,9 @@ describe(StepVocabulary::class, function () {
             $root,
         );
 
-        expect($message)->toContain('"I have a todo list"');
-        expect($message)->toContain('adding.steps.php');
-        expect($message)->toContain('reuse');
+        expect($message)->toContain('"I have a todo list"')
+            ->and($message)->toContain('adding.steps.php')
+            ->and($message)->toContain('reuse');
     });
 
     it('allows a file to redefine its own titles: an edit replaces the file', function (Filesystem $fs) {

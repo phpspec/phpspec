@@ -95,114 +95,114 @@ describe(NativeBase::class, function () {
     it('makes a Traversable interface an IteratorAggregate', function () {
         $base = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused);
 
-        expect($base->implements())->toBe(['\IteratorAggregate']);
-        expect(array_map(fn(ReflectionClass $interface) => $interface->getName(), $base->interfaces()))->toBe([IteratorAggregate::class]);
-        expect((new NativeBase([new ReflectionClass(NativeBaseAggregate::class)], $this->nothingRefused))->implements())->toBe([]);
+        expect($base->implements())->toBe(['\IteratorAggregate'])
+            ->and(array_map(fn(ReflectionClass $interface) => $interface->getName(), $base->interfaces()))->toBe([IteratorAggregate::class])
+            ->and((new NativeBase([new ReflectionClass(NativeBaseAggregate::class)], $this->nothingRefused))->implements())->toBe([]);
     });
 
     it('builds a Throwable interface on Exception, declaring the methods Exception declares', function () {
         $base = new NativeBase([new ReflectionClass(NativeBaseFailure::class)], $this->nothingRefused);
 
-        expect($base->extends())->toBe('\Exception');
-        expect($base->declaration('getMessage')?->isFinal())->toBeTrue();
-        expect($base->declaration('describe'))->toBeNull();
+        expect($base->extends())->toBe('\Exception')
+            ->and($base->declaration('getMessage')?->isFinal())->toBeTrue()
+            ->and($base->declaration('describe'))->toBeNull();
     });
 
     it('builds a DateTimeInterface interface on DateTimeImmutable', function () {
         $base = new NativeBase([new ReflectionClass(NativeBaseMoment::class)], $this->nothingRefused);
 
-        expect($base->extends())->toBe('\DateTimeImmutable');
-        expect($base->declaration('format')?->isFinal())->toBeFalse();
+        expect($base->extends())->toBe('\DateTimeImmutable')
+            ->and($base->declaration('format')?->isFinal())->toBeFalse();
     });
 
     it('refuses an interface only an enum can implement, and one that needs two bases', function () {
-        expect((new NativeBase([new ReflectionClass(NativeBaseLabelled::class)], $this->nothingRefused))->refusal())->toBe('Only an enum can implement UnitEnum.');
-        expect((new NativeBase([new ReflectionClass(NativeBaseClash::class)], $this->nothingRefused))->refusal())->toBe('No class can extend both Exception and DateTimeImmutable.');
-        expect((new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused))->refusal())->toBeNull();
+        expect((new NativeBase([new ReflectionClass(NativeBaseLabelled::class)], $this->nothingRefused))->refusal())->toBe('Only an enum can implement UnitEnum.')
+            ->and((new NativeBase([new ReflectionClass(NativeBaseClash::class)], $this->nothingRefused))->refusal())->toBe('No class can extend both Exception and DateTimeImmutable.')
+            ->and((new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused))->refusal())->toBeNull();
     });
 
     it('gives a Serializable interface the methods that spare its deprecation', function () {
         $code = (new NativeBase([new ReflectionClass(NativeBasePayload::class)], $this->nothingRefused))->code();
 
-        expect($code)->toContain('function __serialize(): array');
-        expect($code)->toContain('function __unserialize(array $data): void');
+        expect($code)->toContain('function __serialize(): array')
+            ->and($code)->toContain('function __unserialize(array $data): void');
     });
 
     it('leaves out of that code a method the interface declares itself', function () {
         $code = (new NativeBase([new ReflectionClass(NativeBaseHalfPayload::class)], $this->nothingRefused))->code();
 
-        expect($code)->toContain('function __serialize(): array');
-        expect($code)->not()->toContain('__unserialize');
+        expect($code)->toContain('function __serialize(): array')
+            ->and($code)->not()->toContain('__unserialize');
     });
 
     it('extends a class the types name, adding what a subclass of it can add', function () {
         $base = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBasePlain::class));
         $listed = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseList::class));
 
-        expect($base->extends())->toBe('\NativeBasePlain');
-        expect($base->implements())->toBe(['\IteratorAggregate']);
-        expect($base->conflict())->toBeNull();
-        expect($listed->implements())->toBe([]);
+        expect($base->extends())->toBe('\NativeBasePlain')
+            ->and($base->implements())->toBe(['\IteratorAggregate'])
+            ->and($base->conflict())->toBeNull()
+            ->and($listed->implements())->toBe([]);
     });
 
     it('keeps a class that already is what the interfaces need, an Error or a DateTime', function () {
         $fault = new NativeBase([new ReflectionClass(NativeBaseFailure::class)], $this->nothingRefused, new ReflectionClass(NativeBaseFault::class));
         $clock = new NativeBase([new ReflectionClass(NativeBaseMoment::class)], $this->nothingRefused, new ReflectionClass(NativeBaseClock::class));
 
-        expect($fault->extends())->toBe('\NativeBaseFault');
-        expect($fault->refusal())->toBeNull();
-        expect($clock->extends())->toBe('\NativeBaseClock');
-        expect($clock->declaration('format')?->class)->toBe(DateTime::class);
+        expect($fault->extends())->toBe('\NativeBaseFault')
+            ->and($fault->refusal())->toBeNull()
+            ->and($clock->extends())->toBe('\NativeBaseClock')
+            ->and($clock->declaration('format')?->class)->toBe(DateTime::class);
     });
 
     it('conflicts with a class no subclass of which can be what the interfaces need', function () {
         $failure = new NativeBase([new ReflectionClass(NativeBaseFailure::class)], $this->nothingRefused, new ReflectionClass(NativeBasePlain::class));
         $moment = new NativeBase([new ReflectionClass(NativeBaseMoment::class)], $this->nothingRefused, new ReflectionClass(NativeBasePlain::class));
 
-        expect($failure->conflict())->toBe('No class can extend both NativeBasePlain and Exception or Error.');
-        expect($failure->refusal())->toBe($failure->conflict());
-        expect($moment->conflict())->toBe('No class can extend both NativeBasePlain and DateTime or DateTimeImmutable.');
-        expect((new NativeBase([new ReflectionClass(NativeBaseClash::class)], $this->nothingRefused))->conflict())->toBe('No class can extend both Exception and DateTimeImmutable.');
+        expect($failure->conflict())->toBe('No class can extend both NativeBasePlain and Exception or Error.')
+            ->and($failure->refusal())->toBe($failure->conflict())
+            ->and($moment->conflict())->toBe('No class can extend both NativeBasePlain and DateTime or DateTimeImmutable.')
+            ->and((new NativeBase([new ReflectionClass(NativeBaseClash::class)], $this->nothingRefused))->conflict())->toBe('No class can extend both Exception and DateTimeImmutable.');
     });
 
     it('refuses what an enum alone can implement without its conflicting, since an enum can be both', function () {
         $marked = new NativeBase([new ReflectionClass(NativeBaseLabelled::class), new ReflectionClass(NativeBaseMarker::class)], $this->nothingRefused);
 
-        expect($marked->conflict())->toBeNull();
-        expect($marked->refusal())->toBe('Only an enum can implement UnitEnum.');
+        expect($marked->conflict())->toBeNull()
+            ->and($marked->refusal())->toBe('Only an enum can implement UnitEnum.');
     });
 
     it('leaves out of its code a serialization method the class it extends has', function () {
         $code = (new NativeBase([new ReflectionClass(NativeBasePayload::class)], $this->nothingRefused, new ReflectionClass(NativeBaseSerialized::class)))->code();
 
-        expect($code)->not()->toContain('__serialize');
-        expect($code)->toContain('function __unserialize(array $data): void');
+        expect($code)->not()->toContain('__serialize')
+            ->and($code)->toContain('function __unserialize(array $data): void');
     });
 
     it('makes a class an IteratorAggregate where its getIterator() allows, else an Iterator', function () {
         $over = fn(string $class) => new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass($class));
 
-        expect($over(NativeBaseAggregated::class)->implements())->toBe(['\IteratorAggregate']);
-        expect($over(NativeBaseListing::class)->implements())->toBe(['\Iterator']);
-        expect($over(NativeBaseListing::class)->refusal())->toBeNull();
+        expect($over(NativeBaseAggregated::class)->implements())->toBe(['\IteratorAggregate'])
+            ->and($over(NativeBaseListing::class)->implements())->toBe(['\Iterator'])
+            ->and($over(NativeBaseListing::class)->refusal())->toBeNull();
     });
 
     it('refuses a class whose final valid() no double can end iteration with, and conflicts with one no iterator fits', function () {
         $endless = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseEndless::class));
         $hopeless = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseHopeless::class));
 
-        expect($endless->conflict())->toBeNull();
-        expect($endless->refusal())->toBe('NativeBaseEndless declares valid() final, so a double of it cannot end its iteration.');
-        expect($hopeless->conflict())->toBe('No class extending NativeBaseHopeless can implement Iterator or IteratorAggregate.');
+        expect($endless->conflict())->toBeNull()
+            ->and($endless->refusal())->toBe('NativeBaseEndless declares valid() final, so a double of it cannot end its iteration.')
+            ->and($hopeless->conflict())->toBe('No class extending NativeBaseHopeless can implement Iterator or IteratorAggregate.');
     });
 
     it('takes a class whose getIterator() comes back to it, at once or through another, to aggregate', function () {
         $self = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseSelfIterating::class));
         $mutual = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseOuter::class));
 
-        expect($self->conflict())->toBeNull();
-        expect($self->implements())->toBe(['\IteratorAggregate']);
-        expect($mutual->conflict())->toBeNull();
+        expect($self->conflict())->toBeNull()
+            ->and($self->implements())->toBe(['\IteratorAggregate'])
+            ->and($mutual->conflict())->toBeNull();
     });
 
     it('iterates as an Iterator a class whose getIterator() is static', function () {
@@ -213,8 +213,8 @@ describe(NativeBase::class, function () {
         $valued = new NativeBase([new ReflectionClass(NativeBaseHasValue::class)], $this->nothingRefused, new ReflectionClass(NativeBaseValued::class));
         $hidden = new NativeBase([new ReflectionClass(NativeBaseHasValue::class)], $this->nothingRefused, new ReflectionClass(NativeBaseHiddenValue::class));
 
-        expect($valued->conflict())->toBe('NativeBaseValued declares value() static, so no class extending it can implement NativeBaseHasValue::value().');
-        expect($hidden->conflict())->toBeNull();
+        expect($valued->conflict())->toBe('NativeBaseValued declares value() static, so no class extending it can implement NativeBaseHasValue::value().')
+            ->and($hidden->conflict())->toBeNull();
     });
 
     it('conflicts with a class declaring on an object what an interface declares static', function () {
@@ -227,28 +227,28 @@ describe(NativeBase::class, function () {
         $forever = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseForever::class));
         $ticker = new NativeBase([new ReflectionClass(NativeBaseTicker::class)], $this->nothingRefused);
 
-        expect($forever->conflict())->toBeNull();
-        expect($forever->refusal())->toBe('NativeBaseForever declares valid() returning true, so a double of it cannot end its iteration.');
-        expect($ticker->refusal())->toBe('NativeBaseTicker declares valid() returning true, so a double of it cannot end its iteration.');
+        expect($forever->conflict())->toBeNull()
+            ->and($forever->refusal())->toBe('NativeBaseForever declares valid() returning true, so a double of it cannot end its iteration.')
+            ->and($ticker->refusal())->toBe('NativeBaseTicker declares valid() returning true, so a double of it cannot end its iteration.');
     });
 
     it('makes a double an empty Iterator where asked, or an aggregate whose iteration ends, saying what keeps a class from either', function () {
         $empty = fn(?string $class) => new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, $class === null ? null : new ReflectionClass($class), [], []);
 
-        expect($empty(null)->implements())->toBe(['\Iterator']);
-        expect($empty(NativeBaseSelfIterating::class)->implements())->toBe(['\Iterator']);
-        expect($empty(NativeBaseAggregating::class)->refusal())->toBeNull();
-        expect($empty(NativeBaseAggregating::class)->implements())->toBe([]);
-        expect($empty(NativeBaseCircling::class)->refusal())->toBe('NativeBaseCircling::getIterator() returns NativeBaseCircling, so its iteration could not end.');
-        expect($empty(NativeBaseStuck::class)->refusal())->toBe('NativeBaseStuck declares valid() final, so a double of it cannot end its iteration.');
+        expect($empty(null)->implements())->toBe(['\Iterator'])
+            ->and($empty(NativeBaseSelfIterating::class)->implements())->toBe(['\Iterator'])
+            ->and($empty(NativeBaseAggregating::class)->refusal())->toBeNull()
+            ->and($empty(NativeBaseAggregating::class)->implements())->toBe([])
+            ->and($empty(NativeBaseCircling::class)->refusal())->toBe('NativeBaseCircling::getIterator() returns NativeBaseCircling, so its iteration could not end.')
+            ->and($empty(NativeBaseStuck::class)->refusal())->toBe('NativeBaseStuck declares valid() final, so a double of it cannot end its iteration.');
     });
 
     it('follows the getIterator() every declaration resolves to, ending at a generator, and refuses one coming back to an aggregate being iterated', function () {
         $yielding = new NativeBase([], $this->nothingRefused, new ReflectionClass(NativeBaseYielding::class), [], []);
         $narrowed = new NativeBase([new ReflectionClass(NativeBaseNarrowing::class)], $this->nothingRefused, new ReflectionClass(NativeBaseNarrowable::class), [], []);
 
-        expect($yielding->refusal())->toBeNull();
-        expect($narrowed->refusal())->toBe('NativeBaseNarrowable&NativeBaseNarrowing::getIterator() returns NativeBaseNarrowable&NativeBaseNarrowing, so its iteration could not end.');
+        expect($yielding->refusal())->toBeNull()
+            ->and($narrowed->refusal())->toBe('NativeBaseNarrowable&NativeBaseNarrowing::getIterator() returns NativeBaseNarrowable&NativeBaseNarrowing, so its iteration could not end.');
     });
 
     it('names a combination of types however its classes are spelled or ordered', function () {
@@ -258,8 +258,8 @@ describe(NativeBase::class, function () {
     it('leaves a double that refuses every call free of whether its iteration could end', function () {
         $forever = new NativeBase([new ReflectionClass(NativeBaseBag::class)], $this->nothingRefused, new ReflectionClass(NativeBaseForever::class));
 
-        expect($forever->refusal(false))->toBeNull();
-        expect($forever->refusal())->not()->toBeNull();
+        expect($forever->refusal(false))->toBeNull()
+            ->and($forever->refusal())->not()->toBeNull();
     });
 
     it('asks about any other built-in interface, refusing what PHP refuses in its words', function () {
@@ -273,7 +273,7 @@ describe(NativeBase::class, function () {
         $base = new NativeBase([new ReflectionClass(NativeBaseSized::class)], $refusedBy);
         new NativeBase([new ReflectionClass(NativeBaseBag::class)], $refusedBy);
 
-        expect($base->refusal())->toBe('PHP refuses a class implementing Countable: Countable cannot be implemented here.');
-        expect($asked)->toBe(['Countable']);
+        expect($base->refusal())->toBe('PHP refuses a class implementing Countable: Countable cannot be implemented here.')
+            ->and($asked)->toBe(['Countable']);
     });
 });

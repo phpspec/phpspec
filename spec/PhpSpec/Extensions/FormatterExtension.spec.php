@@ -53,7 +53,7 @@ describe(FormatterExtension::class, function () {
             ($this->ended)(State::Undefined, Kind::Scenario),
         ]);
 
-        expect($summary)->toBe('2 examples, 3 scenarios (2 passed, 1 failed, 1 pending, 1 undefined)');
-        expect($this->formatter->formatSummary([]))->toBe('0 examples');
+        expect($summary)->toBe('2 examples, 3 scenarios (2 passed, 1 failed, 1 pending, 1 undefined)')
+            ->and($this->formatter->formatSummary([]))->toBe('0 examples');
     });
 });

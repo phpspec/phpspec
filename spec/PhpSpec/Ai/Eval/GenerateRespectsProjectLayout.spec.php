@@ -56,9 +56,9 @@ describe('E10 generate: inferred paths respect the project layout', function () 
 
         $outcome = $agent->chat('generate', 'a feature for adding a task');
 
-        expect($replay->requests)->toHaveLength(1);
-        expect($outcome->proposals[0]->path)->toMatch('~^test/features/.+\.feature$~');
-        expect($outcome->proposals[0]->new)->toContain('When I add "milk"');
+        expect($replay->requests)->toHaveLength(1)
+            ->and($outcome->proposals[0]->path)->toMatch('~^test/features/.+\.feature$~')
+            ->and($outcome->proposals[0]->new)->toContain('When I add "milk"');
     });
 
 });

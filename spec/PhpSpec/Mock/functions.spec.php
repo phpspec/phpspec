@@ -10,30 +10,30 @@ describe("Mock global functions", function () {
 
     it("anInstanceOf returns an ArgumentMatcher", function () {
         $m = anInstanceOf(\stdClass::class);
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches(new \stdClass()))->toBeTrue();
-        expect($m->matches("not an object"))->toBeFalse();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches(new \stdClass()))->toBeTrue()
+            ->and($m->matches("not an object"))->toBeFalse();
     });
 
     it("arrayIncluding returns an ArgumentMatcher", function () {
         $m = arrayIncluding(['a' => 1]);
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches(['a' => 1, 'b' => 2]))->toBeTrue();
-        expect($m->matches(['b' => 2]))->toBeFalse();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches(['a' => 1, 'b' => 2]))->toBeTrue()
+            ->and($m->matches(['b' => 2]))->toBeFalse();
     });
 
     it("satisfy returns an ArgumentMatcher", function () {
         $m = satisfy(fn($v) => $v > 5);
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches(10))->toBeTrue();
-        expect($m->matches(3))->toBeFalse();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches(10))->toBeTrue()
+            ->and($m->matches(3))->toBeFalse();
     });
 
     it("startWith returns an ArgumentMatcher", function () {
         $m = startWith('hello');
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches('hello world'))->toBeTrue();
-        expect($m->matches('world hello'))->toBeFalse();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches('hello world'))->toBeTrue()
+            ->and($m->matches('world hello'))->toBeFalse();
     });
 
     it("dummy makes a double that answers any call with a default, from anywhere", function () {
@@ -94,22 +94,22 @@ describe("Mock global functions", function () {
 
     it("any returns an ArgumentMatcher", function () {
         $m = any();
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches('anything'))->toBeTrue();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches('anything'))->toBeTrue();
     });
 
     it("type returns an ArgumentMatcher", function () {
         $m = type('string');
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches('hello'))->toBeTrue();
-        expect($m->matches(42))->toBeFalse();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches('hello'))->toBeTrue()
+            ->and($m->matches(42))->toBeFalse();
     });
 
     it("callback returns an ArgumentMatcher", function () {
         $m = callback(fn($v) => $v > 5);
-        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class);
-        expect($m->matches(10))->toBeTrue();
-        expect($m->matches(2))->toBeFalse();
+        expect($m)->toBeAnInstanceOf(ArgumentMatcher::class)
+            ->and($m->matches(10))->toBeTrue()
+            ->and($m->matches(2))->toBeFalse();
     });
 
     it("mock creates a double of a class", function () {

@@ -52,8 +52,8 @@ describe(Agent::class, function () {
         (new Agent($output))->format(new SuiteResult([new SpecificationResult("MySpec", [$example])]));
 
         $entry = json_decode(explode("\n", trim($output->fetch()))[1], true, flags: JSON_THROW_ON_ERROR);
-        expect($entry['spec'])->toEndWith('Agent.spec.php:' . $line);
-        expect($entry['rerun'])->toEndWith('Agent.spec.php:' . ($line - 5));
+        expect($entry['spec'])->toEndWith('Agent.spec.php:' . $line)
+            ->and($entry['rerun'])->toEndWith('Agent.spec.php:' . ($line - 5));
     });
 
     it("says in the summary how many examples a focus left out, and nothing when none was", function () {
@@ -62,8 +62,8 @@ describe(Agent::class, function () {
         $output = new BufferedOutput();
         (new Agent($output))->format(new SuiteResult([new SpecificationResult("MySpec", [$leftOut, new ExampleResult("runs", [MatchResult::passed()])])]));
         $summary = json_decode(array_slice(explode("\n", trim($output->fetch())), -1)[0], true, flags: JSON_THROW_ON_ERROR);
-        expect($summary['focused'])->toBe(1);
-        expect($summary['pending'])->toBe(1);
+        expect($summary['focused'])->toBe(1)
+            ->and($summary['pending'])->toBe(1);
 
         $plain = new BufferedOutput();
         (new Agent($plain))->format(new SuiteResult([new SpecificationResult("MySpec", [new ExampleResult("runs", [MatchResult::passed()])])]));
@@ -82,12 +82,12 @@ describe(Agent::class, function () {
         $lines = explode("\n", trim($output->fetch()));
         $entry = json_decode($lines[1], true, flags: JSON_THROW_ON_ERROR);
         $summary = json_decode($lines[2], true, flags: JSON_THROW_ON_ERROR);
-        expect($entry['state'])->toBe('risky');
-        expect($entry['message'])->toBe('no expectation');
-        expect($entry['rerun'])->toEndWith('Agent.spec.php:12');
-        expect($summary['risky'])->toBe(1);
-        expect($summary['passing'])->toBe(0);
-        expect($summary['actionable'])->toBe(0);
+        expect($entry['state'])->toBe('risky')
+            ->and($entry['message'])->toBe('no expectation')
+            ->and($entry['rerun'])->toEndWith('Agent.spec.php:12')
+            ->and($summary['risky'])->toBe(1)
+            ->and($summary['passing'])->toBe(0)
+            ->and($summary['actionable'])->toBe(0);
     });
 
     it("addresses an example its line shares with others by its file and id, to rerun alone", function () {
@@ -99,8 +99,8 @@ describe(Agent::class, function () {
         (new Agent($output))->format(new SuiteResult([new SpecificationResult("Handles", [$looped])]));
         $entry = json_decode(explode("\n", trim($output->fetch()))[1], true);
 
-        expect($entry['rerun'])->toBe('run spec/App/Handles.spec.php@' . $entry['id']);
-        expect($entry['spec'])->toBe('spec/App/Handles.spec.php:3');
+        expect($entry['rerun'])->toBe('run spec/App/Handles.spec.php@' . $entry['id'])
+            ->and($entry['spec'])->toBe('spec/App/Handles.spec.php:3');
     });
 
     it("addresses a pending or skipped example by the line that declares it, to rerun alone", function () {
@@ -114,9 +114,9 @@ describe(Agent::class, function () {
 
         $lines = explode("\n", trim($output->fetch()));
         $entries = array_map(static fn(string $line): array => json_decode($line, true, flags: JSON_THROW_ON_ERROR), array_slice($lines, 1, 2));
-        expect($entries[0]['spec'])->toEndWith('Agent.spec.php:14');
-        expect($entries[0]['rerun'])->toEndWith('Agent.spec.php:14');
-        expect($entries[1]['spec'])->toEndWith('Agent.spec.php:18');
+        expect($entries[0]['spec'])->toEndWith('Agent.spec.php:14')
+            ->and($entries[0]['rerun'])->toEndWith('Agent.spec.php:14')
+            ->and($entries[1]['spec'])->toEndWith('Agent.spec.php:18');
     });
 
     it("carries the reason a pending or skipped example gave as its message, and no message without one", function () {
@@ -129,12 +129,12 @@ describe(Agent::class, function () {
 
         $lines = explode("\n", trim($output->fetch()));
         $entries = array_map(static fn(string $line): array => json_decode($line, true, flags: JSON_THROW_ON_ERROR), array_slice($lines, 1, 3));
-        expect($entries[0]['state'])->toBe('pending');
-        expect($entries[0]['message'])->toBe('Needs the rates API');
-        expect($entries[1]['state'])->toBe('skipped');
-        expect($entries[1]['message'])->toBe('No network here');
-        expect($entries[2]['state'])->toBe('pending');
-        expect($entries[2])->not()->toHaveKey('message');
+        expect($entries[0]['state'])->toBe('pending')
+            ->and($entries[0]['message'])->toBe('Needs the rates API')
+            ->and($entries[1]['state'])->toBe('skipped')
+            ->and($entries[1]['message'])->toBe('No network here')
+            ->and($entries[2]['state'])->toBe('pending')
+            ->and($entries[2])->not()->toHaveKey('message');
     });
 
     // The run answers in JSON Lines. Decoding a line at a time and filing each
@@ -183,9 +183,9 @@ describe(Agent::class, function () {
         foreach ($lines as $line) {
             expect(json_decode($line, true, flags: JSON_THROW_ON_ERROR)['v'])->toBe(2);
         }
-        expect(json_decode($lines[0], true)['event'])->toBe('run_started');
-        expect(json_decode($lines[1], true)['event'])->toBe('example');
-        expect(json_decode($lines[2], true)['event'])->toBe('summary');
+        expect(json_decode($lines[0], true)['event'])->toBe('run_started')
+            ->and(json_decode($lines[1], true)['event'])->toBe('example')
+            ->and(json_decode($lines[2], true)['event'])->toBe('summary');
     });
 
     it('reports a failure while the run is still going, before any summary', function () {
@@ -199,8 +199,8 @@ describe(Agent::class, function () {
         // Nothing has ended the run: the entry is out all the same.
         $written = $output->fetch();
 
-        expect($written)->toContain('"event":"example"');
-        expect($written)->not()->toContain('"event":"summary"');
+        expect($written)->toContain('"event":"example"')
+            ->and($written)->not()->toContain('"event":"summary"');
     });
 
     it('emits a header, entries and a summary', function () use ($render) {
@@ -208,9 +208,9 @@ describe(Agent::class, function () {
             new SpecificationResult('App\\Basket', [new ExampleResult('holds products', [MatchResult::passed()])]),
         ]));
 
-        expect($doc['suite'])->toBe(['v' => 2, 'event' => 'run_started', 'suite' => 'default', 'seed' => null, 'php' => PHP_VERSION, 'coverage' => false, 'guard' => 'off']);
-        expect($doc['examples'])->toBe([]);
-        expect($doc['result']['event'])->toBe('summary');
+        expect($doc['suite'])->toBe(['v' => 2, 'event' => 'run_started', 'suite' => 'default', 'seed' => null, 'php' => PHP_VERSION, 'coverage' => false, 'guard' => 'off'])
+            ->and($doc['examples'])->toBe([])
+            ->and($doc['result']['event'])->toBe('summary');
     });
 
     it('reports the seed and suite it was told about, so a flaky order is reproducible', function () use ($stream) {
@@ -223,8 +223,8 @@ describe(Agent::class, function () {
         ]));
         $doc = $stream($output->fetch());
 
-        expect($doc['suite']['seed'])->toBe(424242);
-        expect($doc['suite']['suite'])->toBe('spec,features/');
+        expect($doc['suite']['seed'])->toBe(424242)
+            ->and($doc['suite']['suite'])->toBe('spec,features/');
     });
 
     it('states in the header the mode it runs in, so a reader knows upfront what verdicts to expect', function () use ($stream) {
@@ -234,9 +234,9 @@ describe(Agent::class, function () {
         $formatter->format(new SuiteResult([]));
         $doc = $stream($output->fetch());
 
-        expect($doc['suite']['php'])->toBe(PHP_VERSION);
-        expect($doc['suite']['coverage'])->toBeTrue();
-        expect($doc['suite']['guard'])->toBe('on');
+        expect($doc['suite']['php'])->toBe(PHP_VERSION)
+            ->and($doc['suite']['coverage'])->toBeTrue()
+            ->and($doc['suite']['guard'])->toBe('on');
     });
 
     it('carries the remedy for what stopped the run, when there is one', function () use ($stream) {
@@ -270,8 +270,8 @@ describe(Agent::class, function () {
         $formatter->publish();
 
         $written = $output->fetch();
-        expect(substr_count($written, '"run_started"'))->toBe(1);
-        expect(substr_count($written, '"summary"'))->toBe(1);
+        expect(substr_count($written, '"run_started"'))->toBe(1)
+            ->and(substr_count($written, '"summary"'))->toBe(1);
     });
 
     it('publishes what it collected even when the run never reached its end', function () use ($stream) {
@@ -287,12 +287,12 @@ describe(Agent::class, function () {
         $formatter->publish();
         $doc = $stream($output->fetch());
 
-        expect($doc['result']['failing'])->toBe(1);
-        expect($doc['result']['duration_ms'])->toBe(0);
-        expect($doc['examples'][0]['example'])->toBe('App\\Basket > holds products');
-        // What the run was trying to run is known before the run: a stream cut
-        // short still says it.
-        expect($doc['suite']['suite'])->toBe('./spec');
+        expect($doc['result']['failing'])->toBe(1)
+            ->and($doc['result']['duration_ms'])->toBe(0)
+            ->and($doc['examples'][0]['example'])->toBe('App\\Basket > holds products')
+            // What the run was trying to run is known before the run: a stream cut
+            // short still says it.
+            ->and($doc['suite']['suite'])->toBe('./spec');
     });
 
     it('carries the branches that ran beside the lines, and a missed gate on them as work left', function () use ($stream) {
@@ -304,12 +304,12 @@ describe(Agent::class, function () {
         $formatter->publish();
         $doc = $stream($output->fetch());
 
-        expect($doc['result']['coverage']['percent'])->toBe(95.0);
-        expect($doc['result']['coverage']['met'])->toBeFalse();
-        expect($doc['result']['coverage']['branches']['percent'])->toBe(72.5);
-        expect((float) $doc['result']['coverage']['branches']['required'])->toBe(80.0);
-        expect($doc['result']['coverage']['branches']['met'])->toBeFalse();
-        expect($doc['result']['actionable'])->toBe(1);
+        expect($doc['result']['coverage']['percent'])->toBe(95.0)
+            ->and($doc['result']['coverage']['met'])->toBeFalse()
+            ->and($doc['result']['coverage']['branches']['percent'])->toBe(72.5)
+            ->and((float) $doc['result']['coverage']['branches']['required'])->toBe(80.0)
+            ->and($doc['result']['coverage']['branches']['met'])->toBeFalse()
+            ->and($doc['result']['actionable'])->toBe(1);
     });
 
     it('says a gate on branches could not be judged when none were recorded', function () use ($stream) {
@@ -321,9 +321,9 @@ describe(Agent::class, function () {
         $formatter->publish();
         $doc = $stream($output->fetch());
 
-        expect($doc['result']['coverage']['branches']['percent'])->toBeNull();
-        expect($doc['result']['coverage']['branches']['met'])->toBeFalse();
-        expect($doc['result']['coverage']['met'])->toBeFalse();
+        expect($doc['result']['coverage']['branches']['percent'])->toBeNull()
+            ->and($doc['result']['coverage']['branches']['met'])->toBeFalse()
+            ->and($doc['result']['coverage']['met'])->toBeFalse();
     });
 
     it('carries a missed coverage gate in the summary, and counts it as work left', function () use ($stream) {
@@ -337,11 +337,11 @@ describe(Agent::class, function () {
         $doc = $stream($output->fetch());
 
         // JSON has one number type, so 90.0 comes back as 90.
-        expect($doc['result']['coverage']['percent'])->toBe(24.3);
-        expect((float) $doc['result']['coverage']['required'])->toBe(90.0);
-        expect($doc['result']['coverage']['met'])->toBeFalse();
-        expect($doc['result']['failing'])->toBe(0);
-        expect($doc['result']['actionable'])->toBe(1);
+        expect($doc['result']['coverage']['percent'])->toBe(24.3)
+            ->and((float) $doc['result']['coverage']['required'])->toBe(90.0)
+            ->and($doc['result']['coverage']['met'])->toBeFalse()
+            ->and($doc['result']['failing'])->toBe(0)
+            ->and($doc['result']['actionable'])->toBe(1);
     });
 
     it('reports in the summary what --accept-offers wrote, and that nothing has verified it', function () use ($stream) {
@@ -363,8 +363,8 @@ describe(Agent::class, function () {
             ],
             'files' => ['src/App/Coupon.php'],
             'verified' => false,
-        ]);
-        expect($doc['result']['errors'])->toBe(1);
+        ])
+            ->and($doc['result']['errors'])->toBe(1);
     });
 
     it('keeps an offer that was not applied out of the files written, carrying its reason', function () use ($stream) {
@@ -378,9 +378,9 @@ describe(Agent::class, function () {
         $formatter->publish();
         $doc = $stream($output->fetch());
 
-        expect($doc['result']['applied']['files'])->toBe(['src/App/Coupon.php']);
-        expect($doc['result']['applied']['offers'][1]['applied'])->toBeFalse();
-        expect($doc['result']['applied']['offers'][1]['reason'])->toBe("Method 'total' already exists");
+        expect($doc['result']['applied']['files'])->toBe(['src/App/Coupon.php'])
+            ->and($doc['result']['applied']['offers'][1]['applied'])->toBeFalse()
+            ->and($doc['result']['applied']['offers'][1]['reason'])->toBe("Method 'total' already exists");
     });
 
     it('reports coverage without a threshold as met, adding no work', function () use ($stream) {
@@ -392,8 +392,8 @@ describe(Agent::class, function () {
         $formatter->publish();
         $doc = $stream($output->fetch());
 
-        expect($doc['result']['coverage'])->toBe(['percent' => 72.5, 'required' => null, 'met' => true]);
-        expect($doc['result']['actionable'])->toBe(0);
+        expect($doc['result']['coverage'])->toBe(['percent' => 72.5, 'required' => null, 'met' => true])
+            ->and($doc['result']['actionable'])->toBe(0);
     });
 
     it('still closes the stream when a fatal ends the process, naming what stopped it', function () use ($stream) {
@@ -407,10 +407,10 @@ describe(Agent::class, function () {
         $end->arrives(new Fatal('Class Mute contains 1 abstract method', getcwd() . '/spec/App/Broken.spec.php', 8));
         $doc = $stream($output->fetch());
 
-        expect($doc['fatal']['message'])->toBe('Class Mute contains 1 abstract method');
-        expect($doc['fatal']['at'])->toBe('spec/App/Broken.spec.php:8');
-        expect($doc['result']['actionable'])->toBe(1);
-        expect($doc['result']['passing'])->toBe(1);
+        expect($doc['fatal']['message'])->toBe('Class Mute contains 1 abstract method')
+            ->and($doc['fatal']['at'])->toBe('spec/App/Broken.spec.php:8')
+            ->and($doc['result']['actionable'])->toBe(1)
+            ->and($doc['result']['passing'])->toBe(1);
     });
 
     it('writes nothing once the run is handed to another process, not even as this one ends', function () {
@@ -434,8 +434,8 @@ describe(Agent::class, function () {
         $end->arrives();
         $doc = $stream($output->fetch());
 
-        expect($doc)->not()->toHaveKey('fatal');
-        expect($doc['result']['actionable'])->toBe(0);
+        expect($doc)->not()->toHaveKey('fatal')
+            ->and($doc['result']['actionable'])->toBe(0);
     });
 
     it('leaves the closed stream alone when the process ends after it', function () {
@@ -457,8 +457,8 @@ describe(Agent::class, function () {
         $plain = new BufferedOutput();
         (new Agent($plain))->publish();
 
-        expect($stream($output->fetch())['result']['stopped_by'])->toBe('--stop-on-warning');
-        expect($stream($plain->fetch())['result'])->not()->toHaveKey('stopped_by');
+        expect($stream($output->fetch())['result']['stopped_by'])->toBe('--stop-on-warning')
+            ->and($stream($plain->fetch())['result'])->not()->toHaveKey('stopped_by');
     });
 
     it('keeps the first thing that stopped the run', function () use ($stream) {
@@ -469,10 +469,10 @@ describe(Agent::class, function () {
         $formatter->publish();
         $doc = $stream($output->fetch());
 
-        expect($doc['fatal']['message'])->toBe('Bootstrap file not found: vendor/autoload.php');
-        expect($doc['fatal']['at'])->toBeNull();
-        // The header still leads, even for a run that never began.
-        expect($doc['suite']['event'])->toBe('run_started');
+        expect($doc['fatal']['message'])->toBe('Bootstrap file not found: vendor/autoload.php')
+            ->and($doc['fatal']['at'])->toBeNull()
+            // The header still leads, even for a run that never began.
+            ->and($doc['suite']['event'])->toBe('run_started');
     });
 
     it('joins every failing target into one rerun command, without repeats', function () use ($render) {
@@ -509,10 +509,10 @@ describe(Agent::class, function () {
             new SpecificationResult('App\\Basket', [new ExampleResult('holds products', [MatchResult::passed()])]),
         ]));
 
-        expect($doc['examples'])->toBe([]);
-        expect($doc['result']['passing'])->toBe(1);
-        expect($doc['result']['examples'])->toBe(1);
-        expect($doc['result']['actionable'])->toBe(0);
+        expect($doc['examples'])->toBe([])
+            ->and($doc['result']['passing'])->toBe(1)
+            ->and($doc['result']['examples'])->toBe(1)
+            ->and($doc['result']['actionable'])->toBe(0);
     });
 
     // What a reader gets when it asks for everything: the same stream, with
@@ -539,9 +539,9 @@ describe(Agent::class, function () {
             'spec' => 'spec/App/Basket.spec.php:7',
             'rerun' => 'run spec/App/Basket.spec.php:7',
             'rerun_argv' => ['run', 'spec/App/Basket.spec.php:7', '--format=agent'],
-        ]]);
-        expect($doc['result']['passing'])->toBe(1);
-        expect($doc['result']['actionable'])->toBe(0);
+        ]])
+            ->and($doc['result']['passing'])->toBe(1)
+            ->and($doc['result']['actionable'])->toBe(0);
     });
 
     it('keeps passing entries out of the summary rerun command', function () use ($renderVerbose) {
@@ -560,9 +560,9 @@ describe(Agent::class, function () {
             new SpecificationResult('App\\Basket', [new ExampleResult('holds products', [MatchResult::passed()])]),
         ]));
 
-        expect($doc['examples'][0]['state'])->toBe('passing');
-        expect($doc['examples'][0])->not()->toHaveKey('spec');
-        expect($doc['examples'][0])->not()->toHaveKey('rerun');
+        expect($doc['examples'][0]['state'])->toBe('passing')
+            ->and($doc['examples'][0])->not()->toHaveKey('spec')
+            ->and($doc['examples'][0])->not()->toHaveKey('rerun');
     });
 
     it('reports a passing scenario under verbose output, addressed by its line', function () use ($renderVerbose) {
@@ -573,12 +573,12 @@ describe(Agent::class, function () {
             new FeatureResult('Counting', [$scenario], getcwd() . '/features/counting.feature'),
         ]));
 
-        expect($doc['examples'])->toHaveLength(1);
-        expect($doc['examples'][0]['example'])->toBe('Counting > Counting up');
-        expect($doc['examples'][0]['state'])->toBe('passing');
-        expect($doc['examples'][0]['rerun'])->toBe('run features/counting.feature:2');
-        expect($doc['examples'][0])->not()->toHaveKey('steps');
-        expect($doc['result'])->not()->toHaveKey('rerun');
+        expect($doc['examples'])->toHaveLength(1)
+            ->and($doc['examples'][0]['example'])->toBe('Counting > Counting up')
+            ->and($doc['examples'][0]['state'])->toBe('passing')
+            ->and($doc['examples'][0]['rerun'])->toBe('run features/counting.feature:2')
+            ->and($doc['examples'][0])->not()->toHaveKey('steps')
+            ->and($doc['result'])->not()->toHaveKey('rerun');
     });
 
     it('reports a failing example, mapping the subject to actual and the target to expected', function () use ($render) {
@@ -590,12 +590,12 @@ describe(Agent::class, function () {
         ]));
 
         $example = $doc['examples'][0];
-        expect($example['state'])->toBe('failing');
-        expect($example['expectation'])->toBe(['matcher' => 'toBe', 'expected' => 4000, 'actual' => 3500, 'negated' => false]);
-        expect($example['message'])->toBe('Expected 3500 to be 4000');
-        expect($example['spec'])->toBe('spec/App/Basket.spec.php:12');
-        expect($example['rerun'])->toBe('run spec/App/Basket.spec.php:12');
-        expect($example)->not()->toHaveKey('offer');
+        expect($example['state'])->toBe('failing')
+            ->and($example['expectation'])->toBe(['matcher' => 'toBe', 'expected' => 4000, 'actual' => 3500, 'negated' => false])
+            ->and($example['message'])->toBe('Expected 3500 to be 4000')
+            ->and($example['spec'])->toBe('spec/App/Basket.spec.php:12')
+            ->and($example['rerun'])->toBe('run spec/App/Basket.spec.php:12')
+            ->and($example)->not()->toHaveKey('offer');
     });
 
     it('points at the first difference between two strings, so a reader need not diff them by eye', function () use ($render) {
@@ -627,8 +627,8 @@ describe(Agent::class, function () {
             ]),
         ]));
 
-        expect($doc['examples'][0]['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', '--format=agent']);
-        expect($doc['result']['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', 'spec/App/Basket.spec.php:20', '--format=agent']);
+        expect($doc['examples'][0]['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', '--format=agent'])
+            ->and($doc['result']['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', 'spec/App/Basket.spec.php:20', '--format=agent']);
     });
 
     it('reruns with the options the run was started with, so the rerun sees the same project', function () use ($stream) {
@@ -642,10 +642,10 @@ describe(Agent::class, function () {
         ]));
         $doc = $stream($output->fetch());
 
-        expect($doc['examples'][0]['rerun'])->toBe('run spec/App/Basket.spec.php:12 --config=conf/qa.yml --bootstrap=conf/boot.php');
-        expect($doc['examples'][0]['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', '--format=agent', '--config=conf/qa.yml', '--bootstrap=conf/boot.php']);
-        expect($doc['result']['rerun'])->toBe('run spec/App/Basket.spec.php:12 --config=conf/qa.yml --bootstrap=conf/boot.php');
-        expect($doc['result']['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', '--format=agent', '--config=conf/qa.yml', '--bootstrap=conf/boot.php']);
+        expect($doc['examples'][0]['rerun'])->toBe('run spec/App/Basket.spec.php:12 --config=conf/qa.yml --bootstrap=conf/boot.php')
+            ->and($doc['examples'][0]['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', '--format=agent', '--config=conf/qa.yml', '--bootstrap=conf/boot.php'])
+            ->and($doc['result']['rerun'])->toBe('run spec/App/Basket.spec.php:12 --config=conf/qa.yml --bootstrap=conf/boot.php')
+            ->and($doc['result']['rerun_argv'])->toBe(['run', 'spec/App/Basket.spec.php:12', '--format=agent', '--config=conf/qa.yml', '--bootstrap=conf/boot.php']);
     });
 
     it('quotes an argument a shell would split or expand in the line to paste, and leaves the arguments as they are', function () use ($stream) {
@@ -660,9 +660,9 @@ describe(Agent::class, function () {
         ]));
         $doc = $stream($output->fetch());
 
-        expect($doc['examples'][0]['rerun'])->toBe("run 'spec/My App/Basket.spec.php:12' '--config=my conf/it'\\''s.yml'");
-        expect($doc['examples'][0]['rerun_argv'])->toBe(['run', 'spec/My App/Basket.spec.php:12', '--format=agent', "--config=my conf/it's.yml"]);
-        expect($doc['result']['rerun'])->toBe("run 'spec/My App/Basket.spec.php:12' spec/App/Basket.spec.php:20 '--config=my conf/it'\\''s.yml'");
+        expect($doc['examples'][0]['rerun'])->toBe("run 'spec/My App/Basket.spec.php:12' '--config=my conf/it'\\''s.yml'")
+            ->and($doc['examples'][0]['rerun_argv'])->toBe(['run', 'spec/My App/Basket.spec.php:12', '--format=agent', "--config=my conf/it's.yml"])
+            ->and($doc['result']['rerun'])->toBe("run 'spec/My App/Basket.spec.php:12' spec/App/Basket.spec.php:20 '--config=my conf/it'\\''s.yml'");
     });
 
     it('names an entry by the describes and contexts it sits in and its title, never by the file', function () use ($render) {
@@ -682,9 +682,9 @@ describe(Agent::class, function () {
             new SpecificationResult('Basket', [new ContextResult('App\\Basket', [new ExampleResult('reports infinity', [$match])])]),
         ]))['examples'][0];
 
-        expect($example['example'])->toBe('App\\Basket > reports infinity');
-        expect($example['expectation']['actual'])->toBe('INF');
-        expect($example['expectation']['expected'])->toBe(1.0);
+        expect($example['example'])->toBe('App\\Basket > reports infinity')
+            ->and($example['expectation']['actual'])->toBe('INF')
+            ->and($example['expectation']['expected'])->toBe(1.0);
     });
 
     it('keeps an entry whole when a value or the printed output holds bytes that are not UTF-8', function () use ($render) {
@@ -693,9 +693,9 @@ describe(Agent::class, function () {
 
         $example = $render(new SuiteResult([new SpecificationResult('App\\Basket', [$failing])]))['examples'][0];
 
-        expect($example['state'])->toBe('failing');
-        expect($example['expectation']['actual'])->toBe("bad\u{FFFD}");
-        expect($example['output'])->toBe("output\u{FFFD}");
+        expect($example['state'])->toBe('failing')
+            ->and($example['expectation']['actual'])->toBe("bad\u{FFFD}")
+            ->and($example['output'])->toBe("output\u{FFFD}");
     });
 
     it('keeps a null value an anonymous matcher failed on, having a site to prove it real', function () use ($render) {
@@ -720,12 +720,12 @@ describe(Agent::class, function () {
             new SpecificationResult('App\\Basket', [new ExampleResult('totals', [$match])]),
         ]))['examples'][0];
 
-        expect($example['message'])->toBe('Expected 3500 to be 4000');
-        expect($example)->not()->toHaveKey('expectation');
-        // And no location invented from the parts it does not have.
-        expect($example)->not()->toHaveKey('spec');
-        expect($example)->not()->toHaveKey('rerun');
-        expect($example)->not()->toHaveKey('rerun_argv');
+        expect($example['message'])->toBe('Expected 3500 to be 4000')
+            ->and($example)->not()->toHaveKey('expectation')
+            // And no location invented from the parts it does not have.
+            ->and($example)->not()->toHaveKey('spec')
+                ->and($example)->not()->toHaveKey('rerun')
+                ->and($example)->not()->toHaveKey('rerun_argv');
     });
 
     it('flags a negated matcher on the expected block', function () use ($render) {
@@ -776,9 +776,9 @@ describe(Agent::class, function () {
 
         $entry = $render(new SuiteResult([new SpecificationResult('App\\X', [$example])]))['examples'][0];
 
-        expect($entry['warnings'])->toBe([['message' => 'array offset on null', 'at' => 'src/App/X.php:2']]);
-        expect($entry)->not()->toHaveKey('deprecations');
-        expect($entry)->not()->toHaveKey('notices');
+        expect($entry['warnings'])->toBe([['message' => 'array offset on null', 'at' => 'src/App/X.php:2']])
+            ->and($entry)->not()->toHaveKey('deprecations')
+            ->and($entry)->not()->toHaveKey('notices');
     });
 
     it('reports a passing example that raised a note, addressed for a rerun, and counts each kind in the summary, never as actionable', function () use ($render) {
@@ -793,16 +793,16 @@ describe(Agent::class, function () {
 
         $doc = $render(new SuiteResult([new SpecificationResult('App\\Ledger', [$noted, $quiet])]));
 
-        expect($doc['examples'])->toHaveLength(1);
-        expect($doc['examples'][0]['state'])->toBe('passing');
-        expect($doc['examples'][0]['spec'])->toBe('spec/App/Ledger.spec.php:3');
-        expect($doc['examples'][0]['warnings'])->toBe([['message' => 'totals are rounded', 'at' => 'src/App/Ledger.php:9']]);
-        expect($doc['examples'][0]['notices'])->toBe([['message' => 'the clock is local', 'at' => 'src/App/Ledger.php:10']]);
-        expect($doc['result']['warnings'])->toBe(1);
-        expect($doc['result']['deprecations'])->toBe(0);
-        expect($doc['result']['notices'])->toBe(1);
-        expect($doc['result']['actionable'])->toBe(0);
-        expect($doc['result']['rerun'])->toBe('run spec/App/Ledger.spec.php:3');
+        expect($doc['examples'])->toHaveLength(1)
+            ->and($doc['examples'][0]['state'])->toBe('passing')
+            ->and($doc['examples'][0]['spec'])->toBe('spec/App/Ledger.spec.php:3')
+            ->and($doc['examples'][0]['warnings'])->toBe([['message' => 'totals are rounded', 'at' => 'src/App/Ledger.php:9']])
+            ->and($doc['examples'][0]['notices'])->toBe([['message' => 'the clock is local', 'at' => 'src/App/Ledger.php:10']])
+            ->and($doc['result']['warnings'])->toBe(1)
+            ->and($doc['result']['deprecations'])->toBe(0)
+            ->and($doc['result']['notices'])->toBe(1)
+            ->and($doc['result']['actionable'])->toBe(0)
+            ->and($doc['result']['rerun'])->toBe('run spec/App/Ledger.spec.php:3');
     });
 
     it('lists a step that raised a note in its scenario, passing or not, and counts the note in the summary', function () use ($render) {
@@ -815,16 +815,16 @@ describe(Agent::class, function () {
             new FeatureResult('Counting', [new ScenarioResult('Counting up', [$noted, new StepResult('Then it counts', 'passed')], 2)], 'features/counting.feature'),
         ]));
 
-        expect($doc['examples'])->toHaveLength(1);
-        expect($doc['examples'][0]['state'])->toBe('passing');
-        expect($doc['examples'][0]['spec'])->toBe('features/counting.feature:2');
-        expect($doc['examples'][0]['steps'])->toBe([[
-            'title' => 'Given I run the counter',
-            'state' => 'passing',
-            'deprecations' => [['message' => 'run() is deprecated', 'at' => 'features/steps/counting.steps.php:4']],
-        ]]);
-        expect($doc['result']['deprecations'])->toBe(1);
-        expect($doc['result']['actionable'])->toBe(0);
+        expect($doc['examples'])->toHaveLength(1)
+            ->and($doc['examples'][0]['state'])->toBe('passing')
+            ->and($doc['examples'][0]['spec'])->toBe('features/counting.feature:2')
+            ->and($doc['examples'][0]['steps'])->toBe([[
+                'title' => 'Given I run the counter',
+                'state' => 'passing',
+                'deprecations' => [['message' => 'run() is deprecated', 'at' => 'features/steps/counting.steps.php:4']],
+            ]])
+            ->and($doc['result']['deprecations'])->toBe(1)
+            ->and($doc['result']['actionable'])->toBe(0);
     });
 
     it('keeps a note on the failing step that raised it', function () use ($render) {
@@ -844,10 +844,10 @@ describe(Agent::class, function () {
     it('counts no notes in the summary of a run that raised none', function () use ($render) {
         $summary = $render(new SuiteResult([new SpecificationResult('App\\X', [new ExampleResult('works', [MatchResult::passed()])])]))['result'];
 
-        expect($summary['warnings'])->toBe(0);
-        expect($summary['deprecations'])->toBe(0);
-        expect($summary['notices'])->toBe(0);
-        expect($summary)->not()->toHaveKey('rerun');
+        expect($summary['warnings'])->toBe(0)
+            ->and($summary['deprecations'])->toBe(0)
+            ->and($summary['notices'])->toBe(0)
+            ->and($summary)->not()->toHaveKey('rerun');
     });
 
     it('carries what an example printed, so the dump explaining it is not lost', function () use ($render) {
@@ -875,9 +875,9 @@ describe(Agent::class, function () {
 
         $entry = $render(new SuiteResult([new SpecificationResult('App\\X', [$example])]))['examples'][0];
 
-        expect($entry['output']['truncated'])->toBeTrue();
-        expect($entry['output']['length'])->toBe(5000);
-        expect(strlen($entry['output']['value']))->toBe(4000);
+        expect($entry['output']['truncated'])->toBeTrue()
+            ->and($entry['output']['length'])->toBe(5000)
+            ->and(strlen($entry['output']['value']))->toBe(4000);
     });
 
     it('carries what a scenario printed, whichever of its steps did the printing', function () use ($render) {
@@ -900,12 +900,12 @@ describe(Agent::class, function () {
 
         $example = $render(new SuiteResult([new SpecificationResult('App\\Thing', [$errored])]))['examples'][0];
 
-        expect($example['state'])->toBe('error');
-        expect($example['exception']['class'])->toBe('RuntimeException');
-        expect($example['exception']['message'])->toBe('boom');
-        expect($example['exception']['at'])->toContain(':');
-        expect($example['rerun'])->toBe('run ' . $example['spec']);
-        expect($example)->not()->toHaveKey('offer');
+        expect($example['state'])->toBe('error')
+            ->and($example['exception']['class'])->toBe('RuntimeException')
+            ->and($example['exception']['message'])->toBe('boom')
+            ->and($example['exception']['at'])->toContain(':')
+            ->and($example['rerun'])->toBe('run ' . $example['spec'])
+            ->and($example)->not()->toHaveKey('offer');
     });
 
     // An error whose site is somewhere other than where it was thrown, as PHP
@@ -927,9 +927,9 @@ describe(Agent::class, function () {
 
         $example = $render(new SuiteResult([new SpecificationResult('App\\Money', [$errored])]))['examples'][0];
 
-        expect($example['spec'])->toBe('spec/App/Money.spec.php:7');
-        expect($example['rerun'])->toBe('run spec/App/Money.spec.php:7');
-        expect($example['exception']['at'])->toBe('src/App/Money.php:9');
+        expect($example['spec'])->toBe('spec/App/Money.spec.php:7')
+            ->and($example['rerun'])->toBe('run spec/App/Money.spec.php:7')
+            ->and($example['exception']['at'])->toBe('src/App/Money.php:9');
     });
 
     it('keeps the site of an error that surfaced in the spec file itself, re-running by the declaring line', function () use ($render, $thrownAt) {
@@ -939,8 +939,8 @@ describe(Agent::class, function () {
 
         $example = $render(new SuiteResult([new SpecificationResult('App\\Money', [$errored])]))['examples'][0];
 
-        expect($example['spec'])->toBe('spec/App/Money.spec.php:12');
-        expect($example['rerun'])->toBe('run spec/App/Money.spec.php:7');
+        expect($example['spec'])->toBe('spec/App/Money.spec.php:12')
+            ->and($example['rerun'])->toBe('run spec/App/Money.spec.php:7');
     });
 
     it('addresses a failure asserted in a helper by the line that declares the example', function () use ($render) {
@@ -949,8 +949,8 @@ describe(Agent::class, function () {
 
         $example = $render(new SuiteResult([new SpecificationResult('App\\Money', [$failing])]))['examples'][0];
 
-        expect($example['spec'])->toBe('spec/App/Money.spec.php:7');
-        expect($example['rerun'])->toBe('run spec/App/Money.spec.php:7');
+        expect($example['spec'])->toBe('spec/App/Money.spec.php:7')
+            ->and($example['rerun'])->toBe('run spec/App/Money.spec.php:7');
     });
 
     it('carries a per-example create_class offer when the error is a missing class', function () use ($render) {
@@ -959,9 +959,9 @@ describe(Agent::class, function () {
 
         $example = $render(new SuiteResult([new SpecificationResult('App\\Basket', [$errored])]))['examples'][0];
 
-        expect($example['offer']['action'])->toBe('create_class');
-        expect($example['offer']['target'])->toBe('App\\Coupon');
-        expect($example['offer']['id'])->toStartWith('o_');
+        expect($example['offer']['action'])->toBe('create_class')
+            ->and($example['offer']['target'])->toBe('App\\Coupon')
+            ->and($example['offer']['id'])->toStartWith('o_');
     });
 
     it('summarises totals and duration, and says nothing about offers when there are none', function () use ($render) {
@@ -975,14 +975,14 @@ describe(Agent::class, function () {
 
         $result = $render($suite)['result'];
 
-        expect($result['event'])->toBe('summary');
-        expect($result['examples'])->toBe(2);
-        expect($result['passing'])->toBe(1);
-        expect($result['failing'])->toBe(1);
-        expect($result['errors'])->toBe(0);
-        expect($result['actionable'])->toBe(1);
-        expect($result['duration_ms'])->toBe(74);
-        expect($result)->not()->toHaveKey('offers');
+        expect($result['event'])->toBe('summary')
+            ->and($result['examples'])->toBe(2)
+            ->and($result['passing'])->toBe(1)
+            ->and($result['failing'])->toBe(1)
+            ->and($result['errors'])->toBe(0)
+            ->and($result['actionable'])->toBe(1)
+            ->and($result['duration_ms'])->toBe(74)
+            ->and($result)->not()->toHaveKey('offers');
     });
 
     it('lists code-generation offers in the summary from the candidate resolver', function () use ($stream) {
@@ -995,9 +995,9 @@ describe(Agent::class, function () {
         $agent->format($suite);
 
         $result = $stream($output->fetch())['result'];
-        expect($result['offers'][0]['action'])->toBe('create_class');
-        expect($result['offers'][0]['target'])->toBe('App\\Coupon');
-        expect($result['offers'][0]['id'])->toStartWith('o_');
+        expect($result['offers'][0]['action'])->toBe('create_class')
+            ->and($result['offers'][0]['target'])->toBe('App\\Coupon')
+            ->and($result['offers'][0]['id'])->toStartWith('o_');
     });
 
     it('carries the reason a pending or skipped step gave on the step, and on the scenario when nothing failed', function () use ($render) {
@@ -1011,10 +1011,10 @@ describe(Agent::class, function () {
 
         $doc = $render(new SuiteResult([$feature]));
 
-        expect($doc['examples'][0]['state'])->toBe('pending');
-        expect($doc['examples'][0]['message'])->toBe('Needs the payment gateway');
-        expect($doc['examples'][0]['steps'][0])->toBe(['title' => 'When I pay', 'state' => 'pending', 'message' => 'Needs the payment gateway']);
-        expect($doc['examples'][0]['steps'][1])->toBe(['title' => 'Then I see a receipt', 'state' => 'skipped', 'message' => 'No printer here']);
+        expect($doc['examples'][0]['state'])->toBe('pending')
+            ->and($doc['examples'][0]['message'])->toBe('Needs the payment gateway')
+            ->and($doc['examples'][0]['steps'][0])->toBe(['title' => 'When I pay', 'state' => 'pending', 'message' => 'Needs the payment gateway'])
+            ->and($doc['examples'][0]['steps'][1])->toBe(['title' => 'Then I see a receipt', 'state' => 'skipped', 'message' => 'No printer here']);
     });
 
     it('names an example by every describe and context it sits in, and tells files that share every title apart', function () use ($render) {
@@ -1039,9 +1039,9 @@ describe(Agent::class, function () {
             'App\\Total > when empty > returns the total',
             'App\\Total > when full > returns the total',
             'App\\Total > when empty > returns the total',
-        ]);
-        expect(array_unique(array_column($doc['examples'], 'id')))->toHaveLength(3);
-        expect($doc['examples'][0]['id'])->toBe(substr(sha1("spec/App/Total.spec.php\nApp\\Total > when empty > returns the total"), 0, 12));
+        ])
+            ->and(array_unique(array_column($doc['examples'], 'id')))->toHaveLength(3)
+            ->and($doc['examples'][0]['id'])->toBe(substr(sha1("spec/App/Total.spec.php\nApp\\Total > when empty > returns the total"), 0, 12));
     });
 
     it('counts a story run in scenarios and steps, never in examples', function () use ($render) {
@@ -1052,16 +1052,16 @@ describe(Agent::class, function () {
 
         $doc = $render(new SuiteResult([$feature]));
 
-        expect($doc['result']['steps'])->toBe(2);
-        expect($doc['result']['scenarios'])->toBe(1);
-        expect($doc['result']['examples'])->toBe(0);
-        // One scenario is one thing to fix, however many steps it took with it.
-        expect($doc['result']['failing'])->toBe(1);
-        expect($doc['examples'])->toHaveLength(1);
-        expect($doc['examples'][0]['state'])->toBe('failing');
-        expect($doc['examples'][0]['example'])->toBe('Shopping > Checkout');
-        expect($doc['examples'][0]['message'])->toBe('step went wrong');
-        expect($doc['examples'][0]['id'])->toBe(substr(sha1("/features/shopping.feature\n" . $doc['examples'][0]['example']), 0, 12));
+        expect($doc['result']['steps'])->toBe(2)
+            ->and($doc['result']['scenarios'])->toBe(1)
+            ->and($doc['result']['examples'])->toBe(0)
+            // One scenario is one thing to fix, however many steps it took with it.
+            ->and($doc['result']['failing'])->toBe(1)
+                ->and($doc['examples'])->toHaveLength(1)
+                ->and($doc['examples'][0]['state'])->toBe('failing')
+                ->and($doc['examples'][0]['example'])->toBe('Shopping > Checkout')
+                ->and($doc['examples'][0]['message'])->toBe('step went wrong')
+                ->and($doc['examples'][0]['id'])->toBe(substr(sha1("/features/shopping.feature\n" . $doc['examples'][0]['example']), 0, 12));
     });
 
     it('carries the steps that were not passing, so the broken one is named', function () use ($render) {
@@ -1093,11 +1093,11 @@ describe(Agent::class, function () {
         ]))['examples'][0];
 
         // Hoisted onto the entry, next to the message it already hoists.
-        expect($entry['expectation'])->toBe(['matcher' => 'toBe', 'expected' => 3, 'actual' => 2, 'negated' => false]);
-        // And on the step that made it, with the line the expectation lives on.
-        expect($entry['steps'][0]['expectation']['expected'])->toBe(3);
-        expect($entry['steps'][0]['expectation']['actual'])->toBe(2);
-        expect($entry['steps'][0]['at'])->toBe('features/steps/counting.steps.php:4');
+        expect($entry['expectation'])->toBe(['matcher' => 'toBe', 'expected' => 3, 'actual' => 2, 'negated' => false])
+            // And on the step that made it, with the line the expectation lives on.
+            ->and($entry['steps'][0]['expectation']['expected'])->toBe(3)
+                ->and($entry['steps'][0]['expectation']['actual'])->toBe(2)
+                ->and($entry['steps'][0]['at'])->toBe('features/steps/counting.steps.php:4');
     });
 
     it('leaves a thrown step to its message, having no expectation to report', function () use ($render) {
@@ -1108,8 +1108,8 @@ describe(Agent::class, function () {
             new FeatureResult('Counting', [new ScenarioResult('Counting up', [$step], 2)], 'features/counting.feature'),
         ]))['examples'][0];
 
-        expect($entry)->not()->toHaveKey('expectation');
-        expect($entry['steps'][0])->not()->toHaveKey('expectation');
+        expect($entry)->not()->toHaveKey('expectation')
+            ->and($entry['steps'][0])->not()->toHaveKey('expectation');
     });
 
     it('names a scenario by feature and scenario, so two never share an id', function () use ($render) {
@@ -1128,9 +1128,9 @@ describe(Agent::class, function () {
             ], 'features/counting.feature'),
         ]));
 
-        expect($doc['examples'][0]['example'])->toBe('Counting > Counting up');
-        expect($doc['examples'][1]['example'])->toBe('Counting > Counting down');
-        expect($doc['examples'][0]['id'])->not()->toBe($doc['examples'][1]['id']);
+        expect($doc['examples'][0]['example'])->toBe('Counting > Counting up')
+            ->and($doc['examples'][1]['example'])->toBe('Counting > Counting down')
+            ->and($doc['examples'][0]['id'])->not()->toBe($doc['examples'][1]['id']);
     });
 
     it('reports a scenario once however often a step title repeats inside it', function () use ($render) {
@@ -1150,8 +1150,8 @@ describe(Agent::class, function () {
             ], 'features/twice.feature'),
         ]));
 
-        expect($doc['examples'])->toHaveLength(1);
-        expect($doc['examples'][0]['example'])->toBe('Twice > The same step twice');
+        expect($doc['examples'])->toHaveLength(1)
+            ->and($doc['examples'][0]['example'])->toBe('Twice > The same step twice');
     });
 
     it('addresses a failing scenario by the line that re-runs it', function () use ($render) {
@@ -1162,9 +1162,9 @@ describe(Agent::class, function () {
             new FeatureResult('Counting', [new ScenarioResult('Counting up', [$step], 5)], 'features/counting.feature'),
         ]));
 
-        expect($doc['examples'][0]['spec'])->toBe('features/counting.feature:5');
-        expect($doc['examples'][0]['rerun'])->toBe('run features/counting.feature:5');
-        expect($doc['result']['rerun'])->toBe('run features/counting.feature:5');
+        expect($doc['examples'][0]['spec'])->toBe('features/counting.feature:5')
+            ->and($doc['examples'][0]['rerun'])->toBe('run features/counting.feature:5')
+            ->and($doc['result']['rerun'])->toBe('run features/counting.feature:5');
     });
 
     it('leaves a scenario waiting on undefined steps unaddressed, so the rerun stays about failures', function () use ($render) {
@@ -1174,9 +1174,9 @@ describe(Agent::class, function () {
             ], 'features/counting.feature'),
         ]));
 
-        expect($doc['examples'][0]['state'])->toBe('pending');
-        expect($doc['examples'][0])->not()->toHaveKey('rerun');
-        expect($doc['result'])->not()->toHaveKey('rerun');
+        expect($doc['examples'][0]['state'])->toBe('pending')
+            ->and($doc['examples'][0])->not()->toHaveKey('rerun')
+            ->and($doc['result'])->not()->toHaveKey('rerun');
     });
 
     it('leaves a passing scenario out, location and all', function () use ($render) {
@@ -1186,8 +1186,8 @@ describe(Agent::class, function () {
             ], 'features/counting.feature'),
         ]));
 
-        expect($doc['examples'])->toBe([]);
-        expect($doc['result'])->not()->toHaveKey('rerun');
+        expect($doc['examples'])->toBe([])
+            ->and($doc['result'])->not()->toHaveKey('rerun');
     });
 
 });

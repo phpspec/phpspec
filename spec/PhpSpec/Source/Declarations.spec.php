@@ -77,8 +77,8 @@ describe(Declarations::class, function () {
             interface After extends Countable {}
             PHP);
 
-        expect($declared->interfaces())->toBe(['app\after' => ['app\countable']]);
-        expect($declared->enums())->toBe([]);
+        expect($declared->interfaces())->toBe(['app\after' => ['app\countable']])
+            ->and($declared->enums())->toBe([]);
     });
 
     it('starts each namespace afresh, its imports with it', function () {

@@ -47,10 +47,10 @@ describe(TargetResolver::class, function () {
         it('takes the source modified last in any directory the project\'s classes are in, and its spec', function () {
             $target = $this->resolver->resolve(null);
 
-            expect($target->fqcn)->toBe('Acme\\Ledger');
-            expect($target->sourceFile)->toBe('/proj/lib/Acme/Ledger.php');
-            expect($target->specFile)->toBe('/proj/spec/Acme/Ledger.spec.php');
-            expect($target->method)->toBeNull();
+            expect($target->fqcn)->toBe('Acme\\Ledger')
+                ->and($target->sourceFile)->toBe('/proj/lib/Acme/Ledger.php')
+                ->and($target->specFile)->toBe('/proj/spec/Acme/Ledger.spec.php')
+                ->and($target->method)->toBeNull();
         });
 
         it('refuses the source modified last when it has no spec, saying how to give it one', function () {
@@ -93,9 +93,9 @@ describe(TargetResolver::class, function () {
         it('resolves a class to its source file, by the layout, and its spec', function () {
             $target = $this->resolver->resolve('App\\Basket');
 
-            expect($target->fqcn)->toBe('App\\Basket');
-            expect($target->sourceFile)->toBe('/proj/src/App/Basket.php');
-            expect($target->specFile)->toBe('/proj/spec/App/Basket.spec.php');
+            expect($target->fqcn)->toBe('App\\Basket')
+                ->and($target->sourceFile)->toBe('/proj/src/App/Basket.php')
+                ->and($target->specFile)->toBe('/proj/spec/App/Basket.spec.php');
         });
 
         it('resolves a short name to the class by that name modified last under the source path', function () {
@@ -106,10 +106,10 @@ describe(TargetResolver::class, function () {
 
             $target = $this->resolver->resolve('Till::total');
 
-            expect($target->fqcn)->toBe('App\\Legacy\\Till');
-            expect($target->sourceFile)->toBe('/proj/src/App/Legacy/Till.php');
-            expect($target->method)->toBe('total');
-            expect($this->resolver->resolve('Basket')->fqcn)->toBe('App\\Basket');
+            expect($target->fqcn)->toBe('App\\Legacy\\Till')
+                ->and($target->sourceFile)->toBe('/proj/src/App/Legacy/Till.php')
+                ->and($target->method)->toBe('total')
+                ->and($this->resolver->resolve('Basket')->fqcn)->toBe('App\\Basket');
         });
 
         it('resolves a short name to a class in any directory the project\'s classes are in', function () {
@@ -123,24 +123,24 @@ describe(TargetResolver::class, function () {
         it('resolves a class named with slashes as with backslashes', function () {
             $target = $this->resolver->resolve('App/Basket::total');
 
-            expect($target->fqcn)->toBe('App\\Basket');
-            expect($target->sourceFile)->toBe('/proj/src/App/Basket.php');
-            expect($target->method)->toBe('total');
+            expect($target->fqcn)->toBe('App\\Basket')
+                ->and($target->sourceFile)->toBe('/proj/src/App/Basket.php')
+                ->and($target->method)->toBe('total');
         });
 
         it('keeps the method a class::method target focuses on', function () {
             $target = $this->resolver->resolve('App\\Basket::total');
 
-            expect($target->fqcn)->toBe('App\\Basket');
-            expect($target->method)->toBe('total');
+            expect($target->fqcn)->toBe('App\\Basket')
+                ->and($target->method)->toBe('total');
         });
 
         it('resolves a spec file to the class it describes', function () {
             $target = $this->resolver->resolve('spec/Acme/Ledger.spec.php');
 
-            expect($target->fqcn)->toBe('Acme\\Ledger');
-            expect($target->sourceFile)->toBe('/proj/lib/Acme/Ledger.php');
-            expect($target->specFile)->toBe('/proj/spec/Acme/Ledger.spec.php');
+            expect($target->fqcn)->toBe('Acme\\Ledger')
+                ->and($target->sourceFile)->toBe('/proj/lib/Acme/Ledger.php')
+                ->and($target->specFile)->toBe('/proj/spec/Acme/Ledger.spec.php');
         });
 
         it('refuses a class whose source is not there, saying where it looked and how to give it one', function () {
@@ -148,14 +148,14 @@ describe(TargetResolver::class, function () {
         });
 
         it('refuses a method the class does not declare, and takes a target ending in :: for the class alone', function () {
-            expect(fn() => $this->resolver->resolve('App\\Basket::nope'))->toThrow(UnresolvedTargetException::class, 'App\\Basket has no method nope().');
-            expect($this->resolver->resolve('App/Basket::')->method)->toBeNull();
+            expect(fn() => $this->resolver->resolve('App\\Basket::nope'))->toThrow(UnresolvedTargetException::class, 'App\\Basket has no method nope().')
+                ->and($this->resolver->resolve('App/Basket::')->method)->toBeNull();
         });
 
         it('resolves a source file, or a spec file, written with a leading ./ or not', function () {
-            expect($this->resolver->resolve('src/App/Basket.php')->fqcn)->toBe('App\\Basket');
-            expect($this->resolver->resolve('./src/App/Basket.php')->specFile)->toBe('/proj/spec/App/Basket.spec.php');
-            expect($this->resolver->resolve('./spec/Acme/Ledger.spec.php')->fqcn)->toBe('Acme\\Ledger');
+            expect($this->resolver->resolve('src/App/Basket.php')->fqcn)->toBe('App\\Basket')
+                ->and($this->resolver->resolve('./src/App/Basket.php')->specFile)->toBe('/proj/spec/App/Basket.spec.php')
+                ->and($this->resolver->resolve('./spec/Acme/Ledger.spec.php')->fqcn)->toBe('Acme\\Ledger');
         });
 
         it('refuses a source file that is not there, or declares no class', function () {
@@ -163,8 +163,8 @@ describe(TargetResolver::class, function () {
             $files['/proj/src/App/helpers.php'] = ["<?php\nfunction helper(): void {}\n", 300];
             $this->project['files'] = $files;
 
-            expect(fn() => $this->resolver->resolve('src/App/Gone.php'))->toThrow(UnresolvedTargetException::class, 'Source file not found: src/App/Gone.php.');
-            expect(fn() => $this->resolver->resolve('src/App/helpers.php'))->toThrow(UnresolvedTargetException::class, 'src/App/helpers.php declares no class to refactor.');
+            expect(fn() => $this->resolver->resolve('src/App/Gone.php'))->toThrow(UnresolvedTargetException::class, 'Source file not found: src/App/Gone.php.')
+                ->and(fn() => $this->resolver->resolve('src/App/helpers.php'))->toThrow(UnresolvedTargetException::class, 'src/App/helpers.php declares no class to refactor.');
         });
 
         it('refuses an interface, which has no behaviour of its own', function () {

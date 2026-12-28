@@ -23,9 +23,9 @@ describe(RefactorJournal::class, function () {
         $path = array_key_first($written);
         expect($path)->toContain('.phpspec/ai/journal.jsonl');
         $entry = json_decode(trim($written[$path]), true);
-        expect($entry['target'])->toBe('App\\TodoList');
-        expect($entry['technique'])->toBe('Extract Method');
-        expect($entry['at'])->toBeGreaterThan(0);
+        expect($entry['target'])->toBe('App\\TodoList')
+            ->and($entry['technique'])->toBe('Extract Method')
+            ->and($entry['at'])->toBeGreaterThan(0);
     });
 
     it('appends to an existing journal instead of overwriting it', function (Filesystem $fs) {
@@ -39,8 +39,8 @@ describe(RefactorJournal::class, function () {
         (new RefactorJournal($fs))->record('App\\TodoList', 'Inline Method', 'Inlined it');
 
         $content = implode('', $written);
-        expect($content)->toContain('App\\\\Old');
-        expect($content)->toContain('Inline Method');
+        expect($content)->toContain('App\\\\Old')
+            ->and($content)->toContain('Inline Method');
     });
 
     context('unchangedTargets', function () {
@@ -106,9 +106,9 @@ describe(RefactorJournal::class, function () {
 
         $rendered = (new RefactorJournal($fs))->rendered();
 
-        expect($rendered)->toContain('Extract Method');
-        expect($rendered)->toContain('App\\TodoList');
-        expect($rendered)->toContain('Pulled hasTask out');
+        expect($rendered)->toContain('Extract Method')
+            ->and($rendered)->toContain('App\\TodoList')
+            ->and($rendered)->toContain('Pulled hasTask out');
     });
 
 });

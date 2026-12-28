@@ -31,13 +31,13 @@ describe(ScenarioResult::class, function () {
         $hookBroke->setError(StepError::fromReport('boom (in afterScenario)', 'RuntimeException', '/project/features/steps/hooks.php', 9));
         $verdict = fn(ScenarioResult $scenario) => [$scenario->state(), $scenario->message(), $scenario->reason()];
 
-        expect($verdict(new ScenarioResult('Empty', [])))->toBe([State::Passed, null, null]);
-        expect($verdict(new ScenarioResult('Passes', [new StepResult('Given a', 'passed'), new StepResult('Then b', 'passed')])))->toBe([State::Passed, null, null]);
-        expect($verdict(new ScenarioResult('Waits, then lacks a step', [new StepResult('Given a', 'pending', 'not yet'), new StepResult('Then b', 'undefined')])))->toBe([State::Undefined, 'Undefined step: Then b', null]);
-        expect($verdict(new ScenarioResult('Fails, then its teardown breaks', [new StepResult('Given a', 'passed'), $failing, new StepResult('When c', 'skipped'), $hookBroke])))->toBe([State::Failed, 'Expected 1 to be 2', null]);
-        expect($verdict(new ScenarioResult('Waits, then its teardown breaks', [new StepResult('Given a', 'pending', 'later'), new StepResult('When c', 'skipped'), $hookBroke])))->toBe([State::Errored, 'boom (in afterScenario)', null]);
-        expect($verdict(new ScenarioResult('Skipped by a hook', [new StepResult('Given a', 'skipped', 'no db'), new StepResult('Then b', 'skipped')])))->toBe([State::Skipped, null, 'no db']);
-        expect($verdict(new ScenarioResult('Waits', [new StepResult('Given a', 'pending', 'not yet'), new StepResult('Then b', 'skipped')])))->toBe([State::Pending, null, 'not yet']);
+        expect($verdict(new ScenarioResult('Empty', [])))->toBe([State::Passed, null, null])
+            ->and($verdict(new ScenarioResult('Passes', [new StepResult('Given a', 'passed'), new StepResult('Then b', 'passed')])))->toBe([State::Passed, null, null])
+            ->and($verdict(new ScenarioResult('Waits, then lacks a step', [new StepResult('Given a', 'pending', 'not yet'), new StepResult('Then b', 'undefined')])))->toBe([State::Undefined, 'Undefined step: Then b', null])
+            ->and($verdict(new ScenarioResult('Fails, then its teardown breaks', [new StepResult('Given a', 'passed'), $failing, new StepResult('When c', 'skipped'), $hookBroke])))->toBe([State::Failed, 'Expected 1 to be 2', null])
+            ->and($verdict(new ScenarioResult('Waits, then its teardown breaks', [new StepResult('Given a', 'pending', 'later'), new StepResult('When c', 'skipped'), $hookBroke])))->toBe([State::Errored, 'boom (in afterScenario)', null])
+            ->and($verdict(new ScenarioResult('Skipped by a hook', [new StepResult('Given a', 'skipped', 'no db'), new StepResult('Then b', 'skipped')])))->toBe([State::Skipped, null, 'no db'])
+            ->and($verdict(new ScenarioResult('Waits', [new StepResult('Given a', 'pending', 'not yet'), new StepResult('Then b', 'skipped')])))->toBe([State::Pending, null, 'not yet']);
     });
 
     it('tells its outcome under the name it is given, written at its line in its feature file, with the step that decided it', function () {
@@ -45,8 +45,8 @@ describe(ScenarioResult::class, function () {
         $pending = new StepResult('When it rounds', 'pending', 'not yet');
         $outcome = (new ScenarioResult('Rounds', [new StepResult('Given a', 'passed'), $pending], 12))->outcome(['Calc', 'Rounds'], '/project/features/calc.feature', $root);
 
-        expect([$outcome->kind, $outcome->titles, $outcome->state, $outcome->reason, $outcome->step, (string) $outcome->writtenAt])->toBe([Kind::Scenario, ['Calc', 'Rounds'], State::Pending, 'not yet', 'When it rounds', 'features/calc.feature:12']);
-        expect((new ScenarioResult('Rebuilt', [], 0))->outcome(['Rebuilt'], '/project/features/calc.feature', $root)->writtenAt)->toBeNull();
+        expect([$outcome->kind, $outcome->titles, $outcome->state, $outcome->reason, $outcome->step, (string) $outcome->writtenAt])->toBe([Kind::Scenario, ['Calc', 'Rounds'], State::Pending, 'not yet', 'When it rounds', 'features/calc.feature:12'])
+            ->and((new ScenarioResult('Rebuilt', [], 0))->outcome(['Rebuilt'], '/project/features/calc.feature', $root)->writtenAt)->toBeNull();
     });
 
     it('tells in its outcome what each of its steps raised, in step order, naming the step', function () {
@@ -74,8 +74,8 @@ describe(ScenarioResult::class, function () {
         $failing = new StepResult('Then it adds', 'failure');
         $failing->setError(new StepError('Expected 1 to be 2', new \RuntimeException('Expected 1 to be 2')));
 
-        expect((new ScenarioResult('Divides', [$broken]))->outcome(['Divides'], '', $root)->errorType)->toBe('DivisionByZeroError');
-        expect((new ScenarioResult('Adds', [$failing]))->outcome(['Adds'], '', $root)->errorType)->toBeNull();
+        expect((new ScenarioResult('Divides', [$broken]))->outcome(['Divides'], '', $root)->errorType)->toBe('DivisionByZeroError')
+            ->and((new ScenarioResult('Adds', [$failing]))->outcome(['Adds'], '', $root)->errorType)->toBeNull();
     });
 
     it('went wrong where the step that decided it did, and took as long as its steps', function () {
@@ -86,9 +86,9 @@ describe(ScenarioResult::class, function () {
         $passing->setDuration(0.5);
         $scenario = new ScenarioResult('Fails', [$passing, $failing]);
 
-        expect($scenario->decidingStep())->toBe($failing);
-        expect((string) $scenario->failedAt())->toBe(__FILE__ . ':' . $line);
-        expect($scenario->getDuration())->toBe(0.75);
-        expect((new ScenarioResult('Passes', [$passing]))->failedAt())->toBeNull();
+        expect($scenario->decidingStep())->toBe($failing)
+            ->and((string) $scenario->failedAt())->toBe(__FILE__ . ':' . $line)
+            ->and($scenario->getDuration())->toBe(0.75)
+            ->and((new ScenarioResult('Passes', [$passing]))->failedAt())->toBeNull();
     });
 });

@@ -18,8 +18,8 @@ describe(ByReturnValue::class, function () {
         trigger_error('after it', E_USER_NOTICE);
         $outer->stop();
 
-        expect($answer)->toBeFalse();
-        expect(array_column($outer->notes(), 'message'))->toBe(['after it']);
+        expect($answer)->toBeFalse()
+            ->and(array_column($outer->notes(), 'message'))->toBe(['after it']);
     });
 
     it('leaves the code of phpspec silencing nothing with @', function () {

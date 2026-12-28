@@ -104,12 +104,12 @@ describe(InputParser::class, function () {
         });
 
         it('routes bare command words that take no argument', function () {
-            expect($this->parser->parse('next')['command'])->toBe('/next');
-            expect($this->parser->parse('help')['command'])->toBe('/help');
-            expect($this->parser->parse('swap')['command'])->toBe('/swap');
-            expect($this->parser->parse('clear')['command'])->toBe('/clear');
-            expect($this->parser->parse('quit')['command'])->toBe('/quit');
-            expect($this->parser->parse('exit')['command'])->toBe('/exit');
+            expect($this->parser->parse('next')['command'])->toBe('/next')
+                ->and($this->parser->parse('help')['command'])->toBe('/help')
+                ->and($this->parser->parse('swap')['command'])->toBe('/swap')
+                ->and($this->parser->parse('clear')['command'])->toBe('/clear')
+                ->and($this->parser->parse('quit')['command'])->toBe('/quit')
+                ->and($this->parser->parse('exit')['command'])->toBe('/exit');
         });
 
         it('always routes generate, whose argument is plain English', function () {

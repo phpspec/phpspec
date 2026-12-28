@@ -10,8 +10,8 @@ describe(Prompt::class, function () {
         rewind($stream);
         $prompt = new Prompt($stream);
 
-        expect($prompt->ask('  > '))->toBe('y');
-        expect($prompt->ask('  > '))->toBe('');
-        expect($prompt->ask('  > '))->toBeNull();
+        expect($prompt->ask('  > '))->toBe('y')
+            ->and($prompt->ask('  > '))->toBe('')
+            ->and($prompt->ask('  > '))->toBeNull();
     });
 });

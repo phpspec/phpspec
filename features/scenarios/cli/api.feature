@@ -12,6 +12,7 @@ Feature: Spec API reference
     And the output should contain "Timing"
     And the output should contain "describe(string $context, Closure $examples): void"
     And the output should contain "toThrow(Throwable|string $exception = '', ?string $message = null): static"
+    And the output should contain "and(mixed $subject): PhpSpec\Specification\Expectation"
     And the output should contain "mock(string $class): object"
     And the output should contain "dummy(string $class): object"
     And the output should contain "ignoreOthers(): void"

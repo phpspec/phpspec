@@ -7,14 +7,14 @@ describe(CoverageData::class, function () {
     it('counts covered and executable lines', function () {
         $lines = [1 => 1, 2 => 1, 3 => 0, 4 => -2, 5 => 1];
         $result = CoverageData::countLines($lines);
-        expect($result['covered'])->toBe(3);
-        expect($result['executable'])->toBe(4);
+        expect($result['covered'])->toBe(3)
+            ->and($result['executable'])->toBe(4);
     });
 
     it('returns zeros for empty data', function () {
         $result = CoverageData::countLines([]);
-        expect($result['covered'])->toBe(0);
-        expect($result['executable'])->toBe(0);
+        expect($result['covered'])->toBe(0)
+            ->and($result['executable'])->toBe(0);
     });
 
     it('skips all non-executable lines', function () {
@@ -40,8 +40,8 @@ describe(CoverageData::class, function () {
             realpath('features') . '/steps/runner.steps.php' => [1 => 1],
         ];
 
-        expect(array_keys(CoverageData::filterData($data, 'src', 'spec')))->toBe(['spec/PhpSpec/Loader.spec.php', 'src/PhpSpec/Loader.php']);
-        expect(array_keys(CoverageData::filterData($data, 'src', 'nowhere')))->toBe(['PhpSpec/Loader.php']);
+        expect(array_keys(CoverageData::filterData($data, 'src', 'spec')))->toBe(['spec/PhpSpec/Loader.spec.php', 'src/PhpSpec/Loader.php'])
+            ->and(array_keys(CoverageData::filterData($data, 'src', 'nowhere')))->toBe(['PhpSpec/Loader.php']);
     });
 
     it('filterData matches Windows-style backslash paths', function () {

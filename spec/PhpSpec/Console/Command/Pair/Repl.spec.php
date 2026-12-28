@@ -53,15 +53,15 @@ describe(Repl::class, function () {
     it('reads a line, dispatches it, and exits cleanly on EOF', function () use ($scripted) {
         $repl = new Repl($this->dispatcher, $this->pairOutput, false, $scripted($this->pairOutput, ['/help']));
 
-        expect($repl->run())->toBe(0);
-        expect($this->buffer->fetch())->toContain('Available commands');
+        expect($repl->run())->toBe(0)
+            ->and($this->buffer->fetch())->toContain('Available commands');
     });
 
     it('quits on /quit', function () use ($scripted) {
         $repl = new Repl($this->dispatcher, $this->pairOutput, false, $scripted($this->pairOutput, ['/quit']));
 
-        expect($repl->run())->toBe(0);
-        expect($this->buffer->fetch())->toContain('Goodbye');
+        expect($repl->run())->toBe(0)
+            ->and($this->buffer->fetch())->toContain('Goodbye');
     });
 
 });

@@ -91,8 +91,8 @@ describe(RecencyScanner::class, function () {
             default => 100,
         });
 
-        expect((new RecencyScanner($fs))->mostRecentNamed('Till.php', 'src'))->toBe('src/App/Legacy/Till.php');
-        expect((new RecencyScanner($fs))->mostRecentNamed('Nope.php', 'src'))->toBeNull();
+        expect((new RecencyScanner($fs))->mostRecentNamed('Till.php', 'src'))->toBe('src/App/Legacy/Till.php')
+            ->and((new RecencyScanner($fs))->mostRecentNamed('Nope.php', 'src'))->toBeNull();
     });
 
     it('looks through several directories as through one, skipping one that is not there', function (Filesystem $fs) {
@@ -111,7 +111,7 @@ describe(RecencyScanner::class, function () {
         });
         $scanner = new RecencyScanner($fs);
 
-        expect($scanner->mostRecentSource('src', 'gone', 'lib'))->toBe('lib/Ledger.php');
-        expect($scanner->mostRecentNamed('Till.php', 'lib', 'src'))->toBe('src/Till.php');
+        expect($scanner->mostRecentSource('src', 'gone', 'lib'))->toBe('lib/Ledger.php')
+            ->and($scanner->mostRecentNamed('Till.php', 'lib', 'src'))->toBe('src/Till.php');
     });
 });

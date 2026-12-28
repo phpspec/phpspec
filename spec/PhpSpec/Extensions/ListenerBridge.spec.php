@@ -47,7 +47,7 @@ describe(ListenerBridge::class, function () {
         $bridge->heard(new FeatureResult('Calc', [new ScenarioResult('Subtracts', [new StepResult('Given a missing step', 'undefined')])], '/project/features/calc.feature'));
         $bridge->ended();
 
-        expect($this->listener->heard)->toBe(['began', 'passed Calc > adds', 'pending Calc > waits', 'undefined Calc > Subtracts', 'ended']);
-        expect($other->heard)->toBe($this->listener->heard);
+        expect($this->listener->heard)->toBe(['began', 'passed Calc > adds', 'pending Calc > waits', 'undefined Calc > Subtracts', 'ended'])
+            ->and($other->heard)->toBe($this->listener->heard);
     });
 });

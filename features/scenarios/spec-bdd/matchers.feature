@@ -170,6 +170,41 @@ Feature: Matchers
     When I run the spec
     Then all examples should pass
 
+  Scenario: Expectations joined with and, each about its own subject
+    Given a spec with example:
+      """
+      expect([])->toBeEmpty()
+          ->and('hello')->toStartWith('h')->toEndWith('o')
+          ->and(5)->toBeGreaterThan(3);
+      """
+    When I run the spec
+    Then all examples should pass
+
+  Scenario: A negation ends where and begins
+    Given a spec with example:
+      """
+      expect(5)->not()->toBe(3)
+          ->and(3)->toBe(3);
+      """
+    When I run the spec
+    Then all examples should pass
+
+  Scenario: An expectation joined with and fails by itself, on the line it is written
+    Given a spec file "spec/App/Joined.spec.php":
+      """
+      <?php
+      describe('Joined', function () {
+          it('holds nothing', function () {
+              expect(true)->toBeTrue()
+                  ->and([1])->toBe([]);
+          });
+      });
+      """
+    When I run phpspec run
+    Then 1 example should fail
+    And the output should contain "Expected [1] to be []"
+    And the output should contain "Joined.spec.php:5"
+
   Scenario: toHaveKey takes an integer key in a spec that declares strict types
     Given a spec file "spec/App/Keys.spec.php":
       """

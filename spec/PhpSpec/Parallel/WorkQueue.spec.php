@@ -25,8 +25,8 @@ describe(WorkQueue::class, function () {
             $handed[] = [$targets, $output->fetch()];
         }
 
-        expect($handed)->toBe([['spec/A.spec.php:3,spec/A.spec.php:9', ''], ['spec/B.spec.php', $wire->ran() . "\n"]]);
-        expect($output->fetch())->toBe($wire->ran() . "\n");
+        expect($handed)->toBe([['spec/A.spec.php:3,spec/A.spec.php:9', ''], ['spec/B.spec.php', $wire->ran() . "\n"]])
+            ->and($output->fetch())->toBe($wire->ran() . "\n");
     });
 
     it('passes over a line that hands it nothing', function () {

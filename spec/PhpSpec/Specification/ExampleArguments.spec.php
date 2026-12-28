@@ -38,8 +38,8 @@ describe(ExampleArguments::class, function () {
 
         [$clock] = $arguments->for(fn (ExampleArgumentsSpecClock $clock, int $times) => null);
 
-        expect($clock)->toBeAnInstanceOf(ExampleArgumentsSpecClock::class);
-        expect($clock)->not()->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
+        expect($clock)->toBeAnInstanceOf(ExampleArgumentsSpecClock::class)
+            ->and($clock)->not()->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
     });
 
     it('hands every closure naming a parameter alike the same double', function () {
@@ -60,8 +60,8 @@ describe(ExampleArguments::class, function () {
             [$clock, $timer] = $arguments->for(fn (ExampleArgumentsSpecClock $clock, ExampleArgumentsSpecClock $timer) => null);
             $arguments->for(fn (ExampleArgumentsSpecClock $timer) => null);
 
-            expect(DoubleLabels::of($timer))->toBe('ExampleArgumentsSpecClock double #2 ($timer)');
-            expect(DoubleLabels::of($clock))->toBe('ExampleArgumentsSpecClock double #1 ($clock)');
+            expect(DoubleLabels::of($timer))->toBe('ExampleArgumentsSpecClock double #2 ($timer)')
+                ->and(DoubleLabels::of($clock))->toBe('ExampleArgumentsSpecClock double #1 ($clock)');
         } finally {
             DoubleLabels::restore($saved);
         }
@@ -91,8 +91,8 @@ describe(ExampleArguments::class, function () {
 
         [$clock] = $arguments->forThis(fn (ExampleArgumentsSpecClock $clock) => null);
 
-        expect($world->clock)->toBe($clock);
-        expect($arguments->for(fn (ExampleArgumentsSpecClock $clock) => null))->toBe([$clock]);
+        expect($world->clock)->toBe($clock)
+            ->and($arguments->for(fn (ExampleArgumentsSpecClock $clock) => null))->toBe([$clock]);
     });
 
     it('leaves $this to the this() that has the name', function () {
@@ -113,8 +113,8 @@ describe(ExampleArguments::class, function () {
 
         $arguments->forget();
 
-        expect(isset($world->spare))->toBeFalse();
-        expect($world->timer)->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
+        expect(isset($world->spare))->toBeFalse()
+            ->and($world->timer)->toBeAnInstanceOf(ExampleArgumentsSpecFixedClock::class);
     });
 
     context('with parameter resolvers', function () {
@@ -148,8 +148,8 @@ describe(ExampleArguments::class, function () {
             [$first] = $arguments->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
             [$second] = $arguments->for(fn (#[ExampleArgumentsSpecReal] ExampleArgumentsSpecClock $clock) => null);
 
-            expect($second)->toBe($first);
-            expect($this->resolver->asked)->toBe(1);
+            expect($second)->toBe($first)
+                ->and($this->resolver->asked)->toBe(1);
         });
 
         it('asks again in the next example', function () {

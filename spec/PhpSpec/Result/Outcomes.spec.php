@@ -35,10 +35,10 @@ describe(Outcomes::class, function () {
 
         [[$outcome, $leaf]] = ($this->walked)($this->outcomes, $suite);
 
-        expect($outcome->kind)->toBe(Kind::Example);
-        expect($outcome->name())->toBe('Calc > when empty > adds');
-        expect((string) $outcome->writtenAt)->toBe('spec/Calc.spec.php:7');
-        expect($leaf)->toBe($adds);
+        expect($outcome->kind)->toBe(Kind::Example)
+            ->and($outcome->name())->toBe('Calc > when empty > adds')
+            ->and((string) $outcome->writtenAt)->toBe('spec/Calc.spec.php:7')
+            ->and($leaf)->toBe($adds);
     });
 
     it('names a scenario by its feature, and writes it at its line in the feature file', function () {
@@ -48,9 +48,9 @@ describe(Outcomes::class, function () {
 
         [[$outcome]] = ($this->walked)($this->outcomes, $suite);
 
-        expect([$outcome->kind, $outcome->name(), $outcome->state, $outcome->step])->toBe([Kind::Scenario, 'Calc > Subtracts', State::Failed, 'Then it subtracts']);
-        expect((string) $outcome->writtenAt)->toBe('features/calc.feature:9');
-        expect((string) $outcome->failedAt)->toBe('features/steps/calc.php:4');
+        expect([$outcome->kind, $outcome->name(), $outcome->state, $outcome->step])->toBe([Kind::Scenario, 'Calc > Subtracts', State::Failed, 'Then it subtracts'])
+            ->and((string) $outcome->writtenAt)->toBe('features/calc.feature:9')
+            ->and((string) $outcome->failedAt)->toBe('features/steps/calc.php:4');
     });
 
     it('names the result a broken context reports its error on by the context alone', function () {

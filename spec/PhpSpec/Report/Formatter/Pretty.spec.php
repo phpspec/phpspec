@@ -34,10 +34,10 @@ describe(Pretty::class, function() {
         (new Pretty($output))->format(new SuiteResult([new SpecificationResult('Server', [$context])]));
         $text = $output->fetch();
 
-        expect($text)->toContain('• Server > pages');
-        expect($text)->toContain('at spec/PhpSpec/Report/Formatter/Pretty.spec.php:' . $line);
-        expect($text)->toContain('RuntimeException: would not stop');
-        expect($text)->not()->toContain('Server > Server');
+        expect($text)->toContain('• Server > pages')
+            ->and($text)->toContain('at spec/PhpSpec/Report/Formatter/Pretty.spec.php:' . $line)
+            ->and($text)->toContain('RuntimeException: would not stop')
+            ->and($text)->not()->toContain('Server > Server');
     });
 
     // A response body or a watched log can run to megabytes, and a terminal
@@ -47,8 +47,8 @@ describe(Pretty::class, function() {
         PrettyViews::printedOutput($output, str_repeat('x', 4500), 2);
         $written = $output->fetch();
 
-        expect(substr_count($written, 'x'))->toBe(4000);
-        expect($written)->toContain('… 500 more characters');
+        expect(substr_count($written, 'x'))->toBe(4000)
+            ->and($written)->toContain('… 500 more characters');
     });
 
     it("shows short printed text whole, with no note", function() {
@@ -56,8 +56,8 @@ describe(Pretty::class, function() {
         PrettyViews::printedOutput($output, "one\ntwo", 2);
         $written = $output->fetch();
 
-        expect($written)->toContain('▏ one');
-        expect($written)->not()->toContain('more characters');
+        expect($written)->toContain('▏ one')
+            ->and($written)->not()->toContain('more characters');
     });
 
     it("formats passing results", function() {
@@ -85,9 +85,9 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("fails here");
-        expect($text)->toContain("Failure");
-        expect($text)->toContain("Expected a to be b");
+        expect($text)->toContain("fails here")
+            ->and($text)->toContain("Failure")
+            ->and($text)->toContain("Expected a to be b");
     });
 
     it("reports only the failed expectation, never the passing ones before it", function() {
@@ -105,8 +105,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->not()->toContain("Detail::Nothing");
-        expect(substr_count($text, $message))->toBe(1);
+        expect($text)->not()->toContain("Detail::Nothing")
+            ->and(substr_count($text, $message))->toBe(1);
     });
 
     it("renders a failure as its sentence, then the value wanted under expected and the value produced under got, colons aligned", function() {
@@ -123,13 +123,13 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('Expected "' . $haystack . '" to contain "' . $needle . '"');
-        expect($text)->toContain('expected: "' . $needle . '"');
-        expect($text)->toContain('got: "' . $haystack . '"');
-        expect($text)->not()->toContain('to contain:');
-        // The colons align: both labels end at the same column.
-        expect($text)->toMatch('~ {2}expected: ~');
-        expect($text)->toMatch('~ {7}got: ~');
+        expect($text)->toContain('Expected "' . $haystack . '" to contain "' . $needle . '"')
+            ->and($text)->toContain('expected: "' . $needle . '"')
+            ->and($text)->toContain('got: "' . $haystack . '"')
+            ->and($text)->not()->toContain('to contain:')
+            // The colons align: both labels end at the same column.
+            ->and($text)->toMatch('~ {2}expected: ~')
+                ->and($text)->toMatch('~ {7}got: ~');
     });
 
     it("labels the value a negated matcher did not want as not expected", function() {
@@ -144,8 +144,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('not expected: "the needle"');
-        expect($text)->toContain('         got: "the needle"');
+        expect($text)->toContain('not expected: "the needle"')
+            ->and($text)->toContain('         got: "the needle"');
     });
 
     it("reads a mock verification as the call wanted and the calls received, not as the arrays that carry them", function() {
@@ -162,12 +162,12 @@ describe(Pretty::class, function() {
         (new Pretty($output))->format(new SuiteResult([new SpecificationResult("MySpec", [$example, $silent])]));
 
         $text = $output->fetch();
-        expect($text)->toContain($message);
-        expect($text)->toContain('expected: at least 1 call to ArrayAccess::offsetGet("a")');
-        expect($text)->toContain('got: ArrayAccess::offsetGet("b"), ArrayAccess::offsetGet()');
-        expect($text)->toContain('expected: exactly 2 calls to ArrayAccess::offsetGet(any arguments)');
-        expect($text)->toContain('got: no calls');
-        expect($text)->not()->toContain('method =>');
+        expect($text)->toContain($message)
+            ->and($text)->toContain('expected: at least 1 call to ArrayAccess::offsetGet("a")')
+            ->and($text)->toContain('got: ArrayAccess::offsetGet("b"), ArrayAccess::offsetGet()')
+            ->and($text)->toContain('expected: exactly 2 calls to ArrayAccess::offsetGet(any arguments)')
+            ->and($text)->toContain('got: no calls')
+            ->and($text)->not()->toContain('method =>');
     });
 
     it("names an argument a variadic collected in a mock verification, as the call was written", function() {
@@ -178,8 +178,8 @@ describe(Pretty::class, function() {
         (new Pretty($output))->format(new SuiteResult([new SpecificationResult("MySpec", [$example])]));
 
         $text = $output->fetch();
-        expect($text)->toContain('expected: at least 1 call to App\\Journal::log("hi", user: "bob")');
-        expect($text)->toContain('got: App\\Journal::log("hi", user: "ann")');
+        expect($text)->toContain('expected: at least 1 call to App\\Journal::log("hi", user: "bob")')
+            ->and($text)->toContain('got: App\\Journal::log("hi", user: "ann")');
     });
 
     it("caps a long multiline value to head and tail around a marker, newlines escaped", function() {
@@ -195,9 +195,9 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain('got: "\n  Analysing project...\n\n  Ref[...]');
-        expect($text)->toContain('e me to refactor that? [Y/n] "');
-        expect($text)->not()->toContain("Analysing project...\n");          // raw newlines never reach the pair
+        expect($text)->toContain('got: "\n  Analysing project...\n\n  Ref[...]')
+            ->and($text)->toContain('e me to refactor that? [Y/n] "')
+            ->and($text)->not()->toContain("Analysing project...\n");          // raw newlines never reach the pair
         expect($text)->toContain('expected: "Would you like me to run it now?"');
     });
 
@@ -213,37 +213,37 @@ describe(Pretty::class, function() {
     it("tells a string from a number of the same digits", function() use ($pairFor) {
         $text = $pairFor('42', 42);
 
-        expect($text)->toContain('expected: 42');
-        expect($text)->toContain('got: "42"');
+        expect($text)->toContain('expected: 42')
+            ->and($text)->toContain('got: "42"');
     });
 
     it("tells null from the string null", function() use ($pairFor) {
         $text = $pairFor(null, 'null');
 
-        expect($text)->toContain('expected: "null"');
-        expect($text)->toContain('got: null');
+        expect($text)->toContain('expected: "null"')
+            ->and($text)->toContain('got: null');
     });
 
     it("keeps a float's full precision, so 0.1 + 0.2 reads apart from 0.3", function() use ($pairFor) {
         $text = $pairFor(0.1 + 0.2, 0.3);
 
-        expect($text)->toContain('expected: 0.3');
-        expect($text)->toContain('got: 0.30000000000000004');
+        expect($text)->toContain('expected: 0.3')
+            ->and($text)->toContain('got: 0.30000000000000004');
     });
 
     it("shows an object's properties when its name alone tells nothing", function() use ($pairFor) {
         $text = $pairFor(new PrettySpecPoint(1, 2), new PrettySpecPoint(1, 3), 'toBeLike');
 
-        expect($text)->toContain('expected: PrettySpecPoint{x: 1, y: 3}');
-        expect($text)->toContain('got: PrettySpecPoint{x: 1, y: 2}');
+        expect($text)->toContain('expected: PrettySpecPoint{x: 1, y: 3}')
+            ->and($text)->toContain('got: PrettySpecPoint{x: 1, y: 2}');
     });
 
     it("points at the first difference of two long strings instead of eliding it", function() use ($pairFor) {
         $text = $pairFor(str_repeat('a', 60) . 'X' . str_repeat('b', 60), str_repeat('a', 60) . 'Y' . str_repeat('b', 60));
 
-        expect($text)->toContain('first difference at offset 60');
-        expect($text)->toContain('X');
-        expect($text)->toContain('Y');
+        expect($text)->toContain('first difference at offset 60')
+            ->and($text)->toContain('X')
+            ->and($text)->toContain('Y');
     });
 
     it("groups the detail into Failures, Errors, Warnings, Deprecations, Notices, Pending and Skipped sections, in that order", function() {
@@ -305,9 +305,9 @@ describe(Pretty::class, function() {
         PrettyViews::surroundingCode($output, [1 => "<?php\n", 2 => "describe('X', function () {\n", 3 => "});\n"], 1, blamed: false);
 
         $text = $output->fetch();
-        expect($text)->toContain("\e[1m1\e[22m");
-        expect($text)->not()->toContain("\e[31m");
-        expect($text)->toContain(" > \e[1m1");
+        expect($text)->toContain("\e[1m1\e[22m")
+            ->and($text)->not()->toContain("\e[31m")
+            ->and($text)->toContain(" > \e[1m1");
     });
 
     it("prints no section headers when everything passes", function() {
@@ -318,9 +318,9 @@ describe(Pretty::class, function() {
         $formatter->format(new SuiteResult([$spec]));
 
         $text = $output->fetch();
-        expect($text)->not()->toContain("Failures:");
-        expect($text)->not()->toContain("Pending:");
-        expect($text)->not()->toContain("Skipped:");
+        expect($text)->not()->toContain("Failures:")
+            ->and($text)->not()->toContain("Pending:")
+            ->and($text)->not()->toContain("Skipped:");
     });
 
     it("shows the reason a pending or skipped example gave beside it, and under it in its section", function() {
@@ -333,11 +333,11 @@ describe(Pretty::class, function() {
         $formatter->format(new SuiteResult([new SpecificationResult("MySpec", [$pending, $skipped, $crossed])]));
 
         $text = str_replace("\r\n", "\n", $output->fetch());
-        expect($text)->toContain("○ fetches the rates (Needs the rates API)");
-        expect($text)->toContain("- posts the order (No network here)");
-        expect($text)->toContain("○ is crossed out\n");
-        expect($text)->toContain("Pending:\n\n  • fetches the rates\n    Needs the rates API\n\n  • is crossed out\n");
-        expect($text)->toContain("Skipped:\n\n  • posts the order\n    No network here\n");
+        expect($text)->toContain("○ fetches the rates (Needs the rates API)")
+            ->and($text)->toContain("- posts the order (No network here)")
+            ->and($text)->toContain("○ is crossed out\n")
+            ->and($text)->toContain("Pending:\n\n  • fetches the rates\n    Needs the rates API\n\n  • is crossed out\n")
+            ->and($text)->toContain("Skipped:\n\n  • posts the order\n    No network here\n");
     });
 
     it("formats error results with details", function() {
@@ -351,8 +351,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("errors out");
-        expect($text)->toContain("boom");
+        expect($text)->toContain("errors out")
+            ->and($text)->toContain("boom");
     });
 
     it("prints the blamed spec line once, with only the frames beyond it underneath", function() {
@@ -371,8 +371,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("  at spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line);
-        expect(substr_count($text, "spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line))->toBe(1);
+        expect($text)->toContain("  at spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line)
+            ->and(substr_count($text, "spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line))->toBe(1);
     });
 
     it("points at the spec line an error came through when it was raised beyond the spec, the deeper frames underneath", function() {
@@ -391,9 +391,9 @@ describe(Pretty::class, function() {
 
         $formatter->format(new SuiteResult([new SpecificationResult("MySpec", [$example])]));
         $text = $output->fetch();
-        expect($text)->toContain("  at spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line);
-        expect($text)->toContain(str_replace('\\', '/', realpath(BLAME_SPEC_OUTSIDER)) . ":2");
-        expect($text)->not()->toContain("spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . ($line - 7));
+        expect($text)->toContain("  at spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line)
+            ->and($text)->toContain(str_replace('\\', '/', realpath(BLAME_SPEC_OUTSIDER)) . ":2")
+            ->and($text)->not()->toContain("spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . ($line - 7));
     });
 
     it("prints a step's blamed line once, with only the frames beyond it underneath", function() {
@@ -412,8 +412,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("  at spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line);
-        expect(substr_count($text, "spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line))->toBe(1);
+        expect($text)->toContain("  at spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line)
+            ->and(substr_count($text, "spec/PhpSpec/Report/Formatter/Pretty.spec.php:" . $line))->toBe(1);
     });
 
     it("formats pending results", function() {
@@ -459,8 +459,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("my context");
-        expect($text)->toContain("inner test");
+        expect($text)->toContain("my context")
+            ->and($text)->toContain("inner test");
     });
 
     it("formats context with error", function() {
@@ -477,8 +477,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("errored context");
-        expect($text)->toContain("context broke");
+        expect($text)->toContain("errored context")
+            ->and($text)->toContain("context broke");
     });
 
     it("formats results in verbose mode", function() {
@@ -494,8 +494,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("verbose test");
-        expect($text)->toContain("ms");
+        expect($text)->toContain("verbose test")
+            ->and($text)->toContain("ms");
     });
 
     it("formats results with warnings", function() {
@@ -526,8 +526,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("expected:");
-        expect($text)->toContain("got:");
+        expect($text)->toContain("expected:")
+            ->and($text)->toContain("got:");
     });
 
     it("formats nested context errors", function() {
@@ -542,8 +542,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("inner ctx");
-        expect($text)->toContain("nested fail");
+        expect($text)->toContain("inner ctx")
+            ->and($text)->toContain("nested fail");
     });
 
     it("formats failure with boolean values", function() {
@@ -557,8 +557,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("expected:");
-        expect($text)->toContain("got:");
+        expect($text)->toContain("expected:")
+            ->and($text)->toContain("got:");
     });
 
     it("formats failure with null value", function() {
@@ -636,12 +636,12 @@ describe(Pretty::class, function() {
         $formatter->format(new SuiteResult([$feature]));
 
         $text = str_replace("\r\n", "\n", $output->fetch());
-        expect($text)->toContain("○ When I pay (Needs the payment gateway)");
-        expect($text)->toContain("- Then I see a receipt (No printer here)");
-        expect($text)->toContain("- Then cascade\n");
-        expect($text)->toContain("Pending:\n\n  • Shop > Checkout > When I pay\n    Needs the payment gateway\n");
-        expect($text)->toContain("Skipped:\n\n  • Shop > Checkout > Then I see a receipt\n    No printer here\n");
-        expect($text)->not()->toContain("• Shop > Broken > Then cascade");
+        expect($text)->toContain("○ When I pay (Needs the payment gateway)")
+            ->and($text)->toContain("- Then I see a receipt (No printer here)")
+            ->and($text)->toContain("- Then cascade\n")
+            ->and($text)->toContain("Pending:\n\n  • Shop > Checkout > When I pay\n    Needs the payment gateway\n")
+            ->and($text)->toContain("Skipped:\n\n  • Shop > Checkout > Then I see a receipt\n    No printer here\n")
+            ->and($text)->not()->toContain("• Shop > Broken > Then cascade");
     });
 
     it("reports a step that breaks the same way in several scenarios once, naming the scenarios, instead of one block per scenario", function () {
@@ -662,9 +662,9 @@ describe(Pretty::class, function() {
         $formatter->format(new SuiteResult([$feature]));
 
         $text = str_replace("\r\n", "\n", $output->fetch());
-        expect(substr_count($text, "RuntimeException: fixture down"))->toBe(1);
-        expect($text)->toContain("• Checkout > Given a broken fixture\n    in Paying by card, Paying by cash and Printing\n");
-        expect($text)->not()->toContain("• Checkout > Paying by card > Given a broken fixture");
+        expect(substr_count($text, "RuntimeException: fixture down"))->toBe(1)
+            ->and($text)->toContain("• Checkout > Given a broken fixture\n    in Paying by card, Paying by cash and Printing\n")
+            ->and($text)->not()->toContain("• Checkout > Paying by card > Given a broken fixture");
     });
 
     it("reports a risky example as one that checked nothing, lists it under Risky and counts it apart", function () {
@@ -674,9 +674,9 @@ describe(Pretty::class, function() {
         (new Pretty($output))->format(new SuiteResult([new SpecificationResult("MySpec", [$risky, new ExampleResult("checks", [MatchResult::passed()])])]));
 
         $text = str_replace("\r\n", "\n", $output->fetch());
-        expect($text)->toContain("! calls the code (no expectation)");
-        expect($text)->toContain("Risky:\n\n  • calls the code\n    no expectation\n");
-        expect($text)->toContain("1 passed, 1 risky");
+        expect($text)->toContain("! calls the code (no expectation)")
+            ->and($text)->toContain("Risky:\n\n  • calls the code\n    no expectation\n")
+            ->and($text)->toContain("1 passed, 1 risky");
     });
 
     it("formats a feature with passing steps", function () {
@@ -694,9 +694,9 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Feature: Greeting");
-        expect($text)->toContain("Say hello");
-        expect($text)->toContain("Given a step");
+        expect($text)->toContain("Feature: Greeting")
+            ->and($text)->toContain("Say hello")
+            ->and($text)->toContain("Given a step");
     });
 
     it("formats a feature with failed step and error", function () {
@@ -713,8 +713,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Feature: Errors");
-        expect($text)->toContain("something broke");
+        expect($text)->toContain("Feature: Errors")
+            ->and($text)->toContain("something broke");
     });
 
     it("routes a step that threw to the Errors section, never Failures", function () {
@@ -730,9 +730,9 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Errors:");
-        expect($text)->toContain("Call to a member function complete() on null");
-        expect($text)->not()->toContain("Failures:");
+        expect($text)->toContain("Errors:")
+            ->and($text)->toContain("Call to a member function complete() on null")
+            ->and($text)->not()->toContain("Failures:");
     });
 
     it("reports a step's PHP warnings in the Warnings section", function () {
@@ -750,8 +750,8 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Warnings:");
-        expect($text)->toContain('Undefined property: StepWorld::$list');
+        expect($text)->toContain("Warnings:")
+            ->and($text)->toContain('Undefined property: StepWorld::$list');
     });
 
     it("shows each note a step raised as what it is, lists it under its kind and counts it on the steps line", function () {
@@ -766,11 +766,11 @@ describe(Pretty::class, function() {
         (new Pretty($output))->format(new SuiteResult([new FeatureResult("Legacy", [new ScenarioResult("Old API", [$step])])]));
         $text = $output->fetch();
 
-        expect($text)->toContain("⚠ the cache is cold (legacy.steps.php:3)");
-        expect($text)->toContain("⛔ call() is deprecated (legacy.steps.php:4)");
-        expect($text)->toContain("ℹ the clock is local (legacy.steps.php:5)");
-        expect($text)->toContain("Notices:");
-        expect($text)->toContain("1 step (1 passed, 1 warning, 1 deprecation, 1 notice)");
+        expect($text)->toContain("⚠ the cache is cold (legacy.steps.php:3)")
+            ->and($text)->toContain("⛔ call() is deprecated (legacy.steps.php:4)")
+            ->and($text)->toContain("ℹ the clock is local (legacy.steps.php:5)")
+            ->and($text)->toContain("Notices:")
+            ->and($text)->toContain("1 step (1 passed, 1 warning, 1 deprecation, 1 notice)");
     });
 
     it("formats a feature with undefined and pending steps", function () {
@@ -787,9 +787,9 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("Feature: States");
-        expect($text)->toContain("undefined");
-        expect($text)->toContain("pending");
+        expect($text)->toContain("Feature: States")
+            ->and($text)->toContain("undefined")
+            ->and($text)->toContain("pending");
     });
 
     it("formats results with deprecations", function() {
@@ -853,9 +853,9 @@ describe(Pretty::class, function() {
 
         $formatter->format($suite);
         $text = $output->fetch();
-        expect($text)->toContain("1 feature");
-        expect($text)->toContain("1 scenario");
-        expect($text)->toContain("2 steps");
+        expect($text)->toContain("1 feature")
+            ->and($text)->toContain("1 scenario")
+            ->and($text)->toContain("2 steps");
     });
 
     it("names a spec the way a feature is named, bold white and prefixed", function () {
@@ -867,8 +867,8 @@ describe(Pretty::class, function() {
 
         $formatter->format(new SuiteResult([$spec, $feature]));
         $text = $output->fetch();
-        expect($text)->toContain("\e[37;1mSpec: Basket\e[39;22m");
-        expect($text)->toContain("\e[37;1mFeature: Greeting\e[39;22m");
+        expect($text)->toContain("\e[37;1mSpec: Basket\e[39;22m")
+            ->and($text)->toContain("\e[37;1mFeature: Greeting\e[39;22m");
     });
 
     it("colours an example title by its outcome, glyph and title together", function () {
@@ -885,13 +885,13 @@ describe(Pretty::class, function() {
 
         $formatter->format(new SuiteResult([$spec]));
         $text = $output->fetch();
-        expect($text)->toContain("\e[32m✓ passes\e[39m");
-        expect($text)->toContain("\e[31m✘ fails\e[39m");
-        expect($text)->toContain("\e[31m✘ breaks\e[39m");
-        expect($text)->toContain("\e[33m○ waits\e[39m");
-        expect($text)->toContain("\e[36m- rests\e[39m");
-        expect($text)->not()->toContain("(pending)");
-        expect($text)->not()->toContain("(skipped)");
+        expect($text)->toContain("\e[32m✓ passes\e[39m")
+            ->and($text)->toContain("\e[31m✘ fails\e[39m")
+            ->and($text)->toContain("\e[31m✘ breaks\e[39m")
+            ->and($text)->toContain("\e[33m○ waits\e[39m")
+            ->and($text)->toContain("\e[36m- rests\e[39m")
+            ->and($text)->not()->toContain("(pending)")
+            ->and($text)->not()->toContain("(skipped)");
     });
 
     it("colours a step title by its outcome, with the glyphs an example uses", function () {
@@ -910,11 +910,11 @@ describe(Pretty::class, function() {
 
         $formatter->format(new SuiteResult([new FeatureResult("States", [$scenario])]));
         $text = $output->fetch();
-        expect($text)->toContain("\e[32m✓ Given a step\e[39m");
-        expect($text)->toContain("\e[31m✘ When it breaks\e[39m");
-        expect($text)->toContain("\e[33m○ Then pending\e[39m");
-        expect($text)->toContain("\e[94m? And undefined\e[39m");
-        expect($text)->toContain("\e[36m- But skipped\e[39m");
+        expect($text)->toContain("\e[32m✓ Given a step\e[39m")
+            ->and($text)->toContain("\e[31m✘ When it breaks\e[39m")
+            ->and($text)->toContain("\e[33m○ Then pending\e[39m")
+            ->and($text)->toContain("\e[94m? And undefined\e[39m")
+            ->and($text)->toContain("\e[36m- But skipped\e[39m");
     });
 
     it("marks a warning with a bare warning sign and names where it was raised", function () {
@@ -928,8 +928,8 @@ describe(Pretty::class, function() {
 
         $formatter->format(new SuiteResult([new SpecificationResult("Basket", [$example])]));
         $text = $output->fetch();
-        expect($text)->toContain("⚠ old warning (Basket.spec.php:7)");
-        expect($text)->not()->toContain("⚠\u{FE0F}");
+        expect($text)->toContain("⚠ old warning (Basket.spec.php:7)")
+            ->and($text)->not()->toContain("⚠\u{FE0F}");
     });
 
     it("shows a step's warning under the step, the way an example's is shown", function () {
@@ -977,10 +977,10 @@ describe(Pretty::class, function() {
             new SpecificationResult("Basket", [$ran]),
         ]));
         $text = $output->fetch();
-        expect($text)->not()->toContain("Calculator");
-        expect($text)->toContain("Spec: Basket");
-        expect($text)->toContain("✓ totals the prices");
-        expect($text)->toContain("2 specs");
+        expect($text)->not()->toContain("Calculator")
+            ->and($text)->toContain("Spec: Basket")
+            ->and($text)->toContain("✓ totals the prices")
+            ->and($text)->toContain("2 specs");
     });
 
     it("leaves an example's missing class out of the Errors section, since the run offers to generate it", function () {
@@ -994,9 +994,9 @@ describe(Pretty::class, function() {
 
         $formatter->format(new SuiteResult([new SpecificationResult("Basket", [$context])]));
         $text = $output->fetch();
-        expect($text)->toContain("✘ builds a report");
-        expect($text)->not()->toContain("Errors:");
-        expect($text)->toContain("2 examples");
+        expect($text)->toContain("✘ builds a report")
+            ->and($text)->not()->toContain("Errors:")
+            ->and($text)->toContain("2 examples");
     });
 
     it("shows how long a step took in verbose mode", function () {

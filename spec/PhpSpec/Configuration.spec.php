@@ -97,10 +97,10 @@ describe(Configuration::class, function () {
     it('is built from values and touches no disk', function () {
         $config = new Configuration(['spec_path' => 'tests', 'autoload' => ['Brew\\' => 'lib/Brew']], '/app');
 
-        expect($config->getSpecPath())->toBe('tests');
-        expect($config->getSourceLayout()->mappings())->toBe(['Brew' => 'lib/Brew']);
-        expect((new Configuration())->getSourceLayout()->mappings())->toBe([]);
-        expect((new Configuration([], '/app', new ComposerAutoload(['App\\' => ['src/']])))->getSourceLayout()->mappings())->toBe(['App' => 'src']);
+        expect($config->getSpecPath())->toBe('tests')
+            ->and($config->getSourceLayout()->mappings())->toBe(['Brew' => 'lib/Brew'])
+            ->and((new Configuration())->getSourceLayout()->mappings())->toBe([])
+            ->and((new Configuration([], '/app', new ComposerAutoload(['App\\' => ['src/']])))->getSourceLayout()->mappings())->toBe(['App' => 'src']);
     });
 
     it('keeps the directories of an autoload map as written, one above the project root included', function () {
@@ -121,8 +121,8 @@ describe(Configuration::class, function () {
 
                 $layout = Configuration::load('/app', $fs)->getSourceLayout();
 
-                expect($layout->mappings())->toBe(['Roastery' => 'src']);
-                expect($layout->relativeFileFor('Roastery\\Repository\\InMemoryRoastRepository'))->toBe(str_replace('/', DIRECTORY_SEPARATOR, 'src/Repository/InMemoryRoastRepository.php'));
+                expect($layout->mappings())->toBe(['Roastery' => 'src'])
+                    ->and($layout->relativeFileFor('Roastery\\Repository\\InMemoryRoastRepository'))->toBe(str_replace('/', DIRECTORY_SEPARATOR, 'src/Repository/InMemoryRoastRepository.php'));
             }
         });
 
@@ -183,12 +183,12 @@ describe(Configuration::class, function () {
         allow($fs->exists(any()))->toReturn(false);
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getSpecPath())->toBe('./spec');
-        expect($config->getSrcPath())->toBe('./src');
-        expect($config->getFormat())->toBe('pretty');
-        expect($config->getBootstrap())->toBeNull();
-        expect($config->getStopOnFailure())->toBe(false);
-        expect($config->getBaseUrl())->toBeNull();
+        expect($config->getSpecPath())->toBe('./spec')
+            ->and($config->getSrcPath())->toBe('./src')
+            ->and($config->getFormat())->toBe('pretty')
+            ->and($config->getBootstrap())->toBeNull()
+            ->and($config->getStopOnFailure())->toBe(false)
+            ->and($config->getBaseUrl())->toBeNull();
     });
 
     it('takes src as the source path when nothing configures it, and walks every directory composer.json maps besides', function (Filesystem $fs) {
@@ -197,8 +197,8 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getSrcPath())->toBe('./src');
-        expect($config->sourceRoots())->toBe(['src', 'app', 'database/factories']);
+        expect($config->getSrcPath())->toBe('./src')
+            ->and($config->sourceRoots())->toBe(['src', 'app', 'database/factories']);
     });
 
     it('lays every composer mapping out, not only the first', function (Filesystem $fs) {
@@ -207,9 +207,9 @@ describe(Configuration::class, function () {
 
         $layout = (Configuration::load('/app', $fs))->getSourceLayout();
 
-        expect($layout->mappings())->toBe(['Brew' => 'src/Brew', 'Another' => 'src/Another']);
-        expect($layout->srcPath())->toBe('src');
-        expect($layout->defaultNamespace())->toBeNull();
+        expect($layout->mappings())->toBe(['Brew' => 'src/Brew', 'Another' => 'src/Another'])
+            ->and($layout->srcPath())->toBe('src')
+            ->and($layout->defaultNamespace())->toBeNull();
     });
 
     it('lays out by the autoload map and the default namespace the config states', function (Filesystem $fs) {
@@ -218,9 +218,9 @@ describe(Configuration::class, function () {
 
         $layout = (Configuration::load('/app', $fs))->getSourceLayout();
 
-        expect($layout->mappings())->toBe(['Brew\\Acme' => 'src/Brew/Acme', 'Another\\Acme' => 'src/Another']);
-        expect($layout->defaultNamespace())->toBe('Brew\\Acme');
-        expect($layout->withinDefaultNamespace('Thing'))->toBe('Brew\\Acme\\Thing');
+        expect($layout->mappings())->toBe(['Brew\\Acme' => 'src/Brew/Acme', 'Another\\Acme' => 'src/Another'])
+            ->and($layout->defaultNamespace())->toBe('Brew\\Acme')
+            ->and($layout->withinDefaultNamespace('Thing'))->toBe('Brew\\Acme\\Thing');
     });
 
     it('takes the first directory of a composer mapping that lists several', function (Filesystem $fs) {
@@ -293,10 +293,10 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getSpecPath())->toBe('./tests');
-        expect($config->getFormat())->toBe('dot');
-        expect($config->getBootstrap())->toBe('vendor/autoload.php');
-        expect($config->getStopOnFailure())->toBe(true);
+        expect($config->getSpecPath())->toBe('./tests')
+            ->and($config->getFormat())->toBe('dot')
+            ->and($config->getBootstrap())->toBe('vendor/autoload.php')
+            ->and($config->getStopOnFailure())->toBe(true);
     });
 
     it('reads arbitrary keys via get()', function (Filesystem $fs) {
@@ -309,8 +309,8 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->get('custom_key'))->toBe('custom_value');
-        expect($config->get('missing', 'fallback'))->toBe('fallback');
+        expect($config->get('custom_key'))->toBe('custom_value')
+            ->and($config->get('missing', 'fallback'))->toBe('fallback');
     });
 
     it('exposes config as array via toArray()', function (Filesystem $fs) {
@@ -348,8 +348,8 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getSpecPath())->toBe('./tests');
-        expect($config->getFormat())->toBe('dot');
+        expect($config->getSpecPath())->toBe('./tests')
+            ->and($config->getFormat())->toBe('dot');
     });
 
     it('loads from phpspec.yml when yaml does not exist', function (Filesystem $fs) {
@@ -408,10 +408,10 @@ describe(Configuration::class, function () {
         $config = Configuration::load('/app', $fs);
         $suites = $config->getSuites();
 
-        expect($suites)->toHaveKey('unit');
-        expect($suites)->toHaveKey('acceptance');
-        expect($suites['unit']['paths'])->toBe(['unit_specs']);
-        expect($suites['acceptance']['paths'])->toBe(['features']);
+        expect($suites)->toHaveKey('unit')
+            ->and($suites)->toHaveKey('acceptance')
+            ->and($suites['unit']['paths'])->toBe(['unit_specs'])
+            ->and($suites['acceptance']['paths'])->toBe(['features']);
     });
 
     it('returns all load paths combined from suites', function (Filesystem $fs) {
@@ -443,8 +443,8 @@ describe(Configuration::class, function () {
     it('reads stop_on_pending into the stop conditions', function () {
         $config = new Configuration(['stop_on_pending' => true]);
 
-        expect($config->getStopConditions()->onPending)->toBeTrue();
-        expect((new Configuration())->getStopConditions()->onPending)->toBeFalse();
+        expect($config->getStopConditions()->onPending)->toBeTrue()
+            ->and((new Configuration())->getStopConditions()->onPending)->toBeFalse();
     });
 
     it('returns StopConditions value object from config', function (Filesystem $fs) {
@@ -457,11 +457,11 @@ describe(Configuration::class, function () {
         $config = Configuration::load('/app', $fs);
         $stop = $config->getStopConditions();
 
-        expect($stop)->toBeAnInstanceOf(StopConditions::class);
-        expect($stop->onFailure)->toBe(true);
-        expect($stop->onError)->toBe(false);
-        expect($stop->onWarning)->toBe(true);
-        expect($stop->onDeprecation)->toBe(false);
+        expect($stop)->toBeAnInstanceOf(StopConditions::class)
+            ->and($stop->onFailure)->toBe(true)
+            ->and($stop->onError)->toBe(false)
+            ->and($stop->onWarning)->toBe(true)
+            ->and($stop->onDeprecation)->toBe(false);
     });
 
     it('returns spec_suffix from config', function (Filesystem $fs) {
@@ -508,8 +508,8 @@ describe(Configuration::class, function () {
             'standards' => 'phpspec',
             'paths' => ['src'],
             'allow' => [],
-        ]);
-        expect($config->guardConfigProblem())->toBeNull();
+        ])
+            ->and($config->guardConfigProblem())->toBeNull();
     });
 
     it('takes the guard settings a project states and defaults the rest', function (Filesystem $fs) {
@@ -532,27 +532,27 @@ describe(Configuration::class, function () {
     });
 
     it('gives the source and spec directories as code joins them: no leading ./, no trailing slash, a parent kept', function () {
-        expect((new Configuration(['src_path' => 'src/', 'spec_path' => './spec']))->srcDir())->toBe('src');
-        expect((new Configuration(['src_path' => 'src/', 'spec_path' => './spec']))->specDir())->toBe('spec');
-        expect((new Configuration(['src_path' => '../lib', 'spec_path' => 'tests\\spec\\']))->srcDir())->toBe('../lib');
-        expect((new Configuration(['src_path' => '../lib', 'spec_path' => 'tests\\spec\\']))->specDir())->toBe('tests/spec');
-        expect((new Configuration(['src_path' => '.']))->srcDir())->toBe('');
-        expect((new Configuration())->srcDir())->toBe('src');
+        expect((new Configuration(['src_path' => 'src/', 'spec_path' => './spec']))->srcDir())->toBe('src')
+            ->and((new Configuration(['src_path' => 'src/', 'spec_path' => './spec']))->specDir())->toBe('spec')
+            ->and((new Configuration(['src_path' => '../lib', 'spec_path' => 'tests\\spec\\']))->srcDir())->toBe('../lib')
+            ->and((new Configuration(['src_path' => '../lib', 'spec_path' => 'tests\\spec\\']))->specDir())->toBe('tests/spec')
+            ->and((new Configuration(['src_path' => '.']))->srcDir())->toBe('')
+            ->and((new Configuration())->srcDir())->toBe('src');
     });
 
     it('says guard is on only when a usable section makes it active', function () {
-        expect((new Configuration())->guardIsOn())->toBeFalse();
-        expect((new Configuration(['guard' => ['status' => 'off']]))->guardIsOn())->toBeFalse();
-        expect((new Configuration(['guard' => ['status' => 'active']]))->guardIsOn())->toBeTrue();
-        expect((new Configuration(['guard' => ['status' => 'active', 'detecton' => 'git']]))->guardIsOn())->toBeFalse();
+        expect((new Configuration())->guardIsOn())->toBeFalse()
+            ->and((new Configuration(['guard' => ['status' => 'off']]))->guardIsOn())->toBeFalse()
+            ->and((new Configuration(['guard' => ['status' => 'active']]))->guardIsOn())->toBeTrue()
+            ->and((new Configuration(['guard' => ['status' => 'active', 'detecton' => 'git']]))->guardIsOn())->toBeFalse();
     });
 
     it('names the options a phpspec it starts needs to read this same configuration', function (Filesystem $fs) {
         allow($fs->exists(any()))->toReturnUsing(fn(string $path) => $path === '/app/conf/qa.yml');
         allow($fs->read(any()))->toReturn("spec_path: altspec\n");
 
-        expect(Configuration::load('/app', $fs, '/app/conf/qa.yml')->childOptions())->toBe(['--config=/app/conf/qa.yml']);
-        expect((new Configuration())->childOptions())->toBe([]);
+        expect(Configuration::load('/app', $fs, '/app/conf/qa.yml')->childOptions())->toBe(['--config=/app/conf/qa.yml'])
+            ->and((new Configuration())->childOptions())->toBe([]);
     });
 
     it('leaves a file it found by itself to be found again by the phpspec it starts', function (Filesystem $fs) {
@@ -571,8 +571,8 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->guardConfigProblem())->toBe('Unknown guard key "detecton". Did you mean "detection"?');
-        expect($config->getGuardConfig())->toBeNull();
+        expect($config->guardConfigProblem())->toBe('Unknown guard key "detecton". Did you mean "detection"?')
+            ->and($config->getGuardConfig())->toBeNull();
     });
 
     it('says which values a guard setting accepts when given another', function (Filesystem $fs) {
@@ -630,8 +630,8 @@ describe(Configuration::class, function () {
             'model' => 'gpt-6-astra',
             'maxTokens' => 32000,
             'effort' => 'high',
-        ]);
-        expect($config->aiProvider())->toBe($provider);
+        ])
+            ->and($config->aiProvider())->toBe($provider);
     });
 
     it('says why a provider refused its settings, in the provider\'s words', function (ProviderCatalogueInterface $providers) {
@@ -639,8 +639,8 @@ describe(Configuration::class, function () {
         allow($providers->create('google', []))->toThrow(new InvalidArgumentException('Provider "google" needs the "api_key" setting.'));
         $config = new Configuration(['ai' => ['provider' => 'google']], '/app', providers: $providers);
 
-        expect($config->aiConfigProblem())->toBeNull();
-        expect(fn() => $config->aiProvider())->toThrow(new InvalidArgumentException('Provider "google" needs the "api_key" setting.'));
+        expect($config->aiConfigProblem())->toBeNull()
+            ->and(fn() => $config->aiProvider())->toThrow(new InvalidArgumentException('Provider "google" needs the "api_key" setting.'));
     });
 
     it('asks a provider that offers it to send thinking back, compact on its server and clear old tool results, unless the section says otherwise', function (ProviderCatalogueInterface $providers, ProviderInterface $provider) {
@@ -651,9 +651,9 @@ describe(Configuration::class, function () {
         $preferred = new Configuration(['ai' => ['provider' => 'anthropic', 'api_key' => 'k']], '/app', providers: $providers);
         $chosen = new Configuration(['ai' => ['provider' => 'anthropic', 'api_key' => 'k', 'replay_thinking' => 'off', 'compact_at' => 90000]], '/app', providers: $providers);
 
-        expect($preferred->aiProvider())->toBe($provider);
-        expect($preferred->aiProviderCompacts())->toBeTrue();
-        expect($chosen->aiProvider())->toBe($provider);
+        expect($preferred->aiProvider())->toBe($provider)
+            ->and($preferred->aiProviderCompacts())->toBeTrue()
+            ->and($chosen->aiProvider())->toBe($provider);
     });
 
     it('asks nothing of a provider that does not offer it, which keeps its conversation within budget itself', function (ProviderCatalogueInterface $providers, ProviderInterface $provider) {
@@ -662,9 +662,9 @@ describe(Configuration::class, function () {
 
         $config = new Configuration(['ai' => ['provider' => 'google', 'api_key' => 'k']], '/app', providers: $providers);
 
-        expect($config->aiProvider())->toBe($provider);
-        expect($config->aiProviderCompacts())->toBeFalse();
-        expect((new Configuration())->aiProviderCompacts())->toBeFalse();
+        expect($config->aiProvider())->toBe($provider)
+            ->and($config->aiProviderCompacts())->toBeFalse()
+            ->and((new Configuration())->aiProviderCompacts())->toBeFalse();
     });
 
     it('builds no provider from an ai section it cannot read, saying why', function () {
@@ -681,9 +681,9 @@ describe(Configuration::class, function () {
 
         $problem = Configuration::load('/app', $fs)->aiConfigProblem();
 
-        expect($problem)->toStartWith('AI configuration required. Add an "ai" section to phpspec.yaml, for example:');
-        expect($problem)->toContain("\nai:\n  provider: ");
-        expect($problem)->toContain("\n  api_key: YOUR_API_KEY");
+        expect($problem)->toStartWith('AI configuration required. Add an "ai" section to phpspec.yaml, for example:')
+            ->and($problem)->toContain("\nai:\n  provider: ")
+            ->and($problem)->toContain("\n  api_key: YOUR_API_KEY");
     });
 
     it('shows the ai section in the shape of the config file the project has', function (Filesystem $fs) {
@@ -695,16 +695,16 @@ describe(Configuration::class, function () {
 
         $problem = Configuration::load('/app', $fs)->aiConfigProblem();
 
-        expect($problem)->toContain('Add an "ai" section to phpspec.json, for example:');
-        expect($problem)->toContain('"ai": {"provider": "');
-        expect($problem)->toContain('"api_key": "YOUR_API_KEY"}');
+        expect($problem)->toContain('Add an "ai" section to phpspec.json, for example:')
+            ->and($problem)->toContain('"ai": {"provider": "')
+            ->and($problem)->toContain('"api_key": "YOUR_API_KEY"}');
     });
 
     it('says which file to create when the project has no config file at all', function () {
         $problem = (new Configuration())->aiConfigProblem();
 
-        expect($problem)->toStartWith('AI configuration required. Create phpspec.yml with an "ai" section, for example:');
-        expect($problem)->toContain("\nai:\n  provider: ");
+        expect($problem)->toStartWith('AI configuration required. Create phpspec.yml with an "ai" section, for example:')
+            ->and($problem)->toContain("\nai:\n  provider: ");
     });
 
     it('shows the one installed provider in the ai section it asks for', function (ProviderCatalogueInterface $providers) {
@@ -716,17 +716,17 @@ describe(Configuration::class, function () {
     it('gives a missing ai section as a problem and, apart, the section that would answer it', function () {
         $refusal = (new Configuration([], '/app'))->aiConfigRefusal();
 
-        expect($refusal['problem'] ?? null)->toBe('AI configuration required. Create phpspec.yml with an "ai" section.');
-        expect($refusal['remedy'] ?? null)->toContain("ai:\n  provider: ");
-        expect((new Configuration(['ai' => ['provider' => 'google', 'api_key' => 'k']]))->aiConfigRefusal())->toBeNull();
+        expect($refusal['problem'] ?? null)->toBe('AI configuration required. Create phpspec.yml with an "ai" section.')
+            ->and($refusal['remedy'] ?? null)->toContain("ai:\n  provider: ")
+            ->and((new Configuration(['ai' => ['provider' => 'google', 'api_key' => 'k']]))->aiConfigRefusal())->toBeNull();
     });
 
     it('requires provider, saying so when no papi provider package is installed', function (ProviderCatalogueInterface $providers) {
         allow($providers->installed())->toReturn([]);
         $config = new Configuration(['ai' => ['api_key' => 'test-key-123']], '/app', providers: $providers);
 
-        expect($config->getAiConfig())->toBeNull();
-        expect($config->aiConfigProblem())->toBe('The ai section is missing provider, and no papi provider package is installed.');
+        expect($config->getAiConfig())->toBeNull()
+            ->and($config->aiConfigProblem())->toBe('The ai section is missing provider, and no papi provider package is installed.');
     });
 
     it('names the one installed papi package as the provider to set', function (ProviderCatalogueInterface $providers) {
@@ -752,8 +752,8 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getAiConfig())->toBeNull();
-        expect($config->aiConfigProblem())->toBe('The ai section\'s max_tokens must be a positive number.');
+        expect($config->getAiConfig())->toBeNull()
+            ->and($config->aiConfigProblem())->toBe('The ai section\'s max_tokens must be a positive number.');
     });
 
     it('asks for the ai section when the config has none', function (Filesystem $fs) {
@@ -813,8 +813,8 @@ describe(Configuration::class, function () {
         allow($fs->read(any()))->toReturn("ai:\n  provider: google\n  api_key: test-key-123\n  effort: 12\n");
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getAiConfig())->toBeNull();
-        expect($config->aiConfigProblem())->toBe('The ai section\'s effort must be a non-empty string.');
+        expect($config->getAiConfig())->toBeNull()
+            ->and($config->aiConfigProblem())->toBe('The ai section\'s effort must be a non-empty string.');
     });
 
     it('returns null for ai config when not configured', function (Filesystem $fs) {
@@ -833,8 +833,8 @@ describe(Configuration::class, function () {
 
         $config = Configuration::load('/app', $fs);
 
-        expect($config->getSpecPath())->toBe('tests');
-        expect($config->getSrcPath())->toBe('lib');
+        expect($config->getSpecPath())->toBe('tests')
+            ->and($config->getSrcPath())->toBe('lib');
     });
 
     it('returns default features path when not configured', function (Filesystem $fs) {
@@ -887,10 +887,10 @@ describe(Configuration::class, function () {
     });
 
     it('resolves the config path from argv tokens', function () {
-        expect(Configuration::configPathFromArgv(['phpspec', 'run', '--config=a.yaml']))->toBe('a.yaml');
-        expect(Configuration::configPathFromArgv(['phpspec', 'run', '--config', 'b.json']))->toBe('b.json');
-        expect(Configuration::configPathFromArgv(['phpspec', 'run', '-c', 'c.yml']))->toBe('c.yml');
-        expect(Configuration::configPathFromArgv(['phpspec', 'run']))->toBeNull();
+        expect(Configuration::configPathFromArgv(['phpspec', 'run', '--config=a.yaml']))->toBe('a.yaml')
+            ->and(Configuration::configPathFromArgv(['phpspec', 'run', '--config', 'b.json']))->toBe('b.json')
+            ->and(Configuration::configPathFromArgv(['phpspec', 'run', '-c', 'c.yml']))->toBe('c.yml')
+            ->and(Configuration::configPathFromArgv(['phpspec', 'run']))->toBeNull();
     });
 
     it('has no steps path by default', function (Filesystem $fs) {
@@ -925,9 +925,9 @@ describe(Configuration::class, function () {
         });
 
         it('names the adapter the config states', function () {
-            expect((new Configuration(['coverage_adapter' => 'pcov']))->coverageAdapter())->toBe(CoverageAdapter::Pcov);
-            expect((new Configuration(['coverage_adapter' => 'xdebug']))->coverageAdapter())->toBe(CoverageAdapter::Xdebug);
-            expect((new Configuration(['coverage_adapter' => 'turbocov']))->coverageAdapter())->toBe(CoverageAdapter::Turbocov);
+            expect((new Configuration(['coverage_adapter' => 'pcov']))->coverageAdapter())->toBe(CoverageAdapter::Pcov)
+                ->and((new Configuration(['coverage_adapter' => 'xdebug']))->coverageAdapter())->toBe(CoverageAdapter::Xdebug)
+                ->and((new Configuration(['coverage_adapter' => 'turbocov']))->coverageAdapter())->toBe(CoverageAdapter::Turbocov);
         });
     });
 

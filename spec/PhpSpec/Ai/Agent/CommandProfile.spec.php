@@ -23,15 +23,15 @@ describe(CommandProfile::class, function () {
     it('parses the manifest frontmatter and keeps the prose body', function () use ($manifest) {
         $profile = CommandProfile::compose('generate', new Prompt('commands/generate', $manifest, Prompt::SHIPPED));
 
-        expect($profile->name)->toBe('generate');
-        expect($profile->tools)->toBe(['write_feature', 'write_steps']);
-        expect($profile->answer)->toBe('tool_call');
-        expect($profile->grounding)->toBe(['recency', 'tree']);
-        expect($profile->temperature)->toBe(0.2);
-        expect($profile->maxTokens)->toBe(4096);
-        expect($profile->body)->toContain('ONE artifact');
-        expect($profile->body)->not()->toContain('tools:');
-        expect($profile->origin)->toBe(Prompt::SHIPPED);
+        expect($profile->name)->toBe('generate')
+            ->and($profile->tools)->toBe(['write_feature', 'write_steps'])
+            ->and($profile->answer)->toBe('tool_call')
+            ->and($profile->grounding)->toBe(['recency', 'tree'])
+            ->and($profile->temperature)->toBe(0.2)
+            ->and($profile->maxTokens)->toBe(4096)
+            ->and($profile->body)->toContain('ONE artifact')
+            ->and($profile->body)->not()->toContain('tools:')
+            ->and($profile->origin)->toBe(Prompt::SHIPPED);
     });
 
     it('reads max_turns from the frontmatter', function () {
@@ -43,10 +43,10 @@ describe(CommandProfile::class, function () {
     it('treats a file without frontmatter as pure prose with defaults', function () {
         $profile = CommandProfile::compose('generate', new Prompt('commands/generate', "Just the prose.\n", Prompt::SHIPPED));
 
-        expect($profile->body)->toBe('Just the prose.');
-        expect($profile->tools)->toBe([]);
-        expect($profile->answer)->toBe('prose');
-        expect($profile->temperature)->toBeNull();
+        expect($profile->body)->toBe('Just the prose.')
+            ->and($profile->tools)->toBe([])
+            ->and($profile->answer)->toBe('prose')
+            ->and($profile->temperature)->toBeNull();
     });
 
     it('lets a prose-only project override keep the whole shipped manifest', function () use ($manifest) {
@@ -56,13 +56,13 @@ describe(CommandProfile::class, function () {
             new Prompt('commands/generate', $manifest, Prompt::SHIPPED),
         );
 
-        expect($profile->body)->toBe('OUR house rules.');
-        expect($profile->tools)->toBe(['write_feature', 'write_steps']);
-        expect($profile->answer)->toBe('tool_call');
-        expect($profile->grounding)->toBe(['recency', 'tree']);
-        expect($profile->temperature)->toBe(0.2);
-        expect($profile->maxTokens)->toBe(4096);
-        expect($profile->origin)->toBe(Prompt::PROJECT);
+        expect($profile->body)->toBe('OUR house rules.')
+            ->and($profile->tools)->toBe(['write_feature', 'write_steps'])
+            ->and($profile->answer)->toBe('tool_call')
+            ->and($profile->grounding)->toBe(['recency', 'tree'])
+            ->and($profile->temperature)->toBe(0.2)
+            ->and($profile->maxTokens)->toBe(4096)
+            ->and($profile->origin)->toBe(Prompt::PROJECT);
     });
 
     it('folds override frontmatter per key: a temperature-only override keeps the shipped tools', function () use ($manifest) {
@@ -72,10 +72,10 @@ describe(CommandProfile::class, function () {
             new Prompt('commands/generate', $manifest, Prompt::SHIPPED),
         );
 
-        expect($profile->temperature)->toBe(0.9);
-        expect($profile->tools)->toBe(['write_feature', 'write_steps']);
-        expect($profile->answer)->toBe('tool_call');
-        expect($profile->body)->toBe('OUR prose.');
+        expect($profile->temperature)->toBe(0.9)
+            ->and($profile->tools)->toBe(['write_feature', 'write_steps'])
+            ->and($profile->answer)->toBe('tool_call')
+            ->and($profile->body)->toBe('OUR prose.');
     });
 
     it('refuses to compose a command with no prompt layers', function () {
@@ -91,8 +91,8 @@ describe(CommandProfile::class, function () {
     it('names the model the configuration names, and none otherwise, so the provider package picks its own', function () {
         $profile = new CommandProfile('generate', 'Body.');
 
-        expect($profile->providerOptions(['provider' => 'anthropic']))->not()->toHaveKey('model');
-        expect($profile->providerOptions(['provider' => 'anthropic', 'model' => 'claude-opus-5-5'])['model'])->toBe('claude-opus-5-5');
+        expect($profile->providerOptions(['provider' => 'anthropic']))->not()->toHaveKey('model')
+            ->and($profile->providerOptions(['provider' => 'anthropic', 'model' => 'claude-opus-5-5'])['model'])->toBe('claude-opus-5-5');
     });
 
 });

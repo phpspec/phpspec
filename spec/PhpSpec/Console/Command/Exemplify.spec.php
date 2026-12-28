@@ -89,8 +89,8 @@ describe(Exemplify::class, function () {
         $this->exemplify->run(new ArrayInput(['class' => 'Acme\Calculator', 'method' => 'add']), $output);
 
         $text = $output->fetch();
-        expect($text)->toContain('Example for Acme\Calculator::add already exists.');
-        expect($text)->not()->toContain('added');
+        expect($text)->toContain('Example for Acme\Calculator::add already exists.')
+            ->and($text)->not()->toContain('added');
     });
 
     it('reports added false in the receipt when the example already exists', function (Filesystem $fs) {

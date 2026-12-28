@@ -28,13 +28,13 @@ describe(CodeUnits::class, function () {
             echo helper();
             PHP);
 
-        expect($units->soleOwner(5))->toBe($units->soleOwner(3));
-        expect($units->soleOwner(5))->not()->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(17))->not()->toBe($units->soleOwner(5));
-        expect($units->soleOwner(13))->not()->toBe($units->soleOwner(17));
-        expect($units->soleOwner(13))->not()->toBeNull();
-        expect($units->soleOwner(21))->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(8))->toBe(CodeUnits::FILE);
+        expect($units->soleOwner(5))->toBe($units->soleOwner(3))
+            ->and($units->soleOwner(5))->not()->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(17))->not()->toBe($units->soleOwner(5))
+            ->and($units->soleOwner(13))->not()->toBe($units->soleOwner(17))
+            ->and($units->soleOwner(13))->not()->toBeNull()
+            ->and($units->soleOwner(21))->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(8))->toBe(CodeUnits::FILE);
     });
 
     it('takes a line holding code of more than one unit, or none, for no one\'s', function () {
@@ -55,10 +55,10 @@ describe(CodeUnits::class, function () {
             }
             PHP);
 
-        expect($units->soleOwner(7))->toBeNull();
-        expect($units->soleOwner(9))->toBeNull();
-        expect($units->soleOwner(10))->toBeNull();
-        expect($units->soleOwner(11))->toBeNull();
+        expect($units->soleOwner(7))->toBeNull()
+            ->and($units->soleOwner(9))->toBeNull()
+            ->and($units->soleOwner(10))->toBeNull()
+            ->and($units->soleOwner(11))->toBeNull();
     });
 
     it('gives each property hook a unit of its own, a promoted property\'s too', function () {
@@ -92,8 +92,8 @@ describe(CodeUnits::class, function () {
 
         $owners = [$units->soleOwner(7), $units->soleOwner(10), $units->soleOwner(15), $units->soleOwner(20), $units->soleOwner(23)];
 
-        expect(array_unique(array_map('strval', $owners)))->toHaveCount(5);
-        expect(in_array(CodeUnits::FILE, $owners, true) || in_array(null, $owners, true))->toBeFalse();
+        expect(array_unique(array_map('strval', $owners)))->toHaveCount(5)
+            ->and(in_array(CodeUnits::FILE, $owners, true) || in_array(null, $owners, true))->toBeFalse();
     });
 
     it('shares the line a hook starts on with the method that ends there', function () {
@@ -108,10 +108,10 @@ describe(CodeUnits::class, function () {
             }
             PHP);
 
-        expect($units->soleOwner(5))->toBeNull();
-        expect($units->soleOwner(6))->not()->toBeNull();
-        expect($units->soleOwner(6))->not()->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(7))->toBeNull();
+        expect($units->soleOwner(5))->toBeNull()
+            ->and($units->soleOwner(6))->not()->toBeNull()
+            ->and($units->soleOwner(6))->not()->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(7))->toBeNull();
     });
 
     it('gives a property without hooks, and what its default holds, no hook unit', function () {
@@ -138,14 +138,14 @@ describe(CodeUnits::class, function () {
             }
             PHP);
 
-        expect($units->soleOwner(5))->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(7))->not()->toBeNull();
-        expect($units->soleOwner(7))->not()->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(13))->toBe($units->soleOwner(12));
-        expect($units->soleOwner(12))->not()->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(17))->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(18))->not()->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(18))->not()->toBeNull();
+        expect($units->soleOwner(5))->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(7))->not()->toBeNull()
+            ->and($units->soleOwner(7))->not()->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(13))->toBe($units->soleOwner(12))
+            ->and($units->soleOwner(12))->not()->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(17))->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(18))->not()->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(18))->not()->toBeNull();
     });
 
     it('reads a source cut short, as one changed mid-run, without failing', function () {
@@ -171,8 +171,8 @@ describe(CodeUnits::class, function () {
             }
             PHP);
 
-        expect($units->soleOwner(5))->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(10))->toBe(CodeUnits::FILE);
+        expect($units->soleOwner(5))->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(10))->toBe(CodeUnits::FILE);
     });
 
     it('reads a function imported by use as no unit', function () {
@@ -184,7 +184,7 @@ describe(CodeUnits::class, function () {
             echo strlen('a');
             PHP);
 
-        expect($units->soleOwner(3))->toBe(CodeUnits::FILE);
-        expect($units->soleOwner(5))->toBe(CodeUnits::FILE);
+        expect($units->soleOwner(3))->toBe(CodeUnits::FILE)
+            ->and($units->soleOwner(5))->toBe(CodeUnits::FILE);
     });
 });

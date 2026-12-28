@@ -14,8 +14,8 @@ describe(ExampleResult::class, function() {
     it("is not a failure with passing matches", function() {
         $match = MatchResult::passed();
         $result = new ExampleResult("test", [$match]);
-        expect($result->isFailure())->toBe(false);
-        expect($result->isError())->toBe(false);
+        expect($result->isFailure())->toBe(false)
+            ->and($result->isError())->toBe(false);
     });
 
     it("is a failure when a match fails", function() {
@@ -62,8 +62,8 @@ describe(ExampleResult::class, function() {
         $first = MatchResult::failed("a", "b", "first", __FILE__, $line = __LINE__);
         $second = MatchResult::failed("c", "d", "second", __FILE__, __LINE__);
 
-        expect((string) (new ExampleResult("fails", [MatchResult::passed(), $first, $second]))->failedAt())->toBe(__FILE__ . ':' . $line);
-        expect((new ExampleResult("fails", [MatchResult::failed("a", "b", "lost", '', 0)]))->failedAt())->toBeNull();
+        expect((string) (new ExampleResult("fails", [MatchResult::passed(), $first, $second]))->failedAt())->toBe(__FILE__ . ':' . $line)
+            ->and((new ExampleResult("fails", [MatchResult::failed("a", "b", "lost", '', 0)]))->failedAt())->toBeNull();
     });
 
     it("broke where its error says to look, from the file it is declared in", function() {
@@ -77,8 +77,8 @@ describe(ExampleResult::class, function() {
     it("failed nowhere when it passed or was left out", function() {
         $failing = MatchResult::failed("a", "b", "fail", __FILE__, __LINE__);
 
-        expect((new ExampleResult("passes", [MatchResult::passed()]))->failedAt())->toBeNull();
-        expect((new ExampleResult("waits", [$failing], isPending: true))->failedAt())->toBeNull();
+        expect((new ExampleResult("passes", [MatchResult::passed()]))->failedAt())->toBeNull()
+            ->and((new ExampleResult("waits", [$failing], isPending: true))->failedAt())->toBeNull();
     });
 
     it("tells its outcome under the name it is given: what went wrong, why it was left out, where, and how long it took", function() {
@@ -90,10 +90,10 @@ describe(ExampleResult::class, function() {
         $risky->markRisky();
         $outcome = $failing->outcome(['Calc', 'subtracts'], $root);
 
-        expect([$outcome->kind, $outcome->titles, $outcome->state, $outcome->message, $outcome->reason, $outcome->duration])->toBe([Kind::Example, ['Calc', 'subtracts'], State::Failed, "Expected 1 to be 2", null, 0.5]);
-        expect([(string) $outcome->failedAt, (string) $outcome->writtenAt])->toBe(['spec/Calc.spec.php:8', 'spec/Calc.spec.php:7']);
-        expect([(new ExampleResult("waits", [], isPending: true, reason: "not yet"))->outcome(['waits'], $root)->reason, $risky->outcome(['checks nothing'], $root)->reason])->toBe(["not yet", "no expectation"]);
-        expect((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->message)->toBeNull();
+        expect([$outcome->kind, $outcome->titles, $outcome->state, $outcome->message, $outcome->reason, $outcome->duration])->toBe([Kind::Example, ['Calc', 'subtracts'], State::Failed, "Expected 1 to be 2", null, 0.5])
+            ->and([(string) $outcome->failedAt, (string) $outcome->writtenAt])->toBe(['spec/Calc.spec.php:8', 'spec/Calc.spec.php:7'])
+            ->and([(new ExampleResult("waits", [], isPending: true, reason: "not yet"))->outcome(['waits'], $root)->reason, $risky->outcome(['checks nothing'], $root)->reason])->toBe(["not yet", "no expectation"])
+            ->and((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->message)->toBeNull();
     });
 
     it("tells in its outcome each warning, deprecation and notice it raised, by kind, its place named from the project root", function() {
@@ -113,8 +113,8 @@ describe(ExampleResult::class, function() {
             [NoteKind::Warning, 'careful', null, null],
             [NoteKind::Deprecation, 'going away', 'src/Noisy.php:7', null],
             [NoteKind::Notice, 'fyi', 'src/Noisy.php:9', null],
-        ]);
-        expect((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->notes)->toBe([]);
+        ])
+            ->and((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->notes)->toBe([]);
     });
 
     it("names in its outcome the class of what it threw, when it errored", function() {
@@ -122,8 +122,8 @@ describe(ExampleResult::class, function() {
         $broken = new ExampleResult("breaks", [], true);
         $broken->setError(new ExampleError("boom", new \LogicException("boom")));
 
-        expect($broken->outcome(['breaks'], $root)->errorType)->toBe('LogicException');
-        expect((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->errorType)->toBeNull();
+        expect($broken->outcome(['breaks'], $root)->errorType)->toBe('LogicException')
+            ->and((new ExampleResult("passes", [MatchResult::passed()]))->outcome(['passes'], $root)->errorType)->toBeNull();
     });
 
     it("is an error when flagged", function() {
@@ -161,13 +161,13 @@ describe(ExampleResult::class, function() {
 
     it("knows where its example is declared once told", function() {
         $result = new ExampleResult("test", []);
-        expect($result->getFile())->toBeNull();
-        expect($result->getLine())->toBeNull();
+        expect($result->getFile())->toBeNull()
+            ->and($result->getLine())->toBeNull();
 
         $result->declaredAt("/project/spec/App/Basket.spec.php", 7);
 
-        expect($result->getFile())->toBe("/project/spec/App/Basket.spec.php");
-        expect($result->getLine())->toBe(7);
+        expect($result->getFile())->toBe("/project/spec/App/Basket.spec.php")
+            ->and($result->getLine())->toBe(7);
     });
 
     it("tracks duration", function() {
@@ -179,19 +179,19 @@ describe(ExampleResult::class, function() {
 
     it("tracks warnings", function() {
         $result = new ExampleResult("test", []);
-        expect($result->hasWarnings())->toBe(false);
-        expect($result->getWarnings())->toBe([]);
+        expect($result->hasWarnings())->toBe(false)
+            ->and($result->getWarnings())->toBe([]);
 
         $warnings = [['severity' => E_WARNING, 'message' => 'oops', 'file' => __FILE__, 'line' => __LINE__]];
         $result->setWarnings($warnings);
-        expect($result->hasWarnings())->toBe(true);
-        expect($result->getWarnings())->toHaveCount(1);
+        expect($result->hasWarnings())->toBe(true)
+            ->and($result->getWarnings())->toHaveCount(1);
     });
 
     it("is skipped when flagged", function() {
         $result = new ExampleResult("test", [], false, false, true);
-        expect($result->isSkipped())->toBe(true);
-        expect($result->isPending())->toBe(false);
+        expect($result->isSkipped())->toBe(true)
+            ->and($result->isPending())->toBe(false);
     });
 
     it("is not skipped by default", function() {
@@ -203,8 +203,8 @@ describe(ExampleResult::class, function() {
         $pending = new ExampleResult("test", [], isPending: true, reason: "Needs the rates API");
         $skipped = new ExampleResult("test", [], isSkipped: true, reason: "No network here");
 
-        expect($pending->getReason())->toBe("Needs the rates API");
-        expect($skipped->getReason())->toBe("No network here");
+        expect($pending->getReason())->toBe("Needs the rates API")
+            ->and($skipped->getReason())->toBe("No network here");
     });
 
     it("knows when it was left out by a focus elsewhere, and is not by default", function() {
@@ -229,24 +229,24 @@ describe(ExampleResult::class, function() {
 
     it("tracks deprecations", function() {
         $result = new ExampleResult("test", []);
-        expect($result->hasDeprecations())->toBe(false);
-        expect($result->getDeprecations())->toBe([]);
+        expect($result->hasDeprecations())->toBe(false)
+            ->and($result->getDeprecations())->toBe([]);
 
         $deprecations = [['severity' => E_DEPRECATED, 'message' => 'old', 'file' => __FILE__, 'line' => __LINE__]];
         $result->setDeprecations($deprecations);
-        expect($result->hasDeprecations())->toBe(true);
-        expect($result->getDeprecations())->toHaveCount(1);
+        expect($result->hasDeprecations())->toBe(true)
+            ->and($result->getDeprecations())->toHaveCount(1);
     });
 
     it("tracks notices", function() {
         $result = new ExampleResult("test", []);
-        expect($result->hasNotices())->toBe(false);
-        expect($result->getNotices())->toBe([]);
+        expect($result->hasNotices())->toBe(false)
+            ->and($result->getNotices())->toBe([]);
 
         $notices = [['severity' => E_NOTICE, 'message' => 'info', 'file' => __FILE__, 'line' => __LINE__]];
         $result->setNotices($notices);
-        expect($result->hasNotices())->toBe(true);
-        expect($result->getNotices())->toHaveCount(1);
+        expect($result->hasNotices())->toBe(true)
+            ->and($result->getNotices())->toHaveCount(1);
     });
 
     it("files the notes raised while it ran under their kinds, each once however often it was raised", function() {
@@ -260,9 +260,9 @@ describe(ExampleResult::class, function() {
             ['severity' => E_USER_NOTICE, 'message' => 'info', 'file' => 'a.php', 'line' => 5],
         ]);
 
-        expect(array_column($result->getWarnings(), 'message'))->toBe(['oops']);
-        expect($result->getDeprecations())->toBe([$deprecated]);
-        expect(array_column($result->getNotices(), 'message'))->toBe(['info']);
+        expect(array_column($result->getWarnings(), 'message'))->toBe(['oops'])
+            ->and($result->getDeprecations())->toBe([$deprecated])
+            ->and(array_column($result->getNotices(), 'message'))->toBe(['info']);
     });
 
     it("adds what it is told was raised later to what it has, each once", function() {
@@ -274,8 +274,8 @@ describe(ExampleResult::class, function() {
         $result->raised([$first]);
         $result->raised([$later, $first, $notice]);
 
-        expect($result->getWarnings())->toBe([$first, $later]);
-        expect($result->getNotices())->toBe([$notice]);
+        expect($result->getWarnings())->toBe([$first, $later])
+            ->and($result->getNotices())->toBe([$notice]);
     });
 
     it("keeps only the notes it is told to, of every kind", function() {
@@ -289,8 +289,8 @@ describe(ExampleResult::class, function() {
 
         $result->keepNotes(static fn(array $note): bool => $note['message'] === 'keep');
 
-        expect(array_column($result->getWarnings(), 'message'))->toBe(['keep']);
-        expect([...$result->getNotices(), ...$result->getDeprecations()])->toBe([]);
+        expect(array_column($result->getWarnings(), 'message'))->toBe(['keep'])
+            ->and([...$result->getNotices(), ...$result->getDeprecations()])->toBe([]);
     });
 
     it("is not a context", function() {

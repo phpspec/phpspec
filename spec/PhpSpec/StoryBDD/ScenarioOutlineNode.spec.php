@@ -10,8 +10,8 @@ describe(ScenarioOutlineNode::class, function () {
         $steps = [new StepNode('Given', 'a step')];
         $outline = new ScenarioOutlineNode('Outline', $steps);
         $expanded = $outline->expand();
-        expect($expanded)->toHaveCount(1);
-        expect($expanded[0])->toBeAnInstanceOf(ScenarioNode::class);
+        expect($expanded)->toHaveCount(1)
+            ->and($expanded[0])->toBeAnInstanceOf(ScenarioNode::class);
     });
 
 });

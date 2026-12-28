@@ -31,8 +31,8 @@ describe(Context::class, function() {
         $ctx = new Context("test context", function() {});
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($result)->toBeAnInstanceOf(ContextResult::class);
-        expect($result->getTitle())->toBe("test context");
+        expect($result)->toBeAnInstanceOf(ContextResult::class)
+            ->and($result->getTitle())->toBe("test context");
     });
 
     it("leaves the example it runs inside its doubles' names and the calls it holds", function () {
@@ -49,8 +49,8 @@ describe(Context::class, function() {
 
         $ctx->run();
 
-        expect(DoubleLabels::of($outer))->toBe($named);
-        expect(HeldCalls::take()?->getMessage())->toBe('send("hi") was called');
+        expect(DoubleLabels::of($outer))->toBe($named)
+            ->and(HeldCalls::take()?->getMessage())->toBe('send("hi") was called');
     });
 
     it("collects nested examples", function() {
@@ -62,8 +62,8 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($ran)->toBe(true);
-        expect($result->getResults())->toHaveCount(1);
+        expect($ran)->toBe(true)
+            ->and($result->getResults())->toHaveCount(1);
     });
 
     it("catches errors in closure", function() {
@@ -94,12 +94,12 @@ describe(Context::class, function() {
             \PhpSpec\EventDispatcher\DispatcherRegistry::set($original);
         }
 
-        expect($results)->toHaveCount(3);
-        expect($results[0]->isError())->toBeTrue();
-        expect($results[0]->getMessage())->toBe('not yet');
-        expect($results[0]->getTitle())->toBe('one');
-        expect($results[1]->isError())->toBeTrue();
-        expect($results[2]->isError())->toBeFalse();
+        expect($results)->toHaveCount(3)
+            ->and($results[0]->isError())->toBeTrue()
+            ->and($results[0]->getMessage())->toBe('not yet')
+            ->and($results[0]->getTitle())->toBe('one')
+            ->and($results[1]->isError())->toBeTrue()
+            ->and($results[2]->isError())->toBeFalse();
     });
 
     it("fails the example whose beforeEach threw, and goes on to the next", function() {
@@ -112,9 +112,9 @@ describe(Context::class, function() {
 
         $results = $ctx->run()->getResults();
 
-        expect($results)->toHaveCount(2);
-        expect($results[1]->isError())->toBeTrue();
-        expect($results[1]->getMessage())->toBe('no setup');
+        expect($results)->toHaveCount(2)
+            ->and($results[1]->isError())->toBeTrue()
+            ->and($results[1]->getMessage())->toBe('no setup');
     });
 
     it("reports what its body and beforeAll raise on its first example, and what its afterAll raises on its last", function() {
@@ -129,10 +129,10 @@ describe(Context::class, function() {
 
         [$one, $two] = $ctx->run()->getResults();
 
-        expect(array_column($one->getWarnings(), 'message'))->toBe(['described']);
-        expect(array_column($one->getNotices(), 'message'))->toBe(['set up']);
-        expect(array_column($two->getDeprecations(), 'message'))->toBe(['torn down']);
-        expect([...$two->getWarnings(), ...$two->getNotices(), ...$one->getDeprecations()])->toBe([]);
+        expect(array_column($one->getWarnings(), 'message'))->toBe(['described'])
+            ->and(array_column($one->getNotices(), 'message'))->toBe(['set up'])
+            ->and(array_column($two->getDeprecations(), 'message'))->toBe(['torn down'])
+            ->and([...$two->getWarnings(), ...$two->getNotices(), ...$one->getDeprecations()])->toBe([]);
     });
 
     it("reports what an example's beforeEach and afterEach raise on that example", function() {
@@ -145,8 +145,8 @@ describe(Context::class, function() {
         $ctx->setWorld(new Subject());
 
         foreach ($ctx->run()->getResults() as $example) {
-            expect(array_column($example->getWarnings(), 'message'))->toBe(['set up']);
-            expect(array_column($example->getNotices(), 'message'))->toBe(['torn down']);
+            expect(array_column($example->getWarnings(), 'message'))->toBe(['set up'])
+                ->and(array_column($example->getNotices(), 'message'))->toBe(['torn down']);
         }
     });
 
@@ -160,8 +160,8 @@ describe(Context::class, function() {
 
         $results = $ctx->run()->getResults();
 
-        expect(end($results)->isError())->toBeTrue();
-        expect(array_column($results[0]->getWarnings(), 'message'))->toBe(['described']);
+        expect(end($results)->isError())->toBeTrue()
+            ->and(array_column($results[0]->getWarnings(), 'message'))->toBe(['described']);
     });
 
     it("keeps what an example's hooks hand over about it, its teardown's read once that is done", function() {
@@ -199,8 +199,8 @@ describe(Context::class, function() {
         });
         $teardown->setWorld(new Subject());
 
-        expect($ctx->run()->getResults()[0]->getAttachments())->toBe(['set up' => 'half done']);
-        expect($teardown->run()->getResults()[0]->getAttachments())->toBe(['ran' => 'green', 'torn down' => 'half undone']);
+        expect($ctx->run()->getResults()[0]->getAttachments())->toBe(['set up' => 'half done'])
+            ->and($teardown->run()->getResults()[0]->getAttachments())->toBe(['ran' => 'green', 'torn down' => 'half undone']);
     });
 
     it("hands what its body and a beforeAll handed over to each example under it that fails, nested ones too, theirs winning", function() {
@@ -223,9 +223,9 @@ describe(Context::class, function() {
         $ctx->setWorld(new Subject());
         [$answers, $passes, $busy] = $ctx->run()->getResults();
 
-        expect($answers->getAttachments())->toBe(['fixture' => 'from the body', 'log' => 'booted', 'port' => '7070']);
-        expect($passes->getAttachments())->toBe([]);
-        expect($busy->getResults()[0]->getAttachments())->toBe(['fixture' => 'from the body', 'log' => 'booted', 'port' => '9090']);
+        expect($answers->getAttachments())->toBe(['fixture' => 'from the body', 'log' => 'booted', 'port' => '7070'])
+            ->and($passes->getAttachments())->toBe([])
+            ->and($busy->getResults()[0]->getAttachments())->toBe(['fixture' => 'from the body', 'log' => 'booted', 'port' => '9090']);
     });
 
     it("puts what a beforeAll that left the examples out handed over on the first one it leaves out, once", function() {
@@ -242,8 +242,8 @@ describe(Context::class, function() {
         $ctx->setWorld(new Subject());
         [$online, $posts] = $ctx->run()->getResults();
 
-        expect($online->getResults()[0]->getAttachments())->toBe(['network' => 'no route to host']);
-        expect($posts->getAttachments())->toBe([]);
+        expect($online->getResults()[0]->getAttachments())->toBe(['network' => 'no route to host'])
+            ->and($posts->getAttachments())->toBe([]);
     });
 
     it("puts what the setup and a broken afterAll handed over on the context's error, the afterAll's winning", function() {
@@ -286,10 +286,10 @@ describe(Context::class, function() {
 
         $results = $ctx->run()->getResults();
 
-        expect($results)->toHaveCount(2);
-        expect($results[0]->isError())->toBeTrue();
-        expect($results[0]->getMessage())->toBe('no teardown');
-        expect($results[0]->getTitle())->toBe('one');
+        expect($results)->toHaveCount(2)
+            ->and($results[0]->isError())->toBeTrue()
+            ->and($results[0]->getMessage())->toBe('no teardown')
+            ->and($results[0]->getTitle())->toBe('one');
     });
 
     it("keeps what the hooks printed with the example's output, around what the body printed", function() {
@@ -316,8 +316,8 @@ describe(Context::class, function() {
 
         $ctx->run();
 
-        expect($seen)->toBeAnInstanceOf(ContextSpecMailer::class);
-        expect(isset($world->mailer))->toBeFalse();
+        expect($seen)->toBeAnInstanceOf(ContextSpecMailer::class)
+            ->and(isset($world->mailer))->toBeFalse();
     });
 
     it("hands each example a mock of its own, never the previous example's", function() {
@@ -332,8 +332,8 @@ describe(Context::class, function() {
 
         $ctx->run();
 
-        expect($seen)->toHaveCount(2);
-        expect($seen[0])->not()->toBe($seen[1]);
+        expect($seen)->toHaveCount(2)
+            ->and($seen[0])->not()->toBe($seen[1]);
     });
 
     it("runs beforeEach hooks before each example", function() {
@@ -379,9 +379,9 @@ describe(Context::class, function() {
         $ctx->setPending(true);
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($ran)->toBe(false);
-        expect($result->getResults())->toHaveCount(1);
-        expect($result->getResults()[0]->isPending())->toBe(true);
+        expect($ran)->toBe(false)
+            ->and($result->getResults())->toHaveCount(1)
+            ->and($result->getResults()[0]->isPending())->toBe(true);
     });
 
     it("skips hooks for pending examples", function() {
@@ -412,9 +412,9 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($ran)->toBe(false);
-        expect($result->getResults())->toHaveCount(1);
-        expect($result->getResults()[0]->isPending())->toBe(true);
+        expect($ran)->toBe(false)
+            ->and($result->getResults())->toHaveCount(1)
+            ->and($result->getResults()[0]->isPending())->toBe(true);
     });
 
     it("collects xdescribe as pending context", function() {
@@ -443,14 +443,14 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($log)->toBe(['focused']);
-        expect($result->getResults())->toHaveCount(2);
-        expect($result->getResults()[0]->isPending())->toBe(true);
-        // Left out by the focus, and said so: the run can then warn, and a
-        // reader does not take the sibling for work deferred on purpose.
-        expect($result->getResults()[0]->isLeftOutByFocus())->toBe(true);
-        expect($result->getResults()[0]->getReason())->toBe('left out by focus');
-        expect($result->getResults()[1]->isLeftOutByFocus())->toBe(false);
+        expect($log)->toBe(['focused'])
+            ->and($result->getResults())->toHaveCount(2)
+            ->and($result->getResults()[0]->isPending())->toBe(true)
+            // Left out by the focus, and said so: the run can then warn, and a
+            // reader does not take the sibling for work deferred on purpose.
+            ->and($result->getResults()[0]->isLeftOutByFocus())->toBe(true)
+                ->and($result->getResults()[0]->getReason())->toBe('left out by focus')
+                ->and($result->getResults()[1]->isLeftOutByFocus())->toBe(false);
     });
 
     it("runs beforeAll once before all examples", function() {
@@ -500,8 +500,8 @@ describe(Context::class, function() {
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
 
-        expect(array_map(fn($child) => [$child->getTitle(), $child->isError()], $result->getResults()))->toBe([['answers', false], ['pages', false], ['Server', true]]);
-        expect($result->isError())->toBe(true);
+        expect(array_map(fn($child) => [$child->getTitle(), $child->isError()], $result->getResults()))->toBe([['answers', false], ['pages', false], ['Server', true]])
+            ->and($result->isError())->toBe(true);
     });
 
     it("runs all children inside fdescribe", function() {
@@ -521,8 +521,8 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($log)->toContain('child1');
-        expect($log)->toContain('child2');
+        expect($log)->toContain('child1')
+            ->and($log)->toContain('child2');
     });
 
     it("inherits parent hooks in nested contexts", function() {
@@ -542,9 +542,9 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $ctx->run();
-        expect($log)->toContain('parent-before');
-        expect($log)->toContain('nested');
-        expect($log)->toContain('parent-after');
+        expect($log)->toContain('parent-before')
+            ->and($log)->toContain('nested')
+            ->and($log)->toContain('parent-after');
     });
 
     it("uses this() to modify world properties", function() {
@@ -558,8 +558,8 @@ describe(Context::class, function() {
         $ctx = $ctx->withWorld($world);
         $ctx->setWorld($world);
         $result = $ctx->run();
-        expect($result->isError())->toBe(false);
-        expect($result->getResults()[0]->isFailure())->toBe(false);
+        expect($result->isError())->toBe(false)
+            ->and($result->getResults()[0]->isFailure())->toBe(false);
     });
 
     it("uses its function as alias for it", function() {
@@ -627,8 +627,8 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($result->getResults())->toHaveCount(1);
-        expect($result->getResults()[0]->isPending())->toBe(true);
+        expect($result->getResults())->toHaveCount(1)
+            ->and($result->getResults()[0]->isPending())->toBe(true);
     });
 
     it("skip function throws SkippedException", function() {
@@ -639,8 +639,8 @@ describe(Context::class, function() {
         });
         $ctx->setWorld(new Subject());
         $result = $ctx->run();
-        expect($result->getResults())->toHaveCount(1);
-        expect($result->getResults()[0]->isSkipped())->toBe(true);
+        expect($result->getResults())->toHaveCount(1)
+            ->and($result->getResults()[0]->isSkipped())->toBe(true);
     });
 
     it("nested contexts inherit this() bindings", function() {
@@ -682,8 +682,8 @@ describe(Context::class, function() {
 
         $ctx->run();
 
-        expect($seen)->toBe([1, 1, 2]);
-        expect($built)->toBe(2);
+        expect($seen)->toBe([1, 1, 2])
+            ->and($built)->toBe(2);
     });
 
     it("judges each expectation on the object as it stands on that line, and reports them in the order written", function() {
@@ -692,8 +692,8 @@ describe(Context::class, function() {
                 $items = new ArrayObject();
                 expect($items)->toHaveCount(0);
                 $items->append('one');
-                expect($items)->toHaveCount(1);
-                expect($items)->toHaveCount(5);
+                expect($items)->toHaveCount(1)
+                    ->and($items)->toHaveCount(5);
             });
         });
         $world = new Subject();
@@ -740,8 +740,8 @@ describe(Context::class, function() {
 
         $results = $ctx->run()->getResults();
 
-        expect($results[0]->isError())->toBeFalse();
-        expect($results[0]->isFailure())->toBeFalse();
+        expect($results[0]->isError())->toBeFalse()
+            ->and($results[0]->isFailure())->toBeFalse();
     });
 
     it("re-evaluates this() bindings for each example", function() {
@@ -856,10 +856,10 @@ describe(Context::class, function() {
             $collecting === null ? CoverageRegistry::reset() : CoverageRegistry::activate($collecting);
         }
 
-        expect($log)->toBe(['coverage start', 'beforeEach', 'example', 'afterEach', 'coverage stop']);
-        expect($collector->linesOf('/project/src/App/Calculator.php')[12])->toBe([
-            'spec/App/Calculator.spec.php::Calculator > adds two numbers',
-        ]);
+        expect($log)->toBe(['coverage start', 'beforeEach', 'example', 'afterEach', 'coverage stop'])
+            ->and($collector->linesOf('/project/src/App/Calculator.php')[12])->toBe([
+                'spec/App/Calculator.spec.php::Calculator > adds two numbers',
+            ]);
     });
 
     it("runs only the examples matching the active title filter", function () {
@@ -881,8 +881,8 @@ describe(Context::class, function() {
             FilterRegistry::reset();
         }
 
-        expect($ran)->toBe(['wanted']);
-        expect($result->getResults())->toHaveCount(1);
+        expect($ran)->toBe(['wanted'])
+            ->and($result->getResults())->toHaveCount(1);
     });
 
     it("runs only the example at the targeted line", function () {
@@ -905,8 +905,8 @@ describe(Context::class, function() {
             LineTargetRegistry::reset();
         }
 
-        expect($ran)->toBe(['second']);
-        expect($result->getResults())->toHaveCount(1);
+        expect($ran)->toBe(['second'])
+            ->and($result->getResults())->toHaveCount(1);
     });
 
     it("runs the example at each of several targeted lines", function () {
@@ -950,8 +950,8 @@ describe(Context::class, function() {
             \PhpSpec\EventDispatcher\DispatcherRegistry::set($saved);
         }
 
-        expect($ran)->toBe(['first']);
-        expect($result->getResults())->toHaveCount(1);
+        expect($ran)->toBe(['first'])
+            ->and($result->getResults())->toHaveCount(1);
     });
 
     it("runs the whole context when the targeted line is inside it but on no example", function () {

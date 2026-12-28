@@ -13,10 +13,10 @@ describe(Response::class, function () {
 
         $message = (new Response('Running them.', [$call], 12, $this->replay))->toMessage();
 
-        expect($message->role)->toBe(Role::Assistant);
-        expect($message->content)->toBe('Running them.');
-        expect($message->toolCalls)->toBe([$call]);
-        expect($message->replay)->toBe($this->replay);
+        expect($message->role)->toBe(Role::Assistant)
+            ->and($message->content)->toBe('Running them.')
+            ->and($message->toolCalls)->toBe([$call])
+            ->and($message->replay)->toBe($this->replay);
     });
 
     it('continues with no tool calls when it made none', function () {
@@ -30,7 +30,7 @@ describe(Response::class, function () {
             'text' => 'Reading.',
             'tool_calls' => [['id' => 't1', 'name' => 'read_file', 'arguments' => ['path' => 'src/App/Calculator.php']]],
             'replay' => $this->replay,
-        ]);
-        expect((new Response('Done.'))->recorded())->toBe(['text' => 'Done.', 'tool_calls' => []]);
+        ])
+            ->and((new Response('Done.'))->recorded())->toBe(['text' => 'Done.', 'tool_calls' => []]);
     });
 });

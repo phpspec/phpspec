@@ -33,8 +33,8 @@ describe(ResultScanner::class, function () {
             $suite = new SuiteResult([$spec]);
 
             $result = $this->scanner->collectMissingMockTypes($suite);
-            expect($result)->toHaveCount(1);
-            expect($result[0])->toBe('App\\Service\\Mailer');
+            expect($result)->toHaveCount(1)
+                ->and($result[0])->toBe('App\\Service\\Mailer');
         });
 
         it('returns empty array when no mock errors', function () {
@@ -87,9 +87,9 @@ describe(ResultScanner::class, function () {
             $suite = new SuiteResult([$spec]);
 
             $result = $this->scanner->collectUndefinedClassMethods($suite);
-            expect($result)->toHaveCount(1);
-            expect($result[0]['className'])->toBe('App\\Calculator');
-            expect($result[0]['methodName'])->toBe('add');
+            expect($result)->toHaveCount(1)
+                ->and($result[0]['className'])->toBe('App\\Calculator')
+                ->and($result[0]['methodName'])->toBe('add');
         });
 
         it('leaves a method undefined on an interface to the interface collector', function () {
@@ -138,9 +138,9 @@ describe(ResultScanner::class, function () {
             $suite = new SuiteResult([$spec]);
 
             $result = $this->scanner->collectUndefinedMockInterfaceMethods($suite);
-            expect($result)->toHaveCount(1);
-            expect($result[0]['className'])->toBe('ResultScannerTestInterface');
-            expect($result[0]['methodName'])->toBe('newMethod');
+            expect($result)->toHaveCount(1)
+                ->and($result[0]['className'])->toBe('ResultScannerTestInterface')
+                ->and($result[0]['methodName'])->toBe('newMethod');
         });
 
         it('sites the call at the spec line the error came through, not in the double\'s generated code, so the arguments can be counted there', function () {
@@ -156,8 +156,8 @@ describe(ResultScanner::class, function () {
 
             $result = $this->scanner->collectUndefinedMockInterfaceMethods(new SuiteResult([new SpecificationResult('spec', [$example])]));
 
-            expect($result[0]['file'])->toBe('/project/spec/Pricing.spec.php');
-            expect($result[0]['line'])->toBe(5);
+            expect($result[0]['file'])->toBe('/project/spec/Pricing.spec.php')
+                ->and($result[0]['line'])->toBe(5);
         });
 
         it('leaves a method undefined on a class to the class collector', function () {
@@ -214,10 +214,10 @@ describe(ResultScanner::class, function () {
             $suite = new SuiteResult([$feature]);
 
             $result = $this->scanner->collectUndefinedSteps($suite);
-            expect($result)->toHaveKey('/features/test.feature');
-            expect($result['/features/test.feature'])->toHaveCount(2);
-            expect($result['/features/test.feature'][0]['keyword'])->toBe('When');
-            expect($result['/features/test.feature'][0]['text'])->toBe('an undefined step');
+            expect($result)->toHaveKey('/features/test.feature')
+                ->and($result['/features/test.feature'])->toHaveCount(2)
+                ->and($result['/features/test.feature'][0]['keyword'])->toBe('When')
+                ->and($result['/features/test.feature'][0]['text'])->toBe('an undefined step');
         });
 
         it('notes the table or doc string an undefined step carries, read from its feature file', function () {
@@ -280,9 +280,9 @@ describe(ResultScanner::class, function () {
 
             $collected = $this->scanner->collectUndefinedSteps(new SuiteResult([$feature]));
 
-            expect($collected['/features/test.feature'])->toHaveCount(1);
-            expect($collected['/features/test.feature'][0]['keyword'])->toBe('When');
-            expect($collected['/features/test.feature'][0]['text'])->toBe('an undefined continuation');
+            expect($collected['/features/test.feature'])->toHaveCount(1)
+                ->and($collected['/features/test.feature'][0]['keyword'])->toBe('When')
+                ->and($collected['/features/test.feature'][0]['text'])->toBe('an undefined continuation');
         });
     });
 
@@ -297,8 +297,8 @@ describe(ResultScanner::class, function () {
             $suite = new SuiteResult([$feature]);
 
             $result = $this->scanner->collectMissingStepClasses($suite);
-            expect($result)->toHaveCount(1);
-            expect($result[0])->toBe('App\\Service\\Mailer');
+            expect($result)->toHaveCount(1)
+                ->and($result[0])->toBe('App\\Service\\Mailer');
         });
 
         it('returns empty when no class not found errors', function () {
@@ -405,10 +405,10 @@ describe(ResultScanner::class, function () {
 
             $result = $this->scanner->collectFakeableMethods($suite);
             unlink($tmpFile);
-            expect($result)->toHaveCount(1);
-            expect($result[0]['className'])->toBe('App\\Calculator');
-            expect($result[0]['methodName'])->toBe('add');
-            expect($result[0]['fakeExpression'])->toBe('return 3');
+            expect($result)->toHaveCount(1)
+                ->and($result[0]['className'])->toBe('App\\Calculator')
+                ->and($result[0]['methodName'])->toBe('add')
+                ->and($result[0]['fakeExpression'])->toBe('return 3');
         });
 
         it('collects fakeable methods from $this->prop->method() pattern', function () {
@@ -427,9 +427,9 @@ describe(ResultScanner::class, function () {
 
             $result = $this->scanner->collectFakeableMethods($suite);
             unlink($tmpFile);
-            expect($result)->toHaveCount(1);
-            expect($result[0]['className'])->toBe('App\\Calculator');
-            expect($result[0]['methodName'])->toBe('add');
+            expect($result)->toHaveCount(1)
+                ->and($result[0]['className'])->toBe('App\\Calculator')
+                ->and($result[0]['methodName'])->toBe('add');
         });
 
         it('collects a method called on a subject built inline, named by import or in full, in parentheses or not', function () {

@@ -16,9 +16,9 @@ describe(Transcript::class, function () {
 
         $messages = $transcript->messages();
 
-        expect($messages[0]->role)->toBe(Role::System);
-        expect($messages[0]->content)->toBe('NAV CONTRACT');
-        expect(count($messages))->toBe(2);
+        expect($messages[0]->role)->toBe(Role::System)
+            ->and($messages[0]->content)->toBe('NAV CONTRACT')
+            ->and(count($messages))->toBe(2);
     });
 
     it('says another command\'s system prompt after what came before when re-oriented, changing nothing earlier', function () {
@@ -31,8 +31,8 @@ describe(Transcript::class, function () {
 
         $messages = $transcript->messages();
 
-        expect(array_map(fn(Message $message) => $message->content, $messages))->toBe(['NAV CONTRACT', 'add a spec', 'on it', 'you drive now', 'DRIVER CONTRACT']);
-        expect($messages[4]->role)->toBe(Role::System);
+        expect(array_map(fn(Message $message) => $message->content, $messages))->toBe(['NAV CONTRACT', 'add a spec', 'on it', 'you drive now', 'DRIVER CONTRACT'])
+            ->and($messages[4]->role)->toBe(Role::System);
     });
 
     it('answers whether it is oriented for a command', function () {
@@ -42,8 +42,8 @@ describe(Transcript::class, function () {
 
         $transcript->orient('navigator', 'NAV CONTRACT');
 
-        expect($transcript->isOrientedFor('navigator'))->toBe(true);
-        expect($transcript->isOrientedFor('driver'))->toBe(false);
+        expect($transcript->isOrientedFor('navigator'))->toBe(true)
+            ->and($transcript->isOrientedFor('driver'))->toBe(false);
     });
 
     it('marks a situation as the grounding the window recognises', function () {
@@ -53,8 +53,8 @@ describe(Transcript::class, function () {
 
         $messages = $transcript->messages();
 
-        expect($messages[1]->role)->toBe(Role::User);
-        expect($messages[1]->content)->toBe("[Current situation]\nSUITE: green");
+        expect($messages[1]->role)->toBe(Role::User)
+            ->and($messages[1]->content)->toBe("[Current situation]\nSUITE: green");
     });
 
     it('keeps every situation it was given, so a turn only adds to the conversation', function () {
@@ -101,9 +101,9 @@ describe(Transcript::class, function () {
 
         $messages = $transcript->messages();
 
-        expect($messages[2]->role)->toBe(Role::Assistant);
-        expect($messages[2]->toolCalls[0]->name)->toBe('describe');
-        expect($messages[3]->role)->toBe(Role::Tool);
-        expect($messages[3]->toolCallId)->toBe('t1');
+        expect($messages[2]->role)->toBe(Role::Assistant)
+            ->and($messages[2]->toolCalls[0]->name)->toBe('describe')
+            ->and($messages[3]->role)->toBe(Role::Tool)
+            ->and($messages[3]->toolCallId)->toBe('t1');
     });
 });

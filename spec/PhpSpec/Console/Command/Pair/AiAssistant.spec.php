@@ -107,8 +107,8 @@ describe(AiAssistant::class, function () {
 
         $text = $this->buffer->fetch();
         expect($text)->toContain('add a tasks() accessor');   // the stated intent at the chooser
-        expect(array_filter($this->written, fn(string $p) => !str_contains($p, '.phpspec/ai/'), ARRAY_FILTER_USE_KEY))->toHaveLength(1);
-        expect((string) json_encode($captured))->toContain('applied');
+        expect(array_filter($this->written, fn(string $p) => !str_contains($p, '.phpspec/ai/'), ARRAY_FILTER_USE_KEY))->toHaveLength(1)
+            ->and((string) json_encode($captured))->toContain('applied');
     });
 
     it('keeps a declined offer unwritten and steers the model to re-plan', function (Filesystem $fs) {
@@ -136,8 +136,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['3'];
         $assistant->handle('thoughts?');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect((string) json_encode($captured))->toContain('declined this offer');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and((string) json_encode($captured))->toContain('declined this offer');
     });
 
     it('verifies a feature offer with the whole suite, not specs alone', function (Filesystem $fs) {
@@ -203,9 +203,9 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('tighten the feature');
 
-        expect($toolsByRound[1])->toBe($toolsByRound[0]);
-        expect((string) json_encode($captured))->toContain('hand back');
-        expect($assistant->lastSuggestion())->toBeNull();
+        expect($toolsByRound[1])->toBe($toolsByRound[0])
+            ->and((string) json_encode($captured))->toContain('hand back')
+            ->and($assistant->lastSuggestion())->toBeNull();
     });
 
     it('hands the acceptance note to the model when an offer is applied', function (Filesystem $fs) {
@@ -234,8 +234,8 @@ describe(AiAssistant::class, function () {
         $assistant->handle('how do we make this real?');
 
         $text = (string) json_encode($captured);
-        expect($text)->toContain('The human added');
-        expect($text)->toContain('rename the method to tasks');
+        expect($text)->toContain('The human added')
+            ->and($text)->toContain('rename the method to tasks');
     });
 
     it('hands the decline note to the model as the direction to take instead', function (Filesystem $fs) {
@@ -265,8 +265,8 @@ describe(AiAssistant::class, function () {
 
         expect(($this->artifactWrites)())->toBe([]);
         $text = (string) json_encode($captured);
-        expect($text)->toContain('make it a Feature instead');
-        expect($text)->toContain('Address that');
+        expect($text)->toContain('make it a Feature instead')
+            ->and($text)->toContain('Address that');
     });
 
     it('rejects an offer that would drop spec examples, before any chooser', function (Filesystem $fs) {
@@ -293,8 +293,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('sharpen the spec');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect((string) json_encode($captured))->toContain('drop existing examples');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and((string) json_encode($captured))->toContain('drop existing examples');
     });
 
     it('allows at most one offer per turn, refusing the second', function (Filesystem $fs) {
@@ -354,9 +354,9 @@ describe(AiAssistant::class, function () {
 
         // Exactly one artifact landed, and the turn handed back promptly rather
         // than thrashing to the tool-turn ceiling.
-        expect(($this->artifactWrites)())->toHaveLength(1);
-        expect($calls)->toBeLessThan(4);
-        expect($this->buffer->fetch())->toContain('one change');
+        expect(($this->artifactWrites)())->toHaveLength(1)
+            ->and($calls)->toBeLessThan(4)
+            ->and($this->buffer->fetch())->toContain('one change');
     });
 
     it('rejects phpspec 8 ObjectBehavior syntax written to a spec path via update_file', function (Filesystem $fs) {
@@ -383,8 +383,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('bring it back to green');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect((string) json_encode($captured))->toContain('describe(');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and((string) json_encode($captured))->toContain('describe(');
     });
 
     it('rejects steps content redefining a title another steps file owns, steering to reuse', function (Filesystem $fs) {
@@ -418,9 +418,9 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('write the steps for clearing');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect((string) json_encode($captured))->toContain('already defined in');
-        expect((string) json_encode($captured))->toContain('reuse');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and((string) json_encode($captured))->toContain('already defined in')
+            ->and((string) json_encode($captured))->toContain('reuse');
     });
 
     it('rejects generated steps that drop a definition the steps file already holds', function (Filesystem $fs) {
@@ -451,9 +451,9 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('write the steps for clearing');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect((string) json_encode($captured))->toContain('I have a todo list');
-        expect((string) json_encode($captured))->toContain('keep');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and((string) json_encode($captured))->toContain('I have a todo list')
+            ->and((string) json_encode($captured))->toContain('keep');
     });
 
     it('rejects shouldXxx spec content even without the ObjectBehavior literal', function (Filesystem $fs) {
@@ -481,10 +481,10 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('bring it back to green');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        // The rejection reached the model as a tool error (not a swallowed crash),
-        // steering it back to the phpspec 9 DSL.
-        expect((string) json_encode($captured))->toContain('phpspec 9');
+        expect(($this->artifactWrites)())->toBe([])
+            // The rejection reached the model as a tool error (not a swallowed crash),
+            // steering it back to the phpspec 9 DSL.
+            ->and((string) json_encode($captured))->toContain('phpspec 9');
     });
 
     it('updates an existing file showing what changed', function (Filesystem $fs) {
@@ -533,8 +533,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('trim the calculator spec');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect((string) json_encode($captured))->toContain('add_example');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and((string) json_encode($captured))->toContain('add_example');
     });
 
     it('appends a single example with add_example instead of rewriting the whole spec', function (Filesystem $fs) {
@@ -558,11 +558,11 @@ describe(AiAssistant::class, function () {
         $assistant->handle('add a total example to the calculator spec');
 
         $text = $this->buffer->fetch();
-        expect($text)->toContain('[MODIFIED]');
-        expect($text)->not()->toContain('[NEW FILE]');
+        expect($text)->toContain('[MODIFIED]')
+            ->and($text)->not()->toContain('[NEW FILE]');
         $artifact = implode('', array_filter($this->written, fn(string $path) => !str_contains($path, '.phpspec/ai/'), ARRAY_FILTER_USE_KEY));
-        expect($artifact)->toContain('should total');
-        expect($artifact)->toContain('instantiates');
+        expect($artifact)->toContain('should total')
+            ->and($artifact)->toContain('instantiates');
     });
 
     it('does not duplicate an example when add_example targets an already-exemplified method', function (Filesystem $fs) {
@@ -585,8 +585,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('add a total example');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect($this->buffer->fetch())->toContain('already exists');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and($this->buffer->fetch())->toContain('already exists');
     });
 
     it('is idempotent: describe on an existing spec writes nothing', function (Filesystem $fs) {
@@ -606,8 +606,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('describe the ledger');
 
-        expect(($this->artifactWrites)())->toBe([]);
-        expect($this->buffer->fetch())->toContain('already exists');
+        expect(($this->artifactWrites)())->toBe([])
+            ->and($this->buffer->fetch())->toContain('already exists');
     });
 
     it('auto-verifies after the driver writes, feeding the fresh state back to the model', function (Filesystem $fs) {
@@ -638,8 +638,8 @@ describe(AiAssistant::class, function () {
         $assistant->handle('spec the calculator');
 
         $json = (string) json_encode($secondTurnMessages);
-        expect($json)->toContain('[Auto-verify after your change]');
-        expect($json)->toContain('SUITE: green');
+        expect($json)->toContain('[Auto-verify after your change]')
+            ->and($json)->toContain('SUITE: green');
     });
 
     it('turns a request for permission to offer into the offer itself', function (Filesystem $fs) {
@@ -670,8 +670,8 @@ describe(AiAssistant::class, function () {
         $this->answers = ['1'];
         $assistant->handle('how do we make this real?');
 
-        expect((string) json_encode($seen[1]))->toContain('permission you already have');
-        expect(array_keys($this->written))->toContain(getcwd() . '/src/App/TodoList.php');
+        expect((string) json_encode($seen[1]))->toContain('permission you already have')
+            ->and(array_keys($this->written))->toContain(getcwd() . '/src/App/TodoList.php');
     });
 
     context('in a project with nothing on disk', function () {
@@ -715,8 +715,8 @@ describe(AiAssistant::class, function () {
             $this->answers = ['1'];
             $assistant->handle('spec App/Wanted');
 
-            expect($this->specRunner->arguments)->toContain('');
-            expect($this->specRunner->arguments)->not()->toContain('--all');
+            expect($this->specRunner->arguments)->toContain('')
+                ->and($this->specRunner->arguments)->not()->toContain('--all');
         });
 
         it('refuses a write while navigating and an offer while driving, offering both roles the same tools', function (Filesystem $fs) {
@@ -743,10 +743,10 @@ describe(AiAssistant::class, function () {
             $driving = $asked('offer_change');
             (new AiAssistant($this->provider, $this->config, $this->pairOutput, $fs, true, null, $this->chooser, $this->aiDrives, $this->specRunner))->handle('offer a calculator');
 
-            expect($navigating()['replied'])->toContain("won't write files");
-            expect($driving()['replied'])->toContain('offer_change is not mine to use while I drive.');
-            expect($navigating()['tools'])->toBe($driving()['tools']);
-            expect(($this->artifactWrites)())->toBe([]);
+            expect($navigating()['replied'])->toContain("won't write files")
+                ->and($driving()['replied'])->toContain('offer_change is not mine to use while I drive.')
+                ->and($navigating()['tools'])->toBe($driving()['tools'])
+                ->and(($this->artifactWrites)())->toBe([]);
         });
 
         it('registers at most one suggestion per turn, ending the advice in prose', function (Filesystem $fs) {
@@ -806,9 +806,9 @@ describe(AiAssistant::class, function () {
             $assistant->handle('add a fooBar method');
 
             $text = $this->buffer->fetch();
-            expect($text)->toContain('Do you want me to generate the method fooBar()?');
-            expect($text)->toContain('1. Yes');
-            expect((string) json_encode($captured))->toContain('always');
+            expect($text)->toContain('Do you want me to generate the method fooBar()?')
+                ->and($text)->toContain('1. Yes')
+                ->and((string) json_encode($captured))->toContain('always');
         });
 
 
@@ -828,10 +828,10 @@ describe(AiAssistant::class, function () {
             $assistant = new AiAssistant($this->provider, $this->config, $this->pairOutput, $fs, true, null, $this->chooser, null, $this->specRunner);
             $assistant->handle('write a spec');
 
-            expect(($this->artifactWrites)())->toBe([]);
-            expect((string) json_encode($captured))->toContain('navigating');
-            // A refused write is not displayed as if it ran.
-            expect($this->buffer->fetch())->not()->toContain('Describe');
+            expect(($this->artifactWrites)())->toBe([])
+                ->and((string) json_encode($captured))->toContain('navigating')
+                // A refused write is not displayed as if it ran.
+                ->and($this->buffer->fetch())->not()->toContain('Describe');
         });
 
         it('blocks write tools when the chooser declines', function (Filesystem $fs) {
@@ -851,9 +851,9 @@ describe(AiAssistant::class, function () {
             $this->answers = ['3'];
             $assistant->handle('spec App/Wanted');
 
-            expect(($this->artifactWrites)())->toBe([]);
-            // Declining steers the driver back into the cycle, rather than a bare "declined".
-            expect((string) json_encode($captured))->toContain('declined this step');
+            expect(($this->artifactWrites)())->toBe([])
+                // Declining steers the driver back into the cycle, rather than a bare "declined".
+                ->and((string) json_encode($captured))->toContain('declined this step');
         });
 
         it('hands an ask_user note back to the model with the answer', function (Filesystem $fs) {
@@ -876,8 +876,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('what next?');
 
             $text = (string) json_encode($captured);
-            expect($text)->toContain('no. The human added');
-            expect($text)->toContain('name it barFoo instead');
+            expect($text)->toContain('no. The human added')
+                ->and($text)->toContain('name it barFoo instead');
         });
 
         it('hands the confirm-step notes to the driving model, on yes and on no', function (Filesystem $fs) {
@@ -899,8 +899,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('spec App/Wanted');
 
             $text = (string) json_encode($captured);
-            expect($text)->toContain('exemplify addTask first');
-            expect($text)->toContain('Address that');
+            expect($text)->toContain('exemplify addTask first')
+                ->and($text)->toContain('Address that');
 
             $captured = null;
             $turn = 0;
@@ -910,8 +910,8 @@ describe(AiAssistant::class, function () {
             $accepting->handle('spec App/Wanted');
 
             $text = (string) json_encode($captured);
-            expect($text)->toContain('The human added');
-            expect($text)->toContain('then run it');
+            expect($text)->toContain('The human added')
+                ->and($text)->toContain('then run it');
         });
 
         it('writes generated steps to steps.php, or to the steps file the assistant names', function (Filesystem $fs) {
@@ -965,8 +965,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('build the checkout feature');
 
             // Only the first artifact is written; the other two are rejected.
-            expect(($this->artifactWrites)())->toHaveLength(1);
-            expect((string) json_encode($secondTurnMessages))->toContain('One artifact per turn');
+            expect(($this->artifactWrites)())->toHaveLength(1)
+                ->and((string) json_encode($secondTurnMessages))->toContain('One artifact per turn');
 
         });
 
@@ -1042,8 +1042,8 @@ describe(AiAssistant::class, function () {
 
             // The tool result carries the real class surface, not a guess or a "File not found".
             $json = (string) json_encode($captured);
-            expect($json)->toContain('class PhpSpec');
-            expect($json)->toContain('isAutoloadable');
+            expect($json)->toContain('class PhpSpec')
+                ->and($json)->toContain('isAutoloadable');
         });
 
         it('reports the structured red/green state from run_specs, not raw stdout', function (Filesystem $fs) {
@@ -1067,9 +1067,9 @@ describe(AiAssistant::class, function () {
             $assistant->handle('run the specs');
 
             $json = (string) json_encode($captured);
-            expect($json)->toContain('SUITE: red');
-            expect($json)->toContain('adds numbers');
-            expect($json)->toContain('Expected 5 but got 3');
+            expect($json)->toContain('SUITE: red')
+                ->and($json)->toContain('adds numbers')
+                ->and($json)->toContain('Expected 5 but got 3');
         });
 
         it('does not auto-verify a write the navigator role refused', function (Filesystem $fs) {
@@ -1092,8 +1092,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('write a spec');
 
             $json = (string) json_encode($secondTurnMessages);
-            expect($json)->toContain('navigating');
-            expect($json)->not()->toContain('[Auto-verify');
+            expect($json)->toContain('navigating')
+                ->and($json)->not()->toContain('[Auto-verify');
         });
 
         it('reports unknown tools back to the model instead of crashing', function (Filesystem $fs) {
@@ -1143,10 +1143,10 @@ describe(AiAssistant::class, function () {
             $assistant->handle('what should we do next?', $summary);
 
             $json = (string) json_encode($captured);
-            expect($json)->toContain('[Current situation]');
-            expect($json)->toContain('FAILING');
-            expect($json)->toContain('adds numbers');
-            expect($json)->toContain('Expected 5 but got 3');
+            expect($json)->toContain('[Current situation]')
+                ->and($json)->toContain('FAILING')
+                ->and($json)->toContain('adds numbers')
+                ->and($json)->toContain('Expected 5 but got 3');
 
             // The grounding is injected before the input, so the model reads state first.
             expect(strpos($json, '[Current situation]'))->toBeLessThan(strpos($json, 'what should we do next?'));
@@ -1169,8 +1169,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('what should we do next?', $summary);
 
             $json = (string) json_encode($captured);
-            expect($json)->toContain('[Current situation]');
-            expect($json)->toContain('Current step:');
+            expect($json)->toContain('[Current situation]')
+                ->and($json)->toContain('Current step:');
         });
 
         it('lets the navigator ask again once its one offer is spent', function (Filesystem $fs) {
@@ -1226,9 +1226,9 @@ describe(AiAssistant::class, function () {
             $assistant->handle('what next?');
 
             $json = (string) json_encode($captured);
-            expect($json)->toContain('[Notes I left on the choices I just made]');
-            expect($json)->toContain('I declined \"Do you want me to create class App\\\\Todo for you?\" and said: it should be a value object');
-            expect(strpos($json, 'Notes I left'))->toBeLessThan(strpos($json, 'what next?'));
+            expect($json)->toContain('[Notes I left on the choices I just made]')
+                ->and($json)->toContain('I declined \"Do you want me to create class App\\\\Todo for you?\" and said: it should be a value object')
+                ->and(strpos($json, 'Notes I left'))->toBeLessThan(strpos($json, 'what next?'));
         });
 
         it('does not repeat a note the turn already answered', function (Filesystem $fs) {
@@ -1284,8 +1284,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('turn two', $green);
 
             $situations = array_values(array_filter($captured, fn($message) => str_starts_with((string) $message->content, '[Current situation]')));
-            expect($situations)->toHaveLength(2);
-            expect($situations[1]->content)->toContain('green');
+            expect($situations)->toHaveLength(2)
+                ->and($situations[1]->content)->toContain('green');
         });
 
         it('injects no situation message when no summary is supplied', function (Filesystem $fs) {
@@ -1334,8 +1334,8 @@ describe(AiAssistant::class, function () {
             $assistant->handle('spec the first class');
             $assistant->handle('spec the second class');
 
-            expect($this->reads)->toBe(1);
-            expect(($this->artifactWrites)())->toHaveLength(2);
+            expect($this->reads)->toBe(1)
+                ->and(($this->artifactWrites)())->toHaveLength(2);
         });
     });
 
@@ -1371,8 +1371,8 @@ describe(AiAssistant::class, function () {
         expect(count($requests))->toBeGreaterThan(10);
         foreach (array_slice($requests, 1, null, true) as $index => $request) {
             $previous = $requests[$index - 1];
-            expect(array_slice($request['messages'], 0, count($previous['messages'])))->toBeLike($previous['messages']);
-            expect($request['tools'])->toBe($requests[0]['tools']);
+            expect(array_slice($request['messages'], 0, count($previous['messages'])))->toBeLike($previous['messages'])
+                ->and($request['tools'])->toBe($requests[0]['tools']);
         }
     });
 

@@ -21,9 +21,9 @@ describe(Baseline::class, function () {
 
         $recorded = (new Baseline($fs, $git, '/app'))->record(['src']);
 
-        expect($recorded)->toBe(['kind' => 'commit', 'commit' => '9f2c1ab3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9']);
-        expect($written['path'])->toBe('/app/.phpspec/guard/baseline.json');
-        expect(json_decode((string) $written['content'], true))->toBe(['recorded' => $recorded]);
+        expect($recorded)->toBe(['kind' => 'commit', 'commit' => '9f2c1ab3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9'])
+            ->and($written['path'])->toBe('/app/.phpspec/guard/baseline.json')
+            ->and(json_decode((string) $written['content'], true))->toBe(['recorded' => $recorded]);
     });
 
     // Without a repository there is nothing to point at, so guard remembers
@@ -38,10 +38,10 @@ describe(Baseline::class, function () {
 
         $recorded = (new Baseline($fs, $git, '/app'))->record(['src']);
 
-        expect($recorded['kind'])->toBe('snapshot');
-        // What it held, not a hash of it: without the content there is no
-        // line-level verdict later, only "this file changed".
-        expect($recorded['files'])->toBe(['src/Basket.php' => '<?php class Basket {}']);
+        expect($recorded['kind'])->toBe('snapshot')
+            // What it held, not a hash of it: without the content there is no
+            // line-level verdict later, only "this file changed".
+            ->and($recorded['files'])->toBe(['src/Basket.php' => '<?php class Basket {}']);
     });
 
     // A repository with no commits yet has nothing to be a baseline, so it is

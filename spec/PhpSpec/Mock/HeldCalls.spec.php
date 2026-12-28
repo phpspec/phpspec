@@ -15,8 +15,8 @@ describe(HeldCalls::class, function () {
         HeldCalls::hold($double, 'notify', ['Ann'], ($this->refusal)('notify("Ann")'));
         HeldCalls::hold($double, 'notify', ['Bob'], ($this->refusal)('notify("Bob")'));
 
-        expect(HeldCalls::take()?->getMessage())->toBe('notify("Ann")');
-        expect(HeldCalls::take())->toBeNull();
+        expect(HeldCalls::take()?->getMessage())->toBe('notify("Ann")')
+            ->and(HeldCalls::take())->toBeNull();
     });
 
     it('lets a check claim the calls its arguments match, on its own double alone', function () {

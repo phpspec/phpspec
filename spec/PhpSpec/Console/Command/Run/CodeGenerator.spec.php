@@ -130,9 +130,9 @@ describe(CodeGenerator::class, function () {
             $generator->generate($this->output, $suite, false);
             $out = $this->output->fetch();
 
-            expect($out)->toContain('turn()');
-            expect($out)->toContain('[MODIFIED]');
-            expect($out)->toContain('public function turn');
+            expect($out)->toContain('turn()')
+                ->and($out)->toContain('[MODIFIED]')
+                ->and($out)->toContain('public function turn');
 
             // Cleanup
             array_map('unlink', glob($absDir . '/src/CgTest/*'));
@@ -211,11 +211,11 @@ describe(CodeGenerator::class, function () {
             $generator->generate($this->output, $suite, false);
             $out = $this->output->fetch();
 
-            expect($out)->toContain('interface');
-            expect($out)->toContain('[NEW FILE]');
-            // Where it went, and under which namespace: taking the offer says
-            // what was written, since there was no question to say it first.
-            expect(file_get_contents($absDir . '/src/CgTest2/Repo.php'))->toContain('namespace CgTest2;');
+            expect($out)->toContain('interface')
+                ->and($out)->toContain('[NEW FILE]')
+                // Where it went, and under which namespace: taking the offer says
+                // what was written, since there was no question to say it first.
+                ->and(file_get_contents($absDir . '/src/CgTest2/Repo.php'))->toContain('namespace CgTest2;');
 
             // Cleanup
             array_map('unlink', glob($absDir . '/src/CgTest2/*') ?: []);
@@ -352,11 +352,11 @@ describe(CodeGenerator::class, function () {
                 }
             }
 
-            expect($applied)->toHaveLength(1);
-            expect($applied[0]['action'])->toBe('create_method');
-            expect($applied[0]['target'])->toBe('CgTest\Widget::turn');
-            expect($applied[0]['applied'])->toBeFalse();
-            expect($applied[0]['reason'])->toContain('already exists');
+            expect($applied)->toHaveLength(1)
+                ->and($applied[0]['action'])->toBe('create_method')
+                ->and($applied[0]['target'])->toBe('CgTest\Widget::turn')
+                ->and($applied[0]['applied'])->toBeFalse()
+                ->and($applied[0]['reason'])->toContain('already exists');
         });
 
         it('returns nothing when nothing was written', function () {
@@ -400,8 +400,8 @@ describe(CodeGenerator::class, function () {
             $generator->generate($this->output, $suite, false);
             $out = $this->output->fetch();
 
-            expect($out)->not()->toContain('Would you like me to generate');
-            expect($out)->toContain($relDir . '/src/Model/User.php exists, but App\Model\User could not be autoloaded: check the PSR-4 mapping in composer.json.');
+            expect($out)->not()->toContain('Would you like me to generate')
+                ->and($out)->toContain($relDir . '/src/Model/User.php exists, but App\Model\User could not be autoloaded: check the PSR-4 mapping in composer.json.');
 
             // The existing file is untouched.
             expect(file_get_contents($absDir . '/src/Model/User.php'))->toContain('class User');
@@ -452,12 +452,12 @@ describe(CodeGenerator::class, function () {
             $generator->generate($this->output, $suite, false);
             $out = $this->output->fetch();
 
-            expect($out)->not()->toContain('[Y/n]');
-            expect($out)->toContain('1. Yes');
-            expect($out)->toContain("2. Yes, and don't ask again: always create methods");
-            expect($out)->toContain('3. No');
-            expect($out)->toContain('[MODIFIED]');
-            expect($out)->toContain('public function turn');
+            expect($out)->not()->toContain('[Y/n]')
+                ->and($out)->toContain('1. Yes')
+                ->and($out)->toContain("2. Yes, and don't ask again: always create methods")
+                ->and($out)->toContain('3. No')
+                ->and($out)->toContain('[MODIFIED]')
+                ->and($out)->toContain('public function turn');
 
             // Cleanup
             array_map('unlink', glob($absDir . '/src/CgChooser/*'));
@@ -561,15 +561,15 @@ describe(CodeGenerator::class, function () {
             $out = $this->output->fetch();
             expect(substr_count($out, 'You have undefined steps. Would you like me to generate the steps for you? [Y/n]'))->toBe(1);
             $written = (string) file_get_contents($this->root . '/features/steps/steps.php');
-            expect($written)->toContain('given("a user named {string}", function (string $arg1) {');
-            expect(substr_count($written, 'the user reads'))->toBe(1);
-            expect($applied)->toBe([[
-                'id' => Offer::generate('create_steps', 'features/steps/steps.php', [])->id,
-                'action' => 'create_steps',
-                'target' => 'features/steps/steps.php',
-                'file' => 'features/steps/steps.php',
-                'applied' => true,
-            ]]);
+            expect($written)->toContain('given("a user named {string}", function (string $arg1) {')
+                ->and(substr_count($written, 'the user reads'))->toBe(1)
+                ->and($applied)->toBe([[
+                    'id' => Offer::generate('create_steps', 'features/steps/steps.php', [])->id,
+                    'action' => 'create_steps',
+                    'target' => 'features/steps/steps.php',
+                    'file' => 'features/steps/steps.php',
+                    'applied' => true,
+                ]]);
         });
 
         it('offers the steps files there are and writes to the one picked', function (Prompt $prompt) {
@@ -585,10 +585,10 @@ describe(CodeGenerator::class, function () {
                 '  [1] assertions.steps.php',
                 '  [2] web.steps.php',
                 '  [3] New file...',
-            ]));
-            expect((string) file_get_contents($files['web']))->toContain('a user named {string}');
-            expect((string) file_get_contents($files['assertions']))->not()->toContain('a user named');
-            expect(file_exists($this->root . '/features/steps/steps.php'))->toBeFalse();
+            ]))
+                ->and((string) file_get_contents($files['web']))->toContain('a user named {string}')
+                ->and((string) file_get_contents($files['assertions']))->not()->toContain('a user named')
+                ->and(file_exists($this->root . '/features/steps/steps.php'))->toBeFalse();
         });
 
         it('asks again on an answer that is no option, and takes the first file on Enter', function (Prompt $prompt) {
@@ -597,8 +597,8 @@ describe(CodeGenerator::class, function () {
 
             $generator->apply($this->output, $this->candidates, false);
 
-            expect(substr_count($this->output->fetch(), 'Answer with a number from 0 to 3.'))->toBe(2);
-            expect((string) file_get_contents($files['assertions']))->toContain('a user named {string}');
+            expect(substr_count($this->output->fetch(), 'Answer with a number from 0 to 3.'))->toBe(2)
+                ->and((string) file_get_contents($files['assertions']))->toContain('a user named {string}');
         });
 
         it('writes to a new steps file the person names, refusing a path for a name', function (Prompt $prompt) {
@@ -608,18 +608,18 @@ describe(CodeGenerator::class, function () {
             $applied = $generator->apply($this->output, $this->candidates, false);
 
             $out = $this->output->fetch();
-            expect($out)->toContain('Name the new steps file');
-            expect($out)->toContain('A steps file is named, not placed: for example web.');
-            expect((string) file_get_contents($this->root . '/features/steps/readers.steps.php'))->toContain('a user named {string}');
-            expect($applied[0]['file'])->toBe('features/steps/readers.steps.php');
+            expect($out)->toContain('Name the new steps file')
+                ->and($out)->toContain('A steps file is named, not placed: for example web.')
+                ->and((string) file_get_contents($this->root . '/features/steps/readers.steps.php'))->toContain('a user named {string}')
+                ->and($applied[0]['file'])->toBe('features/steps/readers.steps.php');
         });
 
         it('writes nothing when the person skips', function (Prompt $prompt) {
             $files = $this->stepsFiles;
             $generator = new CodeGenerator(SourceLayout::under('src'), 'spec', steps: $this->steps, prompt: ($this->answering)($prompt, '0'));
 
-            expect($generator->apply($this->output, $this->candidates, false))->toBe([]);
-            expect((string) file_get_contents($files['web']))->not()->toContain('a user named');
+            expect($generator->apply($this->output, $this->candidates, false))->toBe([])
+                ->and((string) file_get_contents($files['web']))->not()->toContain('a user named');
         });
 
         it('never writes a step another steps file already defines', function (Prompt $prompt) {
@@ -629,8 +629,8 @@ describe(CodeGenerator::class, function () {
 
             $generator->apply($this->output, $this->candidates, false);
 
-            expect((string) file_get_contents($files['web']))->toContain('a user named {string}');
-            expect((string) file_get_contents($files['web']))->not()->toContain('the user reads');
+            expect((string) file_get_contents($files['web']))->toContain('a user named {string}')
+                ->and((string) file_get_contents($files['web']))->not()->toContain('the user reads');
         });
 
         it('with nobody to answer, shows no options, writes nothing and names where the steps would go', function () {
@@ -640,10 +640,10 @@ describe(CodeGenerator::class, function () {
             expect($generator->apply($this->output, $this->candidates, false))->toBe([]);
 
             $out = $this->output->fetch();
-            expect($out)->toContain('You have undefined steps. Would you like me to generate the steps for you?');
-            expect($out)->toContain('Nothing was written: there is nobody to answer. Run with --accept-offers to append them to features/steps/steps.php.');
-            expect($out)->not()->toContain('[0] No, skip');
-            expect(file_exists($this->root . '/features/steps/steps.php'))->toBeFalse();
+            expect($out)->toContain('You have undefined steps. Would you like me to generate the steps for you?')
+                ->and($out)->toContain('Nothing was written: there is nobody to answer. Run with --accept-offers to append them to features/steps/steps.php.')
+                ->and($out)->not()->toContain('[0] No, skip')
+                ->and(file_exists($this->root . '/features/steps/steps.php'))->toBeFalse();
         });
 
         it('appends to steps.php when the offers are accepted, whatever other steps files there are', function () {
@@ -652,8 +652,8 @@ describe(CodeGenerator::class, function () {
 
             $generator->apply($this->output, $this->candidates, false);
 
-            expect((string) file_get_contents($this->root . '/features/steps/steps.php'))->toContain('a user named {string}');
-            expect((string) file_get_contents($files['web']))->not()->toContain('a user named');
+            expect((string) file_get_contents($this->root . '/features/steps/steps.php'))->toContain('a user named {string}')
+                ->and((string) file_get_contents($files['web']))->not()->toContain('a user named');
         });
 
         it('puts the steps to the pair chooser as yes or no for steps.php, with no picker', function () {
@@ -664,9 +664,9 @@ describe(CodeGenerator::class, function () {
             $generator->apply($this->output, $this->candidates, false);
 
             $out = $this->output->fetch();
-            expect($out)->toContain("2. Yes, and don't ask again: always append them to features/steps/steps.php");
-            expect($out)->not()->toContain('[0] No, skip');
-            expect((string) file_get_contents($this->root . '/features/steps/steps.php'))->toContain('a user named {string}');
+            expect($out)->toContain("2. Yes, and don't ask again: always append them to features/steps/steps.php")
+                ->and($out)->not()->toContain('[0] No, skip')
+                ->and((string) file_get_contents($this->root . '/features/steps/steps.php'))->toContain('a user named {string}');
         });
     });
 });

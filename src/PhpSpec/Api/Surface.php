@@ -43,6 +43,7 @@ use ReflectionParameter;
  *     dsl: list<Entry>,
  *     matchers: list<Entry>,
  *     negation: Entry,
+ *     conjunction: Entry,
  *     mocks: array{functions: list<Entry>, stubs: list<Entry>, expectations: list<Entry>, counts: list<Entry>, note: string, argument_matchers: list<Entry>},
  *     story: array{steps: list<Entry>, hooks: list<Entry>, support: string},
  *     browser: array{functions: list<Entry>, note: string},
@@ -115,6 +116,7 @@ final readonly class Surface
             'dsl' => self::functions(self::DSL),
             'matchers' => self::matchers(),
             'negation' => self::entry(new ReflectionMethod(Expectation::class, 'not')),
+            'conjunction' => self::entry(new ReflectionMethod(Expectation::class, 'and')),
             'mocks' => [
                 'functions' => self::functions(self::MOCK_FUNCTIONS),
                 'stubs' => self::named(self::STUBS),

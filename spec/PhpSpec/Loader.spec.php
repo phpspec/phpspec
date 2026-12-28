@@ -22,8 +22,8 @@ describe(Loader::class, function () {
 
     $files = $loader->files($root->path . '/spec,' . $root->path . '/features/shop/paying.feature:2');
 
-    expect($files)->toBe([$root->path . '/spec/App/Basket.spec.php', $root->path . '/features/shop/paying.feature']);
-    expect([defined('PHPSPEC_LOADER_FILES_SUPPORT_RAN'), defined('PHPSPEC_LOADER_FILES_STEPS_RAN')])->toBe([false, false]);
+    expect($files)->toBe([$root->path . '/spec/App/Basket.spec.php', $root->path . '/features/shop/paying.feature'])
+        ->and([defined('PHPSPEC_LOADER_FILES_SUPPORT_RAN'), defined('PHPSPEC_LOADER_FILES_STEPS_RAN')])->toBe([false, false]);
     $root->remove();
 });
 
@@ -147,9 +147,9 @@ it("instantiates", function (Filesystem $fs) {
         $suite = (new Loader($fs))->load('./spec,features', null, '@smoke');
 
         $blocks = $suite->getSpecifications();
-        expect($blocks)->toHaveCount(1);
-        expect($blocks[0])->toBeAnInstanceOf(Feature::class);
-        expect(array_map(static fn($s) => $s->getTitle(), $blocks[0]->run()->getResults()))->toBe(['Quick']);
+        expect($blocks)->toHaveCount(1)
+            ->and($blocks[0])->toBeAnInstanceOf(Feature::class)
+            ->and(array_map(static fn($s) => $s->getTitle(), $blocks[0]->run()->getResults()))->toBe(['Quick']);
     });
 
     it("knows whether its features path holds any feature, however deep", function (Filesystem $fs) {
@@ -283,8 +283,8 @@ it("instantiates", function (Filesystem $fs) {
             $suite = $loader->load($root . '/features/scenarios/checkout');
 
             $steps = $suite->getSpecifications()[0]->run()->getResults()[0]->getResults();
-            expect($steps[0]->isUndefined())->toBeFalse();
-            expect($steps[0]->isPassed())->toBeTrue();
+            expect($steps[0]->isUndefined())->toBeFalse()
+                ->and($steps[0]->isPassed())->toBeTrue();
         } finally {
             unlink($root . '/features/scenarios/checkout/checkout.feature');
             unlink($root . '/features/steps/checkout.steps.php');
@@ -306,8 +306,8 @@ it("instantiates", function (Filesystem $fs) {
             $suite = (new Loader(featuresPath: $root . '/features'))->load($root . '/features');
 
             $steps = $suite->getSpecifications()[0]->run()->getResults()[0]->getResults();
-            expect($steps[0]->isUndefined())->toBeFalse();
-            expect($steps[0]->isPassed())->toBeTrue();
+            expect($steps[0]->isUndefined())->toBeFalse()
+                ->and($steps[0]->isPassed())->toBeTrue();
         } finally {
             unlink($root . '/features/checkout.feature');
             unlink($root . '/features/steps/steps.php');
@@ -376,9 +376,9 @@ it("instantiates", function (Filesystem $fs) {
 
             $noted = static fn($feature): array => array_column([...$feature->run()->getResults()[0]->getResults()[0]->getWarnings(), ...$feature->run()->getResults()[0]->getResults()[0]->getNotices()], 'message');
 
-            expect($noted($a))->toBe(['the steps load', 'the support loads']);
-            expect($noted($b))->toBe([]);
-            expect($noted($again))->toBe([]);
+            expect($noted($a))->toBe(['the steps load', 'the support loads'])
+                ->and($noted($b))->toBe([])
+                ->and($noted($again))->toBe([]);
         } finally {
             $root->remove();
         }
@@ -462,8 +462,8 @@ it("instantiates", function (Filesystem $fs) {
         $features = $suite->getSpecifications();
         expect($features)->toHaveCount(1);
         $scenarios = $features[0]->run()->getResults();
-        expect($scenarios)->toHaveCount(1);
-        expect($scenarios[0]->getTitle())->toBe('Second');
+        expect($scenarios)->toHaveCount(1)
+            ->and($scenarios[0]->getTitle())->toBe('Second');
     });
 
     it("loads a feature once with the scenarios at every line targeted on it", function (Filesystem $fs) {
@@ -500,9 +500,9 @@ it("instantiates", function (Filesystem $fs) {
             $suite = (new Loader($fs))->load('./spec/Picky.spec.php@6fd046add251,./spec/Picky.spec.php:9');
             LineTargetRegistry::beginSpec('./spec/Picky.spec.php');
 
-            expect($suite->getSpecifications())->toHaveCount(1);
-            expect(LineTargetRegistry::currentIds())->toBe(['6fd046add251']);
-            expect(LineTargetRegistry::currentTargets())->toBe([9]);
+            expect($suite->getSpecifications())->toHaveCount(1)
+                ->and(LineTargetRegistry::currentIds())->toBe(['6fd046add251'])
+                ->and(LineTargetRegistry::currentTargets())->toBe([9]);
         } finally {
             LineTargetRegistry::reset();
         }
@@ -518,8 +518,8 @@ it("instantiates", function (Filesystem $fs) {
         $suite = (new Loader($fs))->load('./features/greeting.feature:5,./features/greeting.feature');
 
         $features = $suite->getSpecifications();
-        expect($features)->toHaveCount(1);
-        expect($features[0]->run()->getResults())->toHaveCount(2);
+        expect($features)->toHaveCount(1)
+            ->and($features[0]->run()->getResults())->toHaveCount(2);
     });
 
     it("tells where arranging code lives that the support files it loads are spec code", function () {
@@ -571,29 +571,29 @@ it("instantiates", function (Filesystem $fs) {
         it('runs a feature file, and the features root or anything inside it, however spelled, as features', function (Filesystem $fs) {
             $loader = new Loader($fs, featuresPath: 'features/');
 
-            expect($loader->runsAsFeatures('stories/checkout.feature'))->toBeTrue();
-            expect($loader->runsAsFeatures('features'))->toBeTrue();
-            expect($loader->runsAsFeatures('./features/'))->toBeTrue();
-            expect($loader->runsAsFeatures('features/scenarios/cli'))->toBeTrue();
-            expect($loader->runsAsFeatures('features\\scenarios\\cli'))->toBeTrue();
-            expect($loader->runsAsFeatures(getcwd() . '/features/scenarios'))->toBeTrue();
+            expect($loader->runsAsFeatures('stories/checkout.feature'))->toBeTrue()
+                ->and($loader->runsAsFeatures('features'))->toBeTrue()
+                ->and($loader->runsAsFeatures('./features/'))->toBeTrue()
+                ->and($loader->runsAsFeatures('features/scenarios/cli'))->toBeTrue()
+                ->and($loader->runsAsFeatures('features\\scenarios\\cli'))->toBeTrue()
+                ->and($loader->runsAsFeatures(getcwd() . '/features/scenarios'))->toBeTrue();
         });
 
         it('runs any other path as specs, whatever words it holds', function (Filesystem $fs) {
             $loader = new Loader($fs, featuresPath: 'features/');
 
-            expect($loader->runsAsFeatures('spec/features'))->toBeFalse();
-            expect($loader->runsAsFeatures('spec/features/Checkout.spec.php'))->toBeFalse();
-            expect($loader->runsAsFeatures('spec/App/featuresFlag.spec.php'))->toBeFalse();
-            expect($loader->runsAsFeatures('featuresets'))->toBeFalse();
+            expect($loader->runsAsFeatures('spec/features'))->toBeFalse()
+                ->and($loader->runsAsFeatures('spec/features/Checkout.spec.php'))->toBeFalse()
+                ->and($loader->runsAsFeatures('spec/App/featuresFlag.spec.php'))->toBeFalse()
+                ->and($loader->runsAsFeatures('featuresets'))->toBeFalse();
         });
 
         it('takes the features root from the configuration, whatever its name', function (Filesystem $fs) {
             $loader = new Loader($fs, featuresPath: 'acceptance/');
 
-            expect($loader->runsAsFeatures('acceptance'))->toBeTrue();
-            expect($loader->runsAsFeatures('acceptance/checkout'))->toBeTrue();
-            expect($loader->runsAsFeatures('features'))->toBeFalse();
+            expect($loader->runsAsFeatures('acceptance'))->toBeTrue()
+                ->and($loader->runsAsFeatures('acceptance/checkout'))->toBeTrue()
+                ->and($loader->runsAsFeatures('features'))->toBeFalse();
         });
     });
 });

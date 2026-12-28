@@ -16,8 +16,8 @@ describe(Application::class, function() {
     it("is named phpspec and carries the version Composer installed", function () {
         $application = new Application();
 
-        expect($application->getName())->toBe('phpspec');
-        expect($application->getVersion())->toBe(InstalledVersions::getPrettyVersion('phpspec/phpspec'));
+        expect($application->getName())->toBe('phpspec')
+            ->and($application->getVersion())->toBe(InstalledVersions::getPrettyVersion('phpspec/phpspec'));
     });
 
     it("has a describe command", function () {
@@ -47,10 +47,10 @@ describe(Application::class, function() {
         $exit = $this->application->doRun(new ArgvInput(['phpspec', 'run', '--format=agent', '--no-such-option']), $output);
         $events = array_map(fn(string $line) => json_decode($line, true, flags: JSON_THROW_ON_ERROR), explode("\n", trim($output->fetch())));
 
-        expect($exit)->toBe(1);
-        expect(array_column($events, 'event'))->toBe(['run_started', 'fatal', 'summary']);
-        expect($events[1]['message'])->toBe('The "--no-such-option" option does not exist.');
-        expect($events[2]['actionable'])->toBe(1);
+        expect($exit)->toBe(1)
+            ->and(array_column($events, 'event'))->toBe(['run_started', 'fatal', 'summary'])
+            ->and($events[1]['message'])->toBe('The "--no-such-option" option does not exist.')
+            ->and($events[2]['actionable'])->toBe(1);
     });
 
     it("answers a receipt command's agent a command line it cannot read with an error receipt", function () {
@@ -58,8 +58,8 @@ describe(Application::class, function() {
 
         $exit = $this->application->doRun(new ArgvInput(['phpspec', 'describe', 'App/Basket', '--format=agent', '--no-such-option']), $output);
 
-        expect($exit)->toBe(1);
-        expect(json_decode(trim($output->fetch()), true))->toBe(['v' => 2, 'action' => 'describe', 'error' => 'The "--no-such-option" option does not exist.']);
+        expect($exit)->toBe(1)
+            ->and(json_decode(trim($output->fetch()), true))->toBe(['v' => 2, 'action' => 'describe', 'error' => 'The "--no-such-option" option does not exist.']);
     });
 
     it("leaves a command line a person mistyped to the console to explain, with the usage", function () {

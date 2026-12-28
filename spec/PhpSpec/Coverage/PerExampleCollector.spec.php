@@ -19,10 +19,10 @@ describe(PerExampleCollector::class, function () {
         $collector->beginExample();
         $collector->endExample('adds two numbers');
 
-        expect($collector->coveredFiles())->toBe(['/project/src/App/Calculator.php']);
-        expect($collector->linesOf('/project/src/App/Calculator.php'))->toBe([
-            12 => ['spec/App/Calculator.spec.php::Calculator > adds two numbers'],
-        ]);
+        expect($collector->coveredFiles())->toBe(['/project/src/App/Calculator.php'])
+            ->and($collector->linesOf('/project/src/App/Calculator.php'))->toBe([
+                12 => ['spec/App/Calculator.spec.php::Calculator > adds two numbers'],
+            ]);
     });
 
     it('records timing, peak memory and spec file per test', function (CoverageDriver $driver) {
@@ -38,9 +38,9 @@ describe(PerExampleCollector::class, function () {
 
         $tests = $collector->getTests();
         $test = $tests['spec/App/Calculator.spec.php::Calculator > adds two numbers'];
-        expect($test['time'])->toBeGreaterThan(0);
-        expect($test['memory'])->toBeGreaterThan(0);
-        expect($test['spec_file'])->toBe('spec/App/Calculator.spec.php');
+        expect($test['time'])->toBeGreaterThan(0)
+            ->and($test['memory'])->toBeGreaterThan(0)
+            ->and($test['spec_file'])->toBe('spec/App/Calculator.spec.php');
     });
 
     it('merges each cycle into an aggregate usable by the other reports', function (CoverageDriver $driver) {
@@ -79,11 +79,11 @@ describe(PerExampleCollector::class, function () {
         $collector->finish();
         $collector->finish();
 
-        expect($driver->pause())->toHaveBeenCalled()->twice();
-        expect($driver->stop())->toHaveBeenCalled()->once();
-        expect($collector->getAggregate())->toBe(['/project/src/App/Calculator.php' => [12 => 1, 13 => -1]]);
-        expect($collector->coveredFiles())->toBe([]);
-        expect($collector->getTests())->toBe([]);
+        expect($driver->pause())->toHaveBeenCalled()->twice()
+            ->and($driver->stop())->toHaveBeenCalled()->once()
+            ->and($collector->getAggregate())->toBe(['/project/src/App/Calculator.php' => [12 => 1, 13 => -1]])
+            ->and($collector->coveredFiles())->toBe([])
+            ->and($collector->getTests())->toBe([]);
     });
 
     it('counts an example run inside another as part of the outer one', function (CoverageDriver $driver) {
@@ -101,9 +101,9 @@ describe(PerExampleCollector::class, function () {
         $collector->popContext();
         $collector->endExample('runs a spec');
 
-        expect($driver->start())->toHaveBeenCalled()->once();
-        expect($driver->stop())->toHaveBeenCalled()->once();
-        expect(array_keys($collector->getTests()))->toBe(['spec/App/Calculator.spec.php::Calculator > runs a spec']);
+        expect($driver->start())->toHaveBeenCalled()->once()
+            ->and($driver->stop())->toHaveBeenCalled()->once()
+            ->and(array_keys($collector->getTests()))->toBe(['spec/App/Calculator.spec.php::Calculator > runs a spec']);
     });
 
     it('keeps each line at the most any example made of it: run, then code, then no code', function (CoverageDriver $driver) {
@@ -129,12 +129,12 @@ describe(PerExampleCollector::class, function () {
         expect($collector->getAggregate())->toBe([
             '/project/src/App/Calculator.php' => [12 => 1, 13 => -1, 14 => 1, 15 => -2, 16 => -1, 17 => 1],
             '/project/src/App/Other.php' => [3 => 1],
-        ]);
-        expect($collector->linesOf('/project/src/App/Calculator.php'))->toBe([
-            14 => ['spec/App/Calculator.spec.php::adds'],
-            12 => ['spec/App/Calculator.spec.php::subtracts'],
-            17 => ['spec/App/Calculator.spec.php::divides'],
-        ]);
+        ])
+            ->and($collector->linesOf('/project/src/App/Calculator.php'))->toBe([
+                14 => ['spec/App/Calculator.spec.php::adds'],
+                12 => ['spec/App/Calculator.spec.php::subtracts'],
+                17 => ['spec/App/Calculator.spec.php::divides'],
+            ]);
     });
 
     it('normalises away a leading ./ from the spec path in test identifiers', function (CoverageDriver $driver) {
@@ -148,9 +148,9 @@ describe(PerExampleCollector::class, function () {
 
         expect($collector->linesOf('/project/src/App/Calculator.php')[12])->toBe([
             'spec/App/Calculator.spec.php::adds',
-        ]);
-        expect($collector->getTests()['spec/App/Calculator.spec.php::adds']['spec_file'])
-            ->toBe('spec/App/Calculator.spec.php');
+        ])
+            ->and($collector->getTests()['spec/App/Calculator.spec.php::adds']['spec_file'])
+                ->toBe('spec/App/Calculator.spec.php');
     });
 
     it('attributes a line to every example that executes it, without duplicates', function (CoverageDriver $driver) {
@@ -184,8 +184,8 @@ describe(PerExampleCollector::class, function () {
         $collector->endExample('subtracts');
 
         $state = $collector->toArray();
-        expect(array_keys($state['tests']))->toBe(['spec/App/Calculator.spec.php::adds', 'spec/App/Calculator.spec.php::subtracts']);
-        expect($state['lines'])->toBe(['/project/src/App/Calculator.php' => [12 => base64_encode(pack('V*', 0, 1))]]);
+        expect(array_keys($state['tests']))->toBe(['spec/App/Calculator.spec.php::adds', 'spec/App/Calculator.spec.php::subtracts'])
+            ->and($state['lines'])->toBe(['/project/src/App/Calculator.php' => [12 => base64_encode(pack('V*', 0, 1))]]);
     });
 
     it('takes a test numbered past a byte from another process, and reads it back by name', function (CoverageDriver $driver) {
@@ -226,8 +226,8 @@ describe(PerExampleCollector::class, function () {
     it('has no branches to tell of, nor to hand over, when its driver records lines only', function (CoverageDriver $driver) {
         $collector = new PerExampleCollector($driver);
 
-        expect($collector->branches())->toBeNull();
-        expect(array_keys($collector->toArray()))->toBe(['tests', 'lines', 'aggregate']);
+        expect($collector->branches())->toBeNull()
+            ->and(array_keys($collector->toArray()))->toBe(['tests', 'lines', 'aggregate']);
     });
 
     it('has none either when its driver could record branches and its engine is not recording them', function (BranchDriver $driver) {
@@ -257,10 +257,10 @@ describe(PerExampleCollector::class, function () {
         expect($collector->linesOf('/project/src/App/Calculator.php')[12])->toBe([
             'spec/App/Calculator.spec.php::adds',
             'spec/App/Greeter.spec.php::greets',
-        ]);
-        expect($collector->getAggregate()['/project/src/App/Calculator.php'])->toBe([12 => 1, 13 => 1]);
-        expect($collector->getTests())->toHaveKey('spec/App/Greeter.spec.php::greets');
-        expect($collector->getTests())->toHaveKey('spec/App/Calculator.spec.php::adds');
+        ])
+            ->and($collector->getAggregate()['/project/src/App/Calculator.php'])->toBe([12 => 1, 13 => 1])
+            ->and($collector->getTests())->toHaveKey('spec/App/Greeter.spec.php::greets')
+            ->and($collector->getTests())->toHaveKey('spec/App/Calculator.spec.php::adds');
     });
 
     it('merges what another process recorded by what each of them compiled', function (CoverageDriver $driver, CoverageDriver $otherDriver) {
@@ -284,8 +284,8 @@ describe(PerExampleCollector::class, function () {
 
             $collector->applyState($other->toArray());
 
-            expect($collector->getAggregate()[$file])->toBe([3 => 1, 4 => 1, 6 => 1, 5 => -2]);
-            expect($collector->toArray()['aggregate'][$file])->toBe([3 => 1, 4 => 1, 6 => 1]);
+            expect($collector->getAggregate()[$file])->toBe([3 => 1, 4 => 1, 6 => 1, 5 => -2])
+                ->and($collector->toArray()['aggregate'][$file])->toBe([3 => 1, 4 => 1, 6 => 1]);
         } finally {
             unlink($file);
         }

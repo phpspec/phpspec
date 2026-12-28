@@ -8,9 +8,9 @@ describe(Declarations::class, function () {
         $declarations = new Declarations();
         $declarations->add('reserve', ['tea', ArgumentMatcher::any()]);
 
-        expect($declarations->cover('reserve', ['tea', 2]))->toBeTrue();
-        expect($declarations->cover('reserve', ['coffee', 2]))->toBeFalse();
-        expect($declarations->cover('audit', ['tea']))->toBeFalse();
+        expect($declarations->cover('reserve', ['tea', 2]))->toBeTrue()
+            ->and($declarations->cover('reserve', ['coffee', 2]))->toBeFalse()
+            ->and($declarations->cover('audit', ['tea']))->toBeFalse();
     });
 
     it('covers any call to a method declared without knowing its arguments', function () {

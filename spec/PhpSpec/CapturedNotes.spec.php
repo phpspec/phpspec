@@ -79,8 +79,8 @@ describe(CapturedNotes::class, function () {
         @trigger_error('not yet', E_USER_NOTICE);
         $caught->stop();
 
-        expect($caught->notes())->toBe([]);
-        expect($last['message'] ?? null)->toBe('probing');
+        expect($caught->notes())->toBe([])
+            ->and($last['message'] ?? null)->toBe('probing');
     });
 
     it('keeps a deprecation silenced with @, as libraries raise theirs for the tests to see', function () {
@@ -126,8 +126,8 @@ describe(CapturedNotes::class, function () {
         });
         $caught->during(fn() => trigger_error('torn down', E_USER_NOTICE));
 
-        expect($answer)->toBe(7);
-        expect(array_column($caught->notes(), 'message'))->toBe(['set up', 'torn down']);
+        expect($answer)->toBe(7)
+            ->and(array_column($caught->notes(), 'message'))->toBe(['set up', 'torn down']);
     });
 
     it('keeps what was raised before the code it runs threw', function () {
@@ -162,8 +162,8 @@ describe(CapturedNotes::class, function () {
         it('marks what a file raises at its top level, whether directly or through a function it calls', function () {
             $function = 'loading_note_' . bin2hex(random_bytes(6));
 
-            expect(($this->loading)("<?php\ntrigger_error('at the top', E_USER_WARNING);\n"))->toBe(['at the top' => true]);
-            expect(($this->loading)("<?php\nfunction {$function}() { trigger_error('through a function', E_USER_WARNING); }\n{$function}();\n"))->toBe(['through a function' => true]);
+            expect(($this->loading)("<?php\ntrigger_error('at the top', E_USER_WARNING);\n"))->toBe(['at the top' => true])
+                ->and(($this->loading)("<?php\nfunction {$function}() { trigger_error('through a function', E_USER_WARNING); }\n{$function}();\n"))->toBe(['through a function' => true]);
         });
 
         it('marks what PHP says as it compiles a file', function () {

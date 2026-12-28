@@ -23,8 +23,8 @@ describe(XdebugDriver::class, function () {
             $probe = require __DIR__ . '/fixtures/covered_probe.php';
             $data = $driver->stop();
 
-            expect($probe)->toBe('covered');
-            expect($data)->toHaveKey(realpath(__DIR__ . '/fixtures/covered_probe.php'));
+            expect($probe)->toBe('covered')
+                ->and($data)->toHaveKey(realpath(__DIR__ . '/fixtures/covered_probe.php'));
         });
 
         // From Xdebug 3.6 a cycle also lists the unused-line analysis of every
@@ -64,9 +64,9 @@ describe(XdebugDriver::class, function () {
                 array_map('rmdir', [$dir . '/src', $dir . '/lib', $dir]);
             }
 
-            expect(array_map('basename', array_keys($tracedData)))->toContain('In.php');
-            expect(array_map('basename', array_keys($tracedData)))->not()->toContain('Out.php');
-            expect(array_map('basename', array_keys($everyData)))->toContain('Out.php');
+            expect(array_map('basename', array_keys($tracedData)))->toContain('In.php')
+                ->and(array_map('basename', array_keys($tracedData)))->not()->toContain('Out.php')
+                ->and(array_map('basename', array_keys($everyData)))->toContain('Out.php');
         });
 
         it('keeps what it recorded across a pause, for the next stop', function () {

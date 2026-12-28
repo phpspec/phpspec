@@ -12,9 +12,9 @@ describe(SuiteCheck::class, function () {
             ['event' => 'summary', 'examples' => 3, 'actionable' => 0],
         ));
 
-        expect($check->green())->toBeTrue();
-        expect($check->confinedTo([]))->toBeTrue();
-        expect($check->failures())->toBe([]);
+        expect($check->green())->toBeTrue()
+            ->and($check->confinedTo([]))->toBeTrue()
+            ->and($check->failures())->toBe([]);
     });
 
     it('reads an entry the run reported but does not count against it as no failure: skipped, risky, or passing with a note', function () {
@@ -25,8 +25,8 @@ describe(SuiteCheck::class, function () {
             ['event' => 'summary', 'examples' => 3, 'actionable' => 0],
         ));
 
-        expect($check->green())->toBeTrue();
-        expect($check->failures())->toBe([]);
+        expect($check->green())->toBeTrue()
+            ->and($check->failures())->toBe([]);
     });
 
     it('says why it is red when nothing failed but the run still left work to do', function () {
@@ -34,19 +34,19 @@ describe(SuiteCheck::class, function () {
             ['event' => 'summary', 'examples' => 3, 'actionable' => 2, 'coverage' => ['percent' => 81.3, 'required' => 90, 'met' => false], 'guard' => ['held' => false, 'judged' => true, 'violations' => [['file' => 'src/App/Till.php', 'lines' => [14, 15], 'member' => 'App\\Till::refund', 'remedy' => 'Write an example that reaches App\\Till::refund.']]]],
         ));
 
-        expect($check->green())->toBeFalse();
-        expect($check->confinedTo(['spec/App/Till.spec.php']))->toBeFalse();
-        expect($check->failures())->toBe([
-            'src/App/Till.php:14  Write an example that reaches App\\Till::refund.',
-            'Coverage is 81.3%, under the 90% required.',
-        ]);
+        expect($check->green())->toBeFalse()
+            ->and($check->confinedTo(['spec/App/Till.spec.php']))->toBeFalse()
+            ->and($check->failures())->toBe([
+                'src/App/Till.php:14  Write an example that reaches App\\Till::refund.',
+                'Coverage is 81.3%, under the 90% required.',
+            ]);
     });
 
     it('counts the examples that ran, leaving out the skipped and the pending, none when it printed no summary', function () {
         $ran = SuiteCheck::fromStream(($this->stream)(['event' => 'summary', 'examples' => 24, 'skipped' => 2, 'pending' => 1, 'actionable' => 1]));
 
-        expect($ran->ran())->toBe(21);
-        expect(SuiteCheck::fromStream('')->ran())->toBe(0);
+        expect($ran->ran())->toBe(21)
+            ->and(SuiteCheck::fromStream('')->ran())->toBe(0);
     });
 
     it('keeps every failure inside the spec files named, and none outside them', function () {
@@ -56,13 +56,13 @@ describe(SuiteCheck::class, function () {
             ['event' => 'summary', 'examples' => 9, 'actionable' => 2],
         ));
 
-        expect($check->green())->toBeFalse();
-        expect($check->confinedTo(['spec/App/Checkout/LoyaltyDiscount.spec.php']))->toBeTrue();
-        expect($check->confinedTo(['spec/App/Checkout/CheckoutService.spec.php']))->toBeFalse();
-        expect($check->failures())->toBe([
-            'spec/App/Checkout/LoyaltyDiscount.spec.php:7  LoyaltyDiscount > discounts: Class "App\\Checkout\\LoyaltyDiscount" not found',
-            'spec/App/Checkout/LoyaltyDiscount.spec.php:12  LoyaltyDiscount > caps: Expected 10 to be 5',
-        ]);
+        expect($check->green())->toBeFalse()
+            ->and($check->confinedTo(['spec/App/Checkout/LoyaltyDiscount.spec.php']))->toBeTrue()
+            ->and($check->confinedTo(['spec/App/Checkout/CheckoutService.spec.php']))->toBeFalse()
+            ->and($check->failures())->toBe([
+                'spec/App/Checkout/LoyaltyDiscount.spec.php:7  LoyaltyDiscount > discounts: Class "App\\Checkout\\LoyaltyDiscount" not found',
+                'spec/App/Checkout/LoyaltyDiscount.spec.php:12  LoyaltyDiscount > caps: Expected 10 to be 5',
+            ]);
     });
 
     it('keeps no failure it cannot place, nor a run that died, inside any file', function () {
@@ -75,17 +75,17 @@ describe(SuiteCheck::class, function () {
             ['event' => 'summary', 'actionable' => 1],
         ));
 
-        expect($unplaced->confinedTo(['spec/App/Checkout.spec.php']))->toBeFalse();
-        expect($unplaced->failures())->toBe(['Checkout > later: pending']);
-        expect($died->confinedTo(['spec/App/Till.spec.php']))->toBeFalse();
-        expect($died->failures())->toBe(['Cannot redeclare class App\Till']);
+        expect($unplaced->confinedTo(['spec/App/Checkout.spec.php']))->toBeFalse()
+            ->and($unplaced->failures())->toBe(['Checkout > later: pending'])
+            ->and($died->confinedTo(['spec/App/Till.spec.php']))->toBeFalse()
+            ->and($died->failures())->toBe(['Cannot redeclare class App\Till']);
     });
 
     it('is red, saying what it got, when what came back is no run at all', function () {
         $check = SuiteCheck::fromStream('', 'PHP Parse error: syntax error in src/App/Till.php on line 3');
 
-        expect($check->green())->toBeFalse();
-        expect($check->confinedTo([]))->toBeFalse();
-        expect($check->failures())->toBe(['PHP Parse error: syntax error in src/App/Till.php on line 3']);
+        expect($check->green())->toBeFalse()
+            ->and($check->confinedTo([]))->toBeFalse()
+            ->and($check->failures())->toBe(['PHP Parse error: syntax error in src/App/Till.php on line 3']);
     });
 });

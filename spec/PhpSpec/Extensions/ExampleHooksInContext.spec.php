@@ -68,8 +68,8 @@ describe(ExampleHooks::class, function () {
             it('runs', fn () => null);
         });
 
-        expect(ExampleHooksSpecRecorder::$told[0]->file)->toBe(__FILE__);
-        expect(ExampleHooksSpecRecorder::$told[0]->titles)->toBe(['Outer', 'runs']);
+        expect(ExampleHooksSpecRecorder::$told[0]->file)->toBe(__FILE__)
+            ->and(ExampleHooksSpecRecorder::$told[0]->titles)->toBe(['Outer', 'runs']);
     });
 
     it('closes the hooks when a beforeEach threw', function () use ($run) {
@@ -80,8 +80,8 @@ describe(ExampleHooks::class, function () {
             it('runs', fn () => null);
         });
 
-        expect($result->isError())->toBeTrue();
-        expect(ExampleHooksSpecRecorder::$log)->toBe(['hook before', 'hook after']);
+        expect($result->isError())->toBeTrue()
+            ->and(ExampleHooksSpecRecorder::$log)->toBe(['hook before', 'hook after']);
     });
 
     it('closes the hooks when an afterEach threw', function () use ($run) {
@@ -92,8 +92,8 @@ describe(ExampleHooks::class, function () {
             it('runs', fn () => null);
         });
 
-        expect($result->isError())->toBeTrue();
-        expect(ExampleHooksSpecRecorder::$log)->toBe(['hook before', 'hook after']);
+        expect($result->isError())->toBeTrue()
+            ->and(ExampleHooksSpecRecorder::$log)->toBe(['hook before', 'hook after']);
     });
 
     it('errors the example a hook could not open, closing only those it opened', function () use ($run) {
@@ -103,8 +103,8 @@ describe(ExampleHooks::class, function () {
             it('runs', fn () => ExampleHooksSpecRecorder::$log[] = 'example');
         });
 
-        expect($result->getError()?->getMessage())->toBe('two could not open');
-        expect(ExampleHooksSpecRecorder::$log)->toBe(['one before', 'two before', 'one after']);
+        expect($result->getError()?->getMessage())->toBe('two could not open')
+            ->and(ExampleHooksSpecRecorder::$log)->toBe(['one before', 'two before', 'one after']);
     });
 
     it('errors a passing example a hook could not close, still closing the others', function () use ($run) {
@@ -115,9 +115,9 @@ describe(ExampleHooks::class, function () {
             it('runs again', fn () => expect(1)->toBe(1));
         });
 
-        expect($first->getError()?->getMessage())->toBe('two could not close');
-        expect($second->isError())->toBeTrue();
-        expect(ExampleHooksSpecRecorder::$log)->toBe(['one before', 'two before', 'two after', 'one after', 'one before', 'two before', 'two after', 'one after']);
+        expect($first->getError()?->getMessage())->toBe('two could not close')
+            ->and($second->isError())->toBeTrue()
+            ->and(ExampleHooksSpecRecorder::$log)->toBe(['one before', 'two before', 'two after', 'one after', 'one before', 'two before', 'two after', 'one after']);
     });
 
     it('does nothing when no hook is registered', function () use ($run) {
@@ -127,7 +127,7 @@ describe(ExampleHooks::class, function () {
             it('runs', fn () => expect(1)->toBe(1));
         });
 
-        expect($result->isError())->toBeFalse();
-        expect(ExampleHooksSpecRecorder::$log)->toBe([]);
+        expect($result->isError())->toBeFalse()
+            ->and(ExampleHooksSpecRecorder::$log)->toBe([]);
     });
 });

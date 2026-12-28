@@ -15,15 +15,15 @@ describe(CallingFile::class, function () {
     });
 
     it('declares strict types where the file opens by declaring them, after any comment or shebang', function () {
-        expect((new CallingFile(($this->written)("<?php declare(strict_types=1);\n")))->declaresStrictTypes())->toBeTrue();
-        expect((new CallingFile(($this->written)("<?php\n\n/*\n * Licence.\n */\n\n// one more\ndeclare(strict_types=1);\n")))->declaresStrictTypes())->toBeTrue();
-        expect((new CallingFile(($this->written)("#!/usr/bin/env php\n<?php\ndeclare( strict_types = 1 );\n")))->declaresStrictTypes())->toBeTrue();
+        expect((new CallingFile(($this->written)("<?php declare(strict_types=1);\n")))->declaresStrictTypes())->toBeTrue()
+            ->and((new CallingFile(($this->written)("<?php\n\n/*\n * Licence.\n */\n\n// one more\ndeclare(strict_types=1);\n")))->declaresStrictTypes())->toBeTrue()
+            ->and((new CallingFile(($this->written)("#!/usr/bin/env php\n<?php\ndeclare( strict_types = 1 );\n")))->declaresStrictTypes())->toBeTrue();
     });
 
     it('does not where it declares none, turns them off, or cannot be read', function () {
-        expect((new CallingFile(($this->written)("<?php\n\nnamespace App;\n")))->declaresStrictTypes())->toBeFalse();
-        expect((new CallingFile(($this->written)("<?php\ndeclare(strict_types=0);\n")))->declaresStrictTypes())->toBeFalse();
-        expect((new CallingFile('/nowhere/at/all.php'))->declaresStrictTypes())->toBeFalse();
-        expect((new CallingFile(''))->declaresStrictTypes())->toBeFalse();
+        expect((new CallingFile(($this->written)("<?php\n\nnamespace App;\n")))->declaresStrictTypes())->toBeFalse()
+            ->and((new CallingFile(($this->written)("<?php\ndeclare(strict_types=0);\n")))->declaresStrictTypes())->toBeFalse()
+            ->and((new CallingFile('/nowhere/at/all.php'))->declaresStrictTypes())->toBeFalse()
+            ->and((new CallingFile(''))->declaresStrictTypes())->toBeFalse();
     });
 });
