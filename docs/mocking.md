@@ -408,6 +408,13 @@ expect($logger->log('test'))->toBeCalled()->atMost(2)->times();
 expect($logger->log('other'))->not()->toBeCalled();
 ```
 
+`exactly()`, `atLeast()` and `atMost()` are counts once `times()` follows
+them. One left without it fails the example on its line:
+
+```
+exactly(3) was left without times().
+```
+
 ### Joining call checks
 
 `and()` joins another expectation to a call check, after the check itself or

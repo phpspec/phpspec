@@ -82,7 +82,7 @@ final class CallCountExpectation
      */
     public function exactly(int $n): CallCountIntermediate
     {
-        return new CallCountIntermediate($this, 'exactly', $n);
+        return $this->awaitingTimes('exactly', $n);
     }
 
     /**
@@ -90,7 +90,7 @@ final class CallCountExpectation
      */
     public function atLeast(int $n): CallCountIntermediate
     {
-        return new CallCountIntermediate($this, 'atLeast', $n);
+        return $this->awaitingTimes('atLeast', $n);
     }
 
     /**
@@ -98,7 +98,7 @@ final class CallCountExpectation
      */
     public function atMost(int $n): CallCountIntermediate
     {
-        return new CallCountIntermediate($this, 'atMost', $n);
+        return $this->awaitingTimes('atMost', $n);
     }
 
     /**
@@ -108,6 +108,14 @@ final class CallCountExpectation
     {
         $this->constraint = $constraint;
         $this->count = $count;
+    }
+
+    private function awaitingTimes(string $constraint, int $count): CallCountIntermediate
+    {
+        $written = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1];
+        $awaiting = new CountAwaitingTimes(sprintf('%s(%d)', $constraint, $count), 'toBeCalled', $written['file'] ?? $this->file, $written['line'] ?? $this->line);
+
+        return new CallCountIntermediate($this, $constraint, $count, $awaiting);
     }
 
     /**

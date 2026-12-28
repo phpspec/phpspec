@@ -33,6 +33,8 @@ final class CallsMade
 
     private int $count = 0;
 
+    private ?CountAwaitingTimes $awaiting = null;
+
     /**
      * @param Closure(string, int, string, int): void $judge judges a constraint and a count, at the file and line they were written
      */
@@ -73,6 +75,7 @@ final class CallsMade
             throw new LogicException('times() follows exactly(), atLeast() or atMost().');
         }
 
+        $this->awaiting?->followed();
         $this->judgedHere($this->constraint, $this->count);
 
         return $this;
@@ -80,8 +83,10 @@ final class CallsMade
 
     private function pending(string $constraint, int $count): self
     {
+        $written = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1];
         $this->constraint = $constraint;
         $this->count = $count;
+        $this->awaiting = new CountAwaitingTimes(sprintf('%s(%d)', $constraint, $count), 'toHaveBeenCalled', (string) ($written['file'] ?? 'unknown'), (int) ($written['line'] ?? 0));
 
         return $this;
     }
